@@ -622,7 +622,7 @@ function genUG(seed){
   {const x=cx(last),y=cy(last);set(x,y,T.CAVE);obj[y*W+x]={t:'contr',hp:CONT.contr.hp};prop(x-3,y+1,'ug_camp',2,1);cont(x+2,y,'ucrate');cont(x+2,y-1,'ucrate');}
   for(const r of order){if(r===ent)continue;const S=spots(r,true);
    for(let k=ri(2,4);k>0;k--){const p=pick(S);if(!p)break;const s=['ug_stal','ug_stal','ug_mush','ug_beam','ug_rubble','ug_cart'][Math.floor(R()*6)];if(prop(p[0],p[1],s)&&s==='ug_mush')ugLights.push({x:p[0]*TS+24,y:p[1]*TS+20,c:'110,230,255',r:150,fl:0});}
-   for(let k=ri(1,3);k>0;k--){const p=pick(S);if(!p)break;cont(p[0],p[1],R()<.55?'ucrate':R()<.5?'crate':'box');}}
+   for(let k=ri(2,4);k>0;k--){const p=pick(S);if(!p)break;cont(p[0],p[1],R()<.85?'ucrate':'box');}}
   // cogumelos também nos túneis, para haver alguns pontos de luz
   for(let k=0,m=0;k<400&&m<7;k++){const x=ri(rx0+2,rx1-2),y=ri(ry0+2,ry1-2);if(free(x,y)&&byWall(x,y)&&prop(x,y,'ug_mush')&&++m)ugLights.push({x:x*TS+24,y:y*TS+20,c:'110,230,255',r:150,fl:0});}
   reg.ent=[L.ux,L.uy];UGR.push(reg);}
@@ -635,18 +635,18 @@ function genUG(seed){
   // salas de manutenção ao lado do túnel
   for(let k=0;k<3;k++){const x0=rx0+28+k*24+ri(0,6),up=R()<.5,y0=up?rt-8:rt+7,y1=y0+4;
    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x0+6;x++)set(x,y,T.MPLAT);const dx=x0+3;for(let y=Math.min(y1,rt-1);y<=Math.max(y0,rt+4);y++){set(dx,y,y>=rt&&y<=rt+3?T.RAIL:T.MPLAT);}
-   const S=spots({x0,y0,x1:x0+6,y1},true);for(let n=ri(2,3);n>0;n--){const p=pick(S);if(!p)break;cont(p[0],p[1],['cab','tshelf','box','ucrate'][Math.floor(R()*4)]);}
+   const S=spots({x0,y0,x1:x0+6,y1},true);for(let n=ri(2,4);n>0;n--){const p=pick(S);if(!p)break;cont(p[0],p[1],n===1&&R()<.5?['cab','tshelf'][Math.floor(R()*2)]:'ucrate');}
    {const p=pick(S);if(p)prop(p[0],p[1],'ug_rubble');}
    ugLights.push({x:(x0+3)*TS+24,y:(up?y0:y1)*TS+24,c:'255,70,50',r:170,fl:1});}
   // carruagens abandonadas na via (ocupam as 2 linhas de cima; passa-se por baixo)
-  for(const x of [rx0+34,rx0+58,rx0+84]){const xx=x+ri(-3,3);if(prop(xx,rt+1,'ug_train',6,2,{cv:1})){cont(xx+1,rt+2,'bag');if(R()<.6)cont(xx+4,rt-1,'lixo');}}
+  for(const x of [rx0+34,rx0+58,rx0+84]){const xx=x+ri(-3,3);if(prop(xx,rt+1,'ug_train',6,2,{cv:1})){cont(xx+1,rt+2,'ucrate');cont(xx+4,rt-1,R()<.7?'ucrate':'bag');}}
   // luzes de emergência ao longo do túnel
   for(let x=rx0+24;x<rx1-22;x+=11)ugLights.push({x:x*TS+24,y:(rt-1)*TS+8,c:'255,60,40',r:150,fl:1});
   st.forEach((s,j)=>{const ex=((s.x0+s.x1)>>1)-1,ey=rt-7;prop(ex,ey,'ug_metroin',2,1,{ug:UGL.length,cv:1});
    const L={k:'metro',reg:UGR.length,ui:ey*W+ex,ux:(ex+1)*TS,uy:(ey+2)*TS+24,oi:-1,ox:0,oy:0,j};UGL.push(L);
    prop(s.x0+1,rt-6,'ug_booth',2,1,{cv:1});
    const S=spots({x0:s.x0,y0:rt-8,x1:s.x1,y1:rt-2},true).concat(spots({x0:s.x0,y0:rt+5,x1:s.x1,y1:rt+10},true));
-   for(let n=ri(3,5);n>0;n--){const p=pick(S);if(!p)break;cont(p[0],p[1],['lixo','box','bag','ucrate','dump'][Math.floor(R()*5)]);}
+   for(let n=ri(4,6);n>0;n--){const p=pick(S);if(!p)break;cont(p[0],p[1],R()<.75?'ucrate':['lixo','bag'][Math.floor(R()*2)]);}
    for(let n=ri(2,3);n>0;n--){const p=pick(S);if(!p)break;prop(p[0],p[1],'ug_rubble');}
    ugLights.push({x:(s.x0+4)*TS,y:(rt-8)*TS+30,c:'255,220,160',r:190,fl:2},{x:(s.x1-3)*TS,y:(rt+10)*TS+10,c:'255,220,160',r:190,fl:2});});
   reg.ent=[UGL[UGL.length-2].ux,UGL[UGL.length-2].uy];reg.rt=rt;UGR.push(reg);}
@@ -664,7 +664,7 @@ function genUG(seed){
   if(best){putOut(L,best[0],best[1],'ug_cavein',3);placed.push(best);}}
  const mets=UGL.filter(L=>L.k==='metro'),cand=[];
  for(let y=8;y<H-8;y++)for(let x=8;x<W-9;x++){const i=y*W+x;if(tiles[i]!==T.SIDE||tiles[i+1]!==T.SIDE||obj[i]||obj[i+1])continue;
-  const rd=tiles[i+W]===T.ROAD&&tiles[i+W+1]===T.ROAD;if(!rd||(typeof byDoor==='function'&&(byDoor(x,y)||byDoor(x+1,y))))continue;cand.push([x,y]);}
+  const rd=tiles[i+W]===T.ROAD&&tiles[i+W+1]===T.ROAD&&!obj[i+W]&&!obj[i+W+1]&&!obj[i+2*W]&&!obj[i+2*W+1];if(!rd||(typeof byDoor==='function'&&(byDoor(x,y)||byDoor(x+1,y))))continue;cand.push([x,y]);}
  if(cand.length){const a=cand[Math.floor(R()*cand.length)];let b=null,bd=0;for(let t=0;t<400;t++){const c=cand[Math.floor(R()*cand.length)],d=Math.hypot(c[0]-a[0],c[1]-a[1]);if(d>bd){bd=d;b=c;}}
   if(b&&bd>=20){putOut(mets[0],a[0],a[1],'ug_metroin',2);putOut(mets[1],b[0],b[1],'ug_metroin',2);}}
  // ligações que ficaram sem entrada lá em cima: tapa a saída de dentro (não há como lá chegar)
@@ -682,13 +682,17 @@ function ugCols(){const R=mulberry(seed^0x51ab);
 // entrar / sair
 function ugUse(Li,down){const L=UGL[Li];if(!L||L.oi<0)return;
  if(down&&!MPC()){const r=UGR[L.reg];if(r)ugPopulate(r,L);}
- P.x=down?L.ux:L.ox;P.y=down?L.uy:L.oy;P.path=[];P.target=null;P.vx=P.vy=0;ugFade=1;
+ P.x=down?L.ux:L.ox;P.y=down?L.uy:L.oy;P.path=[];P.target=null;P.vx=P.vy=0;ugFade=1;ugSafe();
  for(const z of zs)if(!z.dead&&Math.hypot(z.x-P.x,z.y-P.y)<200&&!z.ug)z.dead=true;
  if(down){toast(L.k==='cave'?(hasLamp()?'Entraste na gruta. A lanterna ilumina à tua frente':'⚠️ Está muito escuro… uma Lanterna ajudava'):(hasLamp()?'Entraste no metro. Os túneis levam a outra estação':'⚠️ Metro às escuras… uma Lanterna ajudava'));
   if(L.k==='cave')setTimeout(()=>{if(inUG())toast('💀 Dizem que há um esconderijo de contrabandistas lá ao fundo');},3500);}
  else toast(L.k==='metro'?'🏙️ Saíste do metro':'🗺️ Saíste da gruta');
  sfx(L.k==='metro'?'door':'rustle');if(typeof atlCheck==='function')atlCheck();if(typeof saveGame==="function")saveGame();}
 // zombies do subterrâneo: aparecem ao entrar (longe da entrada) e vão sendo repostos enquanto lá estiver alguém
+// se o sítio de chegada estiver ocupado (carro, caixa, parede), passa para o espaço livre mais perto
+function ugSafe(){const r=P.r||14;if(!hitTest(P.x,P.y,r,false))return;const tx0=P.x/TS|0,ty0=P.y/TS|0;
+ for(let d=1;d<=10;d++){let best=null,bd=1e9;for(let b=-d;b<=d;b++)for(let a=-d;a<=d;a++){if(Math.max(Math.abs(a),Math.abs(b))!==d)continue;const tx=tx0+a,ty=ty0+b,x=tx*TS+24,y=ty*TS+24;
+  if(solidAt(tx,ty,false)||hitTest(x,y,r,false))continue;if(inUGy(y)!==inUGy(P.y))continue;const dd=Math.hypot(x-P.x,y-P.y);if(dd<bd){bd=dd;best=[x,y];}}if(best){P.x=best[0];P.y=best[1];return;}}}
 function ugPopulate(r,L){const live=zs.filter(z=>!z.dead&&z.ug===r).length;const N=Math.round((r.k==='cave'?16:24)*hm1('cnt'));
  if(time-r.pop<240&&live>=N*.5)return;r.pop=time;ugSpawn(r,N-live,L?[L.ux,L.uy]:null,9);}
 function ugSpawn(r,n,avoid,minT){if(n<=0)return;const L=threat();let made=0;
@@ -3430,7 +3434,7 @@ function update(dt){
  {const L=threat();if(lastThr&&L>lastThr){sfx('night');toast('☠️ Ameaça '+L+': mais zombies e mais fortes, mas loot melhor');}lastThr=L;}
  if(isN){cricketT-=dt;if(cricketT<=0){cricketT=mr(1.5,4);sfx('cricket',P.x+mr(-400,400),P.y+mr(-400,400));}}
 
- spawnT-=dt;if(spawnT<=0){spawnT=.8;spawnZ();if(Math.random()<.5)spawnA();}ugTick(dt);
+ spawnT-=dt;if(spawnT<=0){spawnT=.8;spawnZ();if(Math.random()<.5)spawnA();if(P.hp>0&&hitTest(P.x,P.y,P.r||14,false))ugSafe();}ugTick(dt);
  bandT-=dt;if(bandT<=0){bandT=20;spawnBand();}
  tickReload(dt);
  updEbul(dt,S);updBaus(dt);updEvents(dt);
