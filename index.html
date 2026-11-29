@@ -307,7 +307,7 @@ h1{font:800 clamp(30px,8vw,44px)/1.05 Inter,sans-serif;letter-spacing:-.03em;mar
   <div id="cloudE" style="font-size:12px;color:#ff9a8a;min-height:18px;margin:6px 0"></div>
   <button class="big" id="cloudOk" style="width:100%;margin-top:4px">Ativar</button>
 </div></div>
-<div id="scrP" class="ov hide" style="z-index:44"><div class="panel wkp"><div class="ph"><b>♻️ Sucateiro</b><button class="xb" id="scrX">✕</button></div><p class="wkm" style="margin:-4px 2px 8px">Desmonta o que já não precisas: dá moedas e às vezes materiais. Os itens equipados não aparecem aqui.</p><div id="scrC" style="flex:1;overflow:auto"></div></div></div>
+<div id="scrP" class="ov hide" style="z-index:44"><div class="panel wkp"><div class="ph"><b>💰 Mercado Negro</b><button class="xb" id="scrX">✕</button></div><div id="scrC" style="flex:1;overflow:auto"></div></div></div>
 <div id="wikiP" class="ov hide" style="z-index:44"><div class="panel wkp"><div class="ph"><b>📖 Wiki dos Sobreviventes</b><button class="xb" id="wikiX">✕</button></div><div id="wkTabs" class="wkt"></div><div id="wkC"></div></div></div>
 <div id="diffP" class="ov hide" style="z-index:44"><div class="panel" style="width:min(420px,100%)"><div class="ph"><b>🎮 Jogar</b><button class="xb" id="diffX">✕</button></div><div id="diffL"></div></div></div>
 <div id="fuseP" class="ov hide" style="z-index:44"><div class="panel" style="width:min(440px,100%);max-height:86vh;display:flex;flex-direction:column"><div class="ph"><b>⬆️ Fundir tudo</b><button class="xb" id="fuseX">✕</button></div><div id="fuseL" style="overflow:auto;flex:1"></div><div id="fuseB" style="display:flex;gap:8px;margin-top:10px"></div></div></div>
@@ -1897,7 +1897,7 @@ function renderRoom(){const el=$('hRoom');if(!el)return;const W0=el.clientWidth|
  h+=hs(538,398,742,528,'radio','📻'+bl('radio'));
  h+=hs(644,532,738,672,'wiki','📖 Wiki',null,-6);
  h+=hs(562,674,738,832,'plant',harvCount()?'🌱 Colher ('+harvCount()+')':'🌱'+bl('horta'),harvCount()?'go':null);
- h+=hs(512,868,748,1222,'scrap','♻️ Sucateiro');
+ h+=hs(512,868,748,1222,'scrap','💰 Mercado Negro');
  h+=hs(40,948,215,1068,'board','📌',null,-6);
  h+=hs(52,1078,202,1222,'trophy','🏆',null,-6);
  h+=hs(55,232,218,492,'bed','🛏️');
@@ -1915,7 +1915,7 @@ $('hRoom').addEventListener('click',e=>{const h=e.target.closest('[data-room]');
 addEventListener('resize',()=>{if(state==='hub')renderRoom();});
 let roomT=0;
 
-// ---------- Sucateiro (esconderijo): desmonta armas, equipamento e mods em moedas e, às vezes, materiais ----------
+// ---------- Mercado Negro (esconderijo): desmonta armas, equipamento e mods em moedas e, às vezes, materiais ----------
 const SCRV={g:[3,6,12,22,40],e:[2,5,10,18,32],m:[2,4,8,15,28],mod:[2,4,7,13,24]},SCRCH=[.15,.25,.4,.6,1],SCRT={g:'Arma de fogo',m:'Corpo a corpo',e:'Equipamento',mod:'Mod'};
 let scrSel=null,scrConf=0,scrAll=0;
 function scrType(id){const d=IT[id];if(!d)return null;if(d.s==='arma')return d.w&&d.w.t==='g'?'g':'m';if(d.s==='mod')return'mod';if(['capacete','armadura','botas','mochila','rig','fones'].includes(d.s))return'e';return null;}
@@ -1945,9 +1945,34 @@ function scrRender(){const L=scrList(),com=L.filter(([,,x])=>(x.r||0)===0&&!IT[x
    <div class="scb"><button class="scgo${scrConf?' warn':''}" data-scgo="1">${scrConf?(d.esp?'⚠️ É um item especial! Toca outra vez para desmontar':'Toca outra vez para confirmar'):'♻️ Desmontar'}</button><button data-scx="1">Cancelar</button></div></div>`;}
  h+=`<button class="scall${scrAll?' warn':''}" data-scall="1"${com.length?'':' disabled'}>${com.length?(scrAll?`⚠️ Desmontar ${com.length} itens Comuns por +${cc} 🪙? Toca outra vez`:`♻️ Desmontar todo o Comum · ${com.length} itens · +${cc} 🪙`):'Sem itens Comuns para desmontar'}</button>`;
  h+=L.length?`<div class="scg">${L.map(([w,i,x])=>{const v=scrVal(x),k=w+':'+i;return`<button class="scc${scrSel===k?' on':''}" data-sc="${k}" style="border-color:${RAR[x.r||0]}">${iconFit(x.id,40,30)||IT[x.id].e}<small>+${v.c}</small>${w==='i'?'<i>🎒</i>':''}</button>`;}).join('')}</div>`:'<p class="wkm">Não tens nada para desmontar. Armas, equipamento e mods que não estejam equipados aparecem aqui.</p>';
- $('scrC').innerHTML=h;}
-function scrapOpen(){scrSel=null;scrConf=0;scrAll=0;scrRender();$('scrP').classList.remove('hide');}
+ $('scrC').innerHTML=`<div class="wkt"><button data-mnt="scrap" class="${mnTab==='scrap'?'on':''}">🔧 Desmontar</button><button data-mnt="sell" class="${mnTab==='sell'?'on':''}">💰 Vender</button></div><p class="wkm" style="margin:0 2px 8px">${mnTab==='scrap'?'Armas, equipamento e mods: dão moedas e às vezes materiais. Os itens equipados não aparecem aqui.':'Comida, bebida e medicamentos: só por moedas. Os da mochila têm 🎒; os da barra rápida ficam guardados.'}</p>`+(mnTab==='sell'?sellRender():h);}
+function scrapOpen(){scrSel=null;scrConf=0;scrAll=0;slSel=null;slQ=0;slConf=0;slAll=0;scrRender();$('scrP').classList.remove('hide');}
 function scrClose(){$('scrP').classList.add('hide');if(state==='hub')renderHub();}
+// venda de comida, bebida e cura no Mercado Negro (só moedas; nunca rende mais do que os ingredientes)
+const SELLV=[1,2,4,7,12];let mnTab='scrap',slSel=null,slQ=0,slConf=0,slAll=0;
+function sellable(id){const d=IT[id];return!!(d&&d.s==='use'&&d.u&&id!=='bau'&&id!=='granada');}
+function sellCap(){if(sellCap.m)return sellCap.m;const m={carne_assada:1};const pv=id=>id==='*comida'?1:SELLV[clamp(IT[id].r||0,0,4)];
+ for(const [out,c] of COOK){const tot=c.reduce((n,[id,q])=>n+pv(id)*q,0);m[out.id]=Math.min(m[out.id]||1e9,Math.max(1,Math.floor(tot/(out.q||1))));}
+ for(const [lv,out,c] of RECIPES){if(!sellable(out.id))continue;const tot=c.reduce((n,[id,q])=>n+(id==='moeda'?q:pv(id)*q),0);m[out.id]=Math.min(m[out.id]||1e9,Math.max(1,Math.floor(tot/(out.q||1)*.5)));}
+ return sellCap.m=m;}
+function sellVal(id){const v=SELLV[clamp(IT[id].r||0,0,4)],c=sellCap()[id];return c!=null?Math.min(v,c):v;}
+function sellList(){const L=[],qb=qbList();for(const [w,arr] of [['s',PROF.stash],['i',PROF.inv]])arr.forEach((x,i)=>{if(x&&sellable(x.id)&&!(w==='i'&&qb.includes(x.id)))L.push([w,i,x]);});
+ return L.sort((a,b)=>(IT[a[2].id].r||0)-(IT[b[2].id].r||0)||IT[a[2].id].n.localeCompare(IT[b[2].id].n)||a[0].localeCompare(b[0]));}
+function sellDo(parts){let coins=0;for(const [w,i,x,q] of parts)coins+=sellVal(x.id)*q;
+ if(!scrFits([{id:'moeda',q:coins}])){toast('📦 O armazém e a mochila estão cheios: liberta espaço primeiro');sfx('beep');return false;}
+ for(const [w,i,x,q] of parts){const arr=w==='s'?PROF.stash:PROF.inv;if(arr[i]!==x)continue;x.q=(x.q||1)-q;if(x.q<=0)arr[i]=null;}
+ const left=addTo(PROF.stash,{id:'moeda',q:coins});if(left)addTo(PROF.inv,{id:'moeda',q:left});
+ sfx('coin');toast(`💰 Vendido: +${coins} 🪙`);saveGame();return true;}
+function sellRender(){const L=sellList(),com=L.filter(([w,,x])=>w==='s'&&(IT[x.id].r||0)===0),cu=com.reduce((n,[,,x])=>n+(x.q||1),0),cc=com.reduce((n,[,,x])=>n+sellVal(x.id)*(x.q||1),0);let h='';
+ const sel=slSel&&L.find(([w,i])=>w+':'+i===slSel);
+ if(sel){const x=sel[2],d=IT[x.id],n=x.q||1,v=sellVal(x.id),q=clamp(slQ||n,1,n);
+  h+=`<div class="scd" style="border-color:${RAR[d.r||0]}"><div class="wkh"><span class="wki" style="width:56px">${iconFit(x.id,46,40)||d.e}</span><span class="wkn"><b>${d.n}</b><small style="color:${RAR[d.r||0]}">${RARN[d.r||0]} · ${v} 🪙 cada · tens ${n}${sel[0]==='i'?' (na mochila)':''}</small></span></div>
+   ${n>1?`<div class="scb" style="margin-top:8px">${[[1,'1'],[Math.max(1,n>>1),'Metade'],[n,'Todas']].map(([k,t])=>`<button data-slq="${k}" class="${q===k?'on':''}">${t}${k>1?' ('+k+')':''}</button>`).join('')}</div>`:''}
+   <p>Vendes <b>${q}</b> e recebes <b>+${v*q} 🪙</b>.</p>
+   <div class="scb"><button class="scgo${slConf?' warn':''}" data-slgo="1">${slConf?'Toca outra vez para confirmar':'💰 Vender'}</button><button data-slx="1">Cancelar</button></div></div>`;}
+ h+=`<button class="scall${slAll?' warn':''}" data-slall="1"${com.length?'':' disabled'}>${com.length?(slAll?`⚠️ Vender ${cu} unidades Comuns por +${cc} 🪙? Toca outra vez`:`💰 Vender a comida Comum do armazém · ${cu} un. · +${cc} 🪙`):'Sem comida Comum no armazém'}</button>`;
+ h+=L.length?`<div class="scg">${L.map(([w,i,x])=>{const k=w+':'+i;return`<button class="scc${slSel===k?' on':''}" data-sl="${k}" style="border-color:${RAR[IT[x.id].r||0]}">${iconFit(x.id,34,30)||IT[x.id].e}<small>${(x.q||1)>1?'×'+x.q+' · ':''}${sellVal(x.id)}🪙</small>${w==='i'?'<i>🎒</i>':''}</button>`;}).join('')}</div>`:'<p class="wkm">Não tens comida, bebida nem medicamentos para vender.</p>';
+ return h;}
 // ---------- Wiki do esconderijo (guia, armas, mods, zombies) ----------
 const WK={tab:'guia',cat:'all',open:null};
 const WKCAT=[['all','Todas'],['esp','🌟 Especiais'],['corpo','🔪 Corpo a corpo'],['pist','🔫 Pistolas'],['smg','💨 SMG'],['cac','💥 Caçadeiras'],['ass','🎖️ Assalto'],['prec','🎯 Precisão'],['pes','🧨 Pesadas'],['arco','🏹 Arcos']];
@@ -1980,7 +2005,7 @@ function wkGuide(){const S=(t,b)=>`<div class="wkg"><b>${t}</b><p>${b}</p></div>
  S('💀 Dificuldades','Normal e Difícil em cada modo. O Difícil tem zombies mais fortes e mais numerosos, noites mais escuras e loot melhor. Na Extração desbloqueia com '+HARD_UNLOCK+' extrações; no Cenário, ao vencer o Normal.')+
  S('🍖 Sobrevivência','A fome e a sede descem com o tempo; a zero perdes vida. Com as duas acima de 60 a vida recupera devagar. O veneno tira vida durante uns segundos (o antídoto cura). À noite vês menos e os zombies ouvem melhor. Barulho (tiros, corrida) atrai zombies.')+
  S('🗺️ No mundo','Cidades e aldeias com casas para revistar, acampamento militar com um sargento que vende material, comerciantes nos acampamentos, túneis e metro debaixo do chão, um raro Fortim dos Bandidos, lançamentos aéreos, hordas e pedidos de socorro pelo rádio.')+
- S('🏠 Esconderijo','<b>Armazém</b>: guarda tudo em segurança. <b>Bancada</b>: repara, cozinha e fabrica munições, kits e mods. <b>Rádio</b>: avisa lançamentos aéreos e hordas. <b>Horta</b>: dá comida sempre que voltas. <b>Sucateiro</b>: desmonta armas, equipamento e mods que não precisas em moedas e, às vezes, materiais (kits, fita, sacos, arame). Todas sobem de nível com moedas e materiais.')+
+ S('🏠 Esconderijo','<b>Armazém</b>: guarda tudo em segurança. <b>Bancada</b>: repara, cozinha e fabrica munições, kits e mods. <b>Rádio</b>: avisa lançamentos aéreos e hordas. <b>Horta</b>: dá comida sempre que voltas. <b>Mercado Negro</b>: desmonta armas, equipamento e mods em moedas e, às vezes, materiais (kits, fita, sacos, arame), e deixa-te vender comida, bebida e medicamentos por moedas. Todas sobem de nível com moedas e materiais.')+
  S('✨ Raridade',RARN.map((n,i)=>`<span style="color:${RAR[i]};font-weight:800">${RARE[i]} ${n}</span>`).join(' · ')+'. Equipamento mais raro é melhor: armas com mais dano, armaduras com mais proteção, mochilas com mais espaço. Três mods iguais da mesma raridade fundem-se num de raridade acima.')+
  S('👥 Multijogador','Cria uma sala e partilha o código. Quem entra primeiro escolhe o mundo e o modo; os outros vão ter com ele. Se caíres, um amigo pode levantar-te se ficar ao teu lado antes do tempo acabar.');}
 function wkMods(){const G={};for(const k in IT)if(IT[k].s==='mod'){(G[IT[k].mt]=G[IT[k].mt]||[]).push(k);}
@@ -3466,6 +3491,12 @@ $('optP').onclick=e=>{if(e.target.id==='optP'){$('optP').classList.add('hide');r
  else if(b.dataset.opt==='gfx'){GFX.mode=GFX.mode==='auto'?'alta':GFX.mode==='alta'?'baixa':'auto';GFX.q=1;try{localStorage.setItem('sobrev_gfx',GFX.mode);}catch(e){}resize();renderOpt();}
  else if(b.dataset.opt==='cloud'){if(!CLOUD.cfg){if(!PROF||!PROF.name){toast('Primeiro escolhe um nome');return;}cloudOpen('on');}else{saveGame();cloudPush(true);toast('☁️ A copiar…');}}
  else if(b.dataset.opt==='joy'){joy.en=!joy.en;try{localStorage.setItem('sobrev_joy',joy.en?'1':'0');}catch(e){}joy.x=joy.y=0;joy.id=null;renderOpt();}};$('bNade').onclick=throwNade;$('fuseX').onclick=()=>$('fuseP').classList.add('hide');$('diffX').onclick=()=>$('diffP').classList.add('hide');$('scrX').onclick=scrClose;$('scrP').onclick=e=>{if(e.target.id==='scrP'){scrClose();return;}const L=scrList(),b=e.target.closest('button');if(!b)return;
+ if(b.dataset.mnt){mnTab=b.dataset.mnt;scrSel=null;scrConf=0;scrAll=0;slSel=null;slQ=0;slConf=0;slAll=0;sfx('ui');scrRender();return;}
+ if(b.dataset.sl){slSel=slSel===b.dataset.sl?null:b.dataset.sl;slQ=0;slConf=0;slAll=0;sfx('ui');scrRender();return;}
+ if(b.dataset.slq){slQ=+b.dataset.slq;slConf=0;scrRender();return;}
+ if(b.dataset.slx){slSel=null;slConf=0;scrRender();return;}
+ if(b.dataset.slgo){const S=sellList(),it=S.find(([w,i])=>w+':'+i===slSel);if(!it){slSel=null;scrRender();return;}if(!slConf){slConf=1;scrRender();return;}const n=it[2].q||1,q=clamp(slQ||n,1,n);if(sellDo([[it[0],it[1],it[2],q]])){slSel=null;slQ=0;}slConf=0;scrRender();return;}
+ if(b.dataset.slall){const com=sellList().filter(([w,,x])=>w==='s'&&(IT[x.id].r||0)===0);if(!com.length)return;if(!slAll){slAll=1;scrRender();return;}sellDo(com.map(([w,i,x])=>[w,i,x,x.q||1]));slAll=0;slSel=null;scrRender();return;}
  if(b.dataset.sc){scrSel=scrSel===b.dataset.sc?null:b.dataset.sc;scrConf=0;scrAll=0;sfx('ui');scrRender();return;}
  if(b.dataset.scx){scrSel=null;scrConf=0;scrRender();return;}
  if(b.dataset.scgo){const it=L.find(([w,i])=>w+':'+i===scrSel);if(!it){scrSel=null;scrRender();return;}const need=IT[it[2].id].esp?2:1;if(scrConf<need){scrConf++;scrRender();return;}if(scrDo([it])){scrSel=null;}scrConf=0;scrRender();return;}
@@ -4737,7 +4768,7 @@ function mpOnW(ev,p){if(!inRaid()||p.s!==seed)return;MP.apply=1;
   setTimeout(()=>{if(!dp&&/Android/i.test(navigator.userAgent))$('instTip').classList.remove('hide');},2500);}
  $('instApp').onclick=async()=>{if(!dp)return;dp.prompt();const r=await dp.userChoice;dp=null;$('instApp').classList.add('hide');if(r.outcome==='accepted')toast('📲 App instalada! Procura o ícone no ecrã principal');};
  addEventListener('appinstalled',()=>{$('instApp').classList.add('hide');$('instTip').classList.add('hide');});}
-if(location.hash==='#debug')window.__g={get ZS(){return ZS},get ZSS(){return ZSS},zsWin,zsClear,scrapOpen,scrList,scrVal,invCap,addItem,wikiOpen,WK,wikiRender,MA,get ZL(){return ZL},get MM(){return mm},get zsRocks(){return zsRocks},get ZOOM(){return ZOOM},get UGL(){return UGL},get UGR(){return UGR},ugUse,UGY,HT,get TL(){return tiles},get OB(){return obj},hitObj,tapAt,get BC(){return BC},WSLOT,ATI,wCompX:wComp,get HARD(){return HARD},diffOpen,doExtract,roll,hubAction,invDo,set hubSel(v){hubSel=v},set sel(v){sel=v},capEq,stats,get wood(){return wood},set wood(v){wood=v},get stone(){return stone},set stone(v){stone=v},get bq(){return bq},saveGame,SMP,HELI,AU,get WX(){return WX},get BIO(){return BIO},get pois(){return pois},get jams(){return jams},get poles(){return poles},get PROF(){return PROF},renderHub,MP,wComp,wOf,rlTime,magCap,inv:()=>inv,get P(){return P},get setts(){return setts},get exts(){return exts},get camps(){return camps},get mil(){return mil},get zs(){return zs},get animals(){return animals},get houses(){return houses},obj:()=>obj,tiles:()=>tiles,threat,roll,LOOT,get regrow(){return regrow},spawnBand,placeBau,openBau,buildChunk,ffAt,dmgZ,mmSet,get kills(){return kills},evDrop,evHorde,evRescue,spawnBoss,mkZ,get evs(){return evs},openBase,SMP,magCap,AU,get WX(){return WX},wxNext,setWx:(k)=>{WX.k=k==='clear'?'rain':'clear';WX.t=0;},solidAt,tapAt:(x,y)=>tapAt(x,y),get houses(){return houses},get items(){return items},get baus(){return baus},get ebul(){return ebul},ZT,get state(){return state},setTime:v=>{time=v},spawnA,spawnZ,dmgZ,ATL,openInv,enterHub,startRaid,hitObj,breakWin,setPROF:p=>{PROF=p},newProf,inv:()=>inv,setTarget,explode,dropGround,openTrade};
+if(location.hash==='#debug')window.__g={get ZS(){return ZS},get ZSS(){return ZSS},zsWin,zsClear,scrapOpen,scrList,scrVal,sellList,sellVal,invCap,addItem,wikiOpen,WK,wikiRender,MA,get ZL(){return ZL},get MM(){return mm},get zsRocks(){return zsRocks},get ZOOM(){return ZOOM},get UGL(){return UGL},get UGR(){return UGR},ugUse,UGY,HT,get TL(){return tiles},get OB(){return obj},hitObj,tapAt,get BC(){return BC},WSLOT,ATI,wCompX:wComp,get HARD(){return HARD},diffOpen,doExtract,roll,hubAction,invDo,set hubSel(v){hubSel=v},set sel(v){sel=v},capEq,stats,get wood(){return wood},set wood(v){wood=v},get stone(){return stone},set stone(v){stone=v},get bq(){return bq},saveGame,SMP,HELI,AU,get WX(){return WX},get BIO(){return BIO},get pois(){return pois},get jams(){return jams},get poles(){return poles},get PROF(){return PROF},renderHub,MP,wComp,wOf,rlTime,magCap,inv:()=>inv,get P(){return P},get setts(){return setts},get exts(){return exts},get camps(){return camps},get mil(){return mil},get zs(){return zs},get animals(){return animals},get houses(){return houses},obj:()=>obj,tiles:()=>tiles,threat,roll,LOOT,get regrow(){return regrow},spawnBand,placeBau,openBau,buildChunk,ffAt,dmgZ,mmSet,get kills(){return kills},evDrop,evHorde,evRescue,spawnBoss,mkZ,get evs(){return evs},openBase,SMP,magCap,AU,get WX(){return WX},wxNext,setWx:(k)=>{WX.k=k==='clear'?'rain':'clear';WX.t=0;},solidAt,tapAt:(x,y)=>tapAt(x,y),get houses(){return houses},get items(){return items},get baus(){return baus},get ebul(){return ebul},ZT,get state(){return state},setTime:v=>{time=v},spawnA,spawnZ,dmgZ,ATL,openInv,enterHub,startRaid,hitObj,breakWin,setPROF:p=>{PROF=p},newProf,inv:()=>inv,setTarget,explode,dropGround,openTrade};
 }
 </script>
 </body>
