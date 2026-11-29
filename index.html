@@ -53,6 +53,8 @@ canvas#g{position:fixed;inset:0;width:100%;height:100%;display:block}
 .wks{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:7px}.wks span{font-size:11px;color:var(--mut);display:flex;flex-wrap:wrap;justify-content:space-between}.wks b{color:var(--tx);font-size:12px}
 .wkb{display:block;width:100%;height:4px;border-radius:3px;background:#0005;margin-top:2px;overflow:hidden}.wkb u{display:block;height:100%;border-radius:3px}
 .wkd{margin-top:8px;border-top:1px solid var(--ln);padding-top:7px;font-size:12.5px;line-height:1.45}.wkd p{margin:4px 0}
+.wkfx{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:6px;font-size:11.5px;font-weight:700}
+.wkt button{padding:8px 2px;font-size:12px;white-space:nowrap;overflow:hidden}.wkt button[data-wt=equip]{flex:1.6}
 .wkm{font-size:11.5px;color:var(--mut);margin:4px 2px;line-height:1.4}
 .wkg{background:var(--cell);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:12.5px;line-height:1.5}.wkg>b{font-size:14.5px}.wkg p{margin:5px 0 0}
 .wkmod{display:flex;gap:10px;align-items:center;margin-top:8px}.wkmod .wki{width:36px}.wkmod b{display:block;font-size:13px}.wkmod small{font-size:11.5px;color:var(--mut);line-height:1.4}
@@ -1920,7 +1922,7 @@ function wkWhere(id){const out=new Set(),LN={zombie:'Zombies',band:'Bandidos',ca
  for(const k in LOOT){if(!LOOT[k].some(r=>r[0]===id))continue;if(LN[k]){out.add(LN[k]);continue;}for(const c in CONT)if(CONT[c].loot===k)out.add(c==='zsup'?'Abastecimento (Cenário)':c==='zchest'?'Baú do Colosso (Cenário)':CONT[c].n);}
  const tr=(L,n)=>{if(L.some(t=>t[1]&&(t[1].id===id||(t[1].pool||[]).includes(id))))out.add(n);};tr(TRADES,'Comerciantes');tr(CTRADES,'Comerciantes');tr(MTRADES,'Sargento do acampamento militar');
  for(const z in ZT)if(ZT[z].guns&&ZT[z].guns.includes(id))out.add('Bandidos');
- if(IT[id].esp)out.add('Baú do Colosso (Cenário Zombie)');return[...out];}
+ if(IT[id].esp)out.add({ak_col:'Baú do Colosso (Cenário Zombie)',m4_tox:'Baú do Colosso (Cenário Zombie)',deagle_rei:'Líder do Fortim dos Bandidos',mochila_abom:'Abominação (mini-boss)'}[id]||'Bosses');return[...out];}
 function wkBar(v,max,c){return`<i class="wkb"><u style="width:${Math.max(4,Math.min(100,v/max*100))}%;background:${c}"></u></i>`;}
 function wkWeapon(id){const d=IT[id],w=d.w,it={id,q:1},gun=w.t==='g',pel=w.pel||1,o=WK.open===id;
  const tps=+shotsPS(it,w),dmg=w.dmg*pel,acc=gun?Math.round(100*(1-Math.min(1,w.sp/.45))):null,mag=gun?magCap(it):0,m=d.m||{};
@@ -1954,9 +1956,19 @@ function wkZombies(){const N={normal:'O mais comum. Lento, mas aparece em grupo.
   band1:'Dispara de pistola ou SMG.',band2:'Caçadeira: muito perigoso de perto.',band3:'Atirador do Fortim, acerta de muito longe.',band4:'Chefe do Fortim, com colete. Tem a chave do cofre e pode deixar cair a Desert Eagle "Rei dos Bandidos".'};
  const row=k=>{const z=ZT[k],f=ATL.f[k+'_idle_0']?k+'_idle_0':null;return`<div class="wkmod"><span class="wkz">${f?sprSpan(f,52):''}</span><span><b>${z.n}</b><small>❤️ ${z.hp}${z.arm?' · 🛡️ '+z.arm:''} · 💨 ${z.sp} · ⚔️ ${z.dmg||'—'}${z.pel>1?'×'+z.pel:''}<br>${N[k]||''}</small></span></div>`;};
  const ks=Object.keys(ZT);return`<div class="wkg"><b>🧟 Zombies</b>${ks.filter(k=>!ZT[k].hum).map(row).join('')}</div><div class="wkg"><b>🔫 Bandidos</b>${ks.filter(k=>ZT[k].hum).map(row).join('')}</div>`;}
-function wikiRender(){const T=[['guia','📘 Guia'],['armas','🔫 Armas'],['mods','🔧 Mods'],['zombies','🧟 Bestiário']];
+const WKEQ=[['capacete','⛑️ Capacetes'],['armadura','🦺 Armaduras'],['botas','🥾 Botas'],['mochila','🎒 Mochilas'],['rig','🎽 Rigs'],['fones','🎧 Fones']];
+function wkGearCard(id){const d=IT[id],o=WK.open===id,bag=d.s==='mochila'||d.s==='rig',m=d.m||{};
+ const fx=Object.keys(m).map(k=>fmtMod(k,m[k])).join('');
+ let h=`<div class="wkw${o?' on':''}" data-wk="${id}" style="border-color:${RAR[d.r||0]}55"><div class="wkh"><span class="wki" style="width:46px">${iconFit(id,42,42)||d.e}</span><span class="wkn"><b>${d.n}</b><small style="color:${RAR[d.r||0]}">${d.esp?'🌟 Especial · ':''}${RARN[d.r||0]}${bag?` · ${d.slots} espaços`:''}</small></span></div>`+
+  `<div class="wkfx">${fx||(bag?'<div class="g">Só espaço extra</div>':'')}</div>`;
+ if(o){const wh=wkWhere(id);h+=`<div class="wkd">${d.d?`<p>${d.d}</p>`:''}<p><b>Onde encontrar:</b> ${wh.length?wh.join(', '):'—'}</p></div>`;}
+ return h+'</div>';}
+function wkGear(){const L=Object.keys(IT).filter(k=>WKEQ.some(([s])=>IT[k].s===s));
+ return`<p class="wkm">Equipa na mochila ou no esconderijo (toque duplo). Os valores são da raridade Comum. Cada raridade acima melhora os efeitos bons e reduz os maus em 20%. As mochilas ganham +2 espaços e os rigs +1 por raridade. No Lendário: capacete, armadura e botas dão +25 de vida, a mochila deixa de pesar e dá +5% de velocidade, e o rig recarrega mais 5% depressa. A defesa total chega no máximo a 60%.</p>`+
+  WKEQ.map(([sl,n])=>`<div class="wkst">${n}</div>`+L.filter(k=>IT[k].s===sl).sort((a,b)=>(IT[a].r||0)-(IT[b].r||0)).map(wkGearCard).join('')).join('');}
+function wikiRender(){const T=[['guia','Guia'],['armas','Armas'],['equip','Equipamento'],['mods','Mods'],['zombies','Zombies']];
  $('wkTabs').innerHTML=T.map(([k,n])=>`<button data-wt="${k}" class="${WK.tab===k?'on':''}">${n}</button>`).join('');let h='';
- if(WK.tab==='guia')h=wkGuide();else if(WK.tab==='mods')h=wkMods();else if(WK.tab==='zombies')h=wkZombies();
+ if(WK.tab==='guia')h=wkGuide();else if(WK.tab==='equip')h=wkGear();else if(WK.tab==='mods')h=wkMods();else if(WK.tab==='zombies')h=wkZombies();
  else{const L=wkWeapons(),cnt={};for(const id of L){const c=wkCat(id);cnt[c]=(cnt[c]||0)+1;}
   h=`<div class="wkc">${WKCAT.filter(([k])=>k==='all'||cnt[k]).map(([k,n])=>`<button data-wc="${k}" class="${WK.cat===k?'on':''}">${n}</button>`).join('')}</div><p class="wkm">${L.length} armas · toca numa para ver os detalhes</p>`+
    WKCAT.filter(([k])=>k!=='all'&&cnt[k]&&(WK.cat==='all'||WK.cat===k)).map(([k,n])=>`<div class="wkst">${n}</div>`+L.filter(id=>wkCat(id)===k).sort((a,b)=>(IT[a].r||0)-(IT[b].r||0)||IT[a].w.dmg-IT[b].w.dmg).map(wkWeapon).join('')).join('');}
