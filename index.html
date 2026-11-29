@@ -3381,7 +3381,7 @@ function tapAt(sx,sy){
  {const mi=o&&o.t==='propx'?o.m:i,oo=obj[mi];if(oo&&oo.t==='prop'&&CARS[oo.s]){const mx=mi%W+(oo.w-1),my=mi/W|0;marker={x:mx*TS+24,y:my*TS+24,t:.5,c:'#ffd25a'};
   if(!oo.hp){toast('Esta mala já foi revistada');return;}setTarget({k:'trunk',i:mi,tx:mx,ty:my});return;}}
  if(o&&o.t==='barrel'&&curWeapon().t!=='g')toast('Cuidado! O barril vai explodir');
- if(o&&HARV[o.t]){marker={x:tx*TS+TS/2,y:ty*TS+TS/2,t:.5,c:'#ffd25a'};setTarget({k:'obj',i,o,tx,ty});return;}
+ if(o&&(HARV[o.t]||(CONT[o.t]&&o.hp>0))){marker={x:tx*TS+TS/2,y:ty*TS+TS/2,t:.5,c:'#ffd25a'};setTarget({k:'obj',i,o,tx,ty});return;}
  if(tiles[i]===T.WATER){marker.c='#7fc0ff';setTarget({k:'water',tx,ty});return;}
  setTarget({k:'move',x,y});
 }
