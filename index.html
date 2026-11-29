@@ -259,7 +259,7 @@ h1{font:800 clamp(30px,8vw,44px)/1.05 Inter,sans-serif;letter-spacing:-.03em;mar
   <div id="det" class="hide"></div>
 </div></div>
 
-<div id="bauP" class="ov hide"><div class="panel"><div class="ph"><b id="bauN"></b><button class="xb" id="bauX">✕</button></div><div class="bauh">Toca num item da mochila para o meter no baú (máx. 6). Toca num item do baú para o tirar.</div><div id="bauS" class="bgrid"></div><div class="bauh">Mochila</div><div id="bauI" class="bgrid"></div><button id="bauGo" class="bgo">🎈 Enviar para o armazém</button></div></div>
+<div id="bauP" class="ov hide"><div class="panel"><div class="ph"><b id="bauN"></b><button class="xb" id="bauX">✕</button></div><div class="bauh">Toca num item da mochila para o meter no baú (máx. 12). Toca num item do baú para o tirar.</div><div id="bauS" class="bgrid"></div><div class="bauh">Mochila</div><div id="bauI" class="bgrid"></div><button id="bauGo" class="bgo">🎈 Enviar para o armazém</button></div></div>
 <div id="trade" class="ov hide"><div class="panel"><div class="ph"><b id="trN"></b><button class="xb" id="trX">✕</button></div><div id="trL"></div></div></div>
 <div id="fullmap" class="ov hide"><canvas id="fm" width="240" height="240"></canvas><div id="fmHint" style="position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 24px);text-align:center;font:600 13px Inter,sans-serif;color:#ddd;pointer-events:none"></div></div>
 
@@ -418,7 +418,7 @@ const IT={
  bota_cam:{n:'Botas de Caminhada',e:'🥾',s:'botas',r:1,m:{fome:-.12,sede:-.12},d:'Confortáveis: gastas menos fome e sede.'},
  bota_sil:{n:'Botas Silenciosas',e:'🥾',s:'botas',r:2,m:{noise:-.2,spd:.02},d:'Borracha macia: fazes menos barulho.'},
  bota_mil:{n:'Botas Militares',e:'🥾',s:'botas',r:3,m:{def:.06,spd:.04},d:'Proteção e velocidade.'},
- bau:{n:'Baú de Extração',e:'📦',s:'use',r:4,st:1,u:{bau:1},d:'Constrói-o no mapa (menu 🔨). Fica no sítio e podes usá-lo as vezes que quiseres, em solo ou com amigos, para enviar até 6 itens de cada vez para o armazém. Podes desmontá-lo para o levares contigo.'},
+ bau:{n:'Baú de Extração',e:'📦',s:'use',r:4,st:1,u:{bau:1},d:'Constrói-o no mapa (menu 🔨). Fica no sítio e podes usá-lo as vezes que quiseres, em solo ou com amigos, para enviar até 12 itens de cada vez para o armazém. Podes desmontá-lo para o levares contigo.'},
  pist_sil:{n:'Pistola Silenciada',e:'🔫',s:'arma',r:1,w:{uses:900,t:'g',a:'b9',dmg:22,rate:380,sp:.045,bs:950,life:.5,noise:-.6},d:'Silenciador integrado: quase não faz barulho. Dano baixo.'},
  glock:{n:'Glock 18',e:'🔫',s:'arma',r:2,w:{uses:1200,t:'g',a:'b9',dmg:13,rate:90,sp:.12,bs:950,life:.5},d:'Pistola automática: leve e recarrega depressa, mas pouco precisa.'},
  arco_r:{n:'Arco Recurvo',e:'🏹',s:'arma',r:0,w:{uses:400,t:'g',a:'flecha',dmg:38,rate:900,sp:.03,bs:850,life:.68,pierce:1,bow:1},d:'Arco simples de madeira. Silencioso; precisa de 2 flechas para um zombie normal. As flechas recuperam-se do chão.'},
@@ -1341,20 +1341,23 @@ function drawDebris(t,x,y,i){
 // ---------- baú de extração ----------
 let baus=[],bauCur=null,ebul=[],bandT=25,bandSeen=-999;
 function placeBau(){let x=P.x+Math.cos(P.ang)*40,y=P.y+Math.sin(P.ang)*40;if(solidAt(x/TS|0,y/TS|0,true)){x=P.x;y=P.y+12;}
- const b={x,y,items:new Array(6).fill(null),up:-1};baus.push(b);sfx('build',x,y);burst(x,y,'#9f9',10,90);return b;}
-function openBauC(i,x,y){openBau({x,y,items:new Array(6).fill(null),up:-1,tile:i});}
+ const b={x,y,items:new Array(BAUC).fill(null),up:-1};baus.push(b);sfx('build',x,y);burst(x,y,'#9f9',10,90);return b;}
+const BAUC=12;// espaços do baú de extração
+function bauFits(its){const tmp=PROF.stash.map(x=>x&&Object.assign({},x));for(const it of its)if(addTo(tmp,Object.assign({},it)))return false;return true;}
+function stashFree(){return PROF.stash.filter(x=>!x).length;}
+function openBauC(i,x,y){openBau({x,y,items:new Array(BAUC).fill(null),up:-1,tile:i});}
 function bauReturn(b){if(!b||!b.items)return;for(let k=0;k<b.items.length;k++){const it=b.items[k];if(!it)continue;const left=addItem(it);if(left)dropGround(P.x,P.y,Object.assign({},it,{q:left}),2);b.items[k]=null;}}
-function openBau(b){bauCur=b;state='bau';sfx('ui');$('bauP').classList.remove('hide');renderBau();}
+function openBau(b){while(b.items.length<BAUC)b.items.push(null);bauCur=b;state='bau';sfx('ui');$('bauP').classList.remove('hide');renderBau();}
 function closeBau(){if(bauCur&&bauCur.tile!=null)bauReturn(bauCur); // baú construído: o que não foi enviado volta à mochila
  $('bauP').classList.add('hide');state='play';bauCur=null;}
 function renderBau(){const b=bauCur,n=b.items.filter(Boolean).length;
- $('bauN').innerHTML=`${ie('bau',24)} Baú de Extração · ${n}/6`;
+ const fr=Math.max(0,stashFree()-n);$('bauN').innerHTML=`${ie('bau',24)} Baú de Extração · ${n}/${BAUC}<small style="display:block;font-size:11.5px;font-weight:700;color:${fr?'var(--mut)':'#ff8a7a'}">📦 Armazém: ${fr?'ainda cabem '+fr+' ite'+(fr>1?'ns':'m'):'cheio! Não cabe mais nada'}</small>`;
  $('bauS').innerHTML=b.items.map((it,i)=>slotHTML(it,'',`data-bs="${i}"`)).join('');
  $('bauI').innerHTML=inv.map((it,i)=>slotHTML(it,'',`data-bi="${i}"`,false,i>=BASE_INV)).join('');
  $('bauGo').disabled=!n;}
 function sendBau(){const b=bauCur,its=b.items.filter(Boolean);if(!its.length)return;
- const tmp=PROF.stash.map(x=>x&&Object.assign({},x));for(const it of its)if(addTo(tmp,Object.assign({},it))){toast('O armazém não tem espaço para tudo');return;}
- for(const it of its)addTo(PROF.stash,it);b.items=new Array(6).fill(null);
+ if(!bauFits(its)){toast('📦 O armazém está cheio: não cabe tudo. Tira alguns itens do baú ou liberta espaço no esconderijo');sfx('beep');return;}
+ for(const it of its)addTo(PROF.stash,it);b.items=new Array(BAUC).fill(null);
  if(b.tile!=null)baus.push({x:b.x,y:b.y-8,items:[],up:0,sm:.6});else b.up=0;closeBau();sfx('extract',b.x,b.y);
  toast(`🎈 ${its.length} ${its.length>1?'itens a caminho':'item a caminho'} do armazém`);saveGame();}
 $('bauP').addEventListener('click',e=>{
@@ -1362,7 +1365,7 @@ $('bauP').addEventListener('click',e=>{
  if(e.target.id==='bauGo'){sendBau();return;}
  const b=bauCur;if(!b)return;const s1=e.target.closest('[data-bs]'),s2=e.target.closest('[data-bi]');
  if(s1){const i=+s1.dataset.bs,it=b.items[i];if(!it)return;const left=addItem(it);if(left){it.q=left;toast('Mochila cheia');}else b.items[i]=null;sfx('pickup');renderBau();}
- else if(s2){const i=+s2.dataset.bi,it=inv[i];if(!it)return;const k=b.items.indexOf(null);if(k<0){toast('O baú está cheio (6 itens)');return;}b.items[k]=it;inv[i]=null;sfx('clink');renderBau();}});
+ else if(s2){const i=+s2.dataset.bi,it=inv[i];if(!it)return;const k=b.items.indexOf(null);if(k<0){toast('O baú está cheio ('+BAUC+' itens)');return;}if(!bauFits(b.items.filter(Boolean).concat([it]))){toast('📦 O armazém está cheio: este item já não cabe');sfx('beep');return;}b.items[k]=it;inv[i]=null;sfx('clink');renderBau();}});
 function updBaus(dt){for(const b of baus){if(b.up<0)continue;b.up+=dt;
   if(b.up<2.2&&Math.random()<.6)addP({x:b.x+mr(-8,8),y:b.y-6,vx:mr(-10,10),vy:mr(-60,-30),l:1.6,ml:1.6,s:mr(5,9),t:'smoke',c:'#8ef08e'});
   if(b.up>4.5)b.gone=1;}
