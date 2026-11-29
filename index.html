@@ -1930,7 +1930,7 @@ function wkWeapon(id){const d=IT[id],w=d.w,it={id,q:1},gun=w.t==='g',pel=w.pel||
 function wkGuide(){const S=(t,b)=>`<div class="wkg"><b>${t}</b><p>${b}</p></div>`;
  return S('🎮 Como se joga','Toca no chão para andar (ou usa o joystick). Toca num zombie para atacar, numa caixa para a abrir e num item para o apanhar. Árvores e rochas dão madeira e pedra. Se um zombie chegar perto, defendes-te sozinho.')+
  S('🚁 Extração','Entra no mundo aberto com o teu equipamento, junta loot e sai por uma zona de extração (verde no mapa) para o guardar no armazém. Se morreres perdes tudo o que levavas, mas o armazém fica sempre seguro. Quanto mais tempo ficas, mais sobe a Ameaça: mais zombies, mas loot melhor.')+
- S('☣️ Cenário Zombie','Mapa sorteado com 4 zonas: Subúrbios, Centro, Zona Industrial e Base Militar. Cada portão só abre quando a horda da zona estiver limpa. Entre zonas há 20 s de pausa e uma caixa de abastecimento. Depois do Centro abre uma saída para quem quiser fugir cedo. No fim espera-te o Colosso: mata-o e foge de helicóptero com o baú de recompensa (pode trazer uma arma especial). Sem fome nem sede.')+
+ S('☣️ Cenário Zombie','Mapa sorteado com 4 zonas: Subúrbios, Centro, Zona Industrial e Base Militar. Cada portão só abre quando a horda da zona estiver limpa. Entre zonas há 20 s de pausa e uma caixa de abastecimento. Logo à entrada do Centro há um Baú de Extração para enviares itens para o armazém (se tiver espaço). Depois do Centro abre uma saída para quem quiser fugir cedo. No fim espera-te o Colosso: mata-o e foge de helicóptero com o baú de recompensa (pode trazer uma arma especial). Sem fome nem sede.')+
  S('💀 Dificuldades','Normal e Difícil em cada modo. O Difícil tem zombies mais fortes e mais numerosos, noites mais escuras e loot melhor. Na Extração desbloqueia com '+HARD_UNLOCK+' extrações; no Cenário, ao vencer o Normal.')+
  S('🍖 Sobrevivência','A fome e a sede descem com o tempo; a zero perdes vida. Com as duas acima de 60 a vida recupera devagar. O veneno tira vida durante uns segundos (o antídoto cura). À noite vês menos e os zombies ouvem melhor. Barulho (tiros, corrida) atrai zombies.')+
  S('🗺️ No mundo','Cidades e aldeias com casas para revistar, acampamento militar com um sargento que vende material, comerciantes nos acampamentos, túneis e metro debaixo do chão, um raro Fortim dos Bandidos, lançamentos aéreos, hordas e pedidos de socorro pelo rádio.')+
@@ -2048,10 +2048,12 @@ function zsBuild(){const R=mulberry(seed^0x2c5e7a1),ri=(a,b)=>a+Math.floor(R()*(
  for(let i=0;i<W*H;i++){const o=obj[i];if(!o)continue;if(o.t==='crate'||o.t==='box'||o.t==='bag'){const r=R();if(r<.3)obj[i]={t:'gcase',hp:45};else if(r<.55)obj[i]={t:'mcrate',hp:60};}}
  for(let k=0;k<3;k++){const z=Z[k];let n=0;for(let t=0;t<400&&n<(z.b>z.a?9:6);t++){const x=ri(z.x0+2,z.x1-2),y=ri(z.y0+2,z.y1-2),i=y*W+x;if(obj[i]||zone[i]||res[i]||(tiles[i]!==T.GRASS&&tiles[i]!==T.DIRT))continue;obj[i]={t:R()<.5?'mcrate':'gcase',hp:60};n++;}}
  for(let k=0;k<3;k++)zsGateObj(k,false);
+ // baú de extração fixo no início da Zona 2 (Centro), logo depois do primeiro portão: envia itens para o armazém
+ {const g=ZL.gates[0],x=g.x-3,y=g.y-3,i=y*W+x;tiles[i]=T.DIRT;obj[i]={t:'bauc',hp:1e6,max:1e6,zb:1};ZL.bau={x,y};}
 }
 function zsPost(){// o que a decoração pôs no caminho, nos portões, na saída, no início e no heliponto sai; depois o mapa do que é alcançável
  const res=ZL.res;
- const kill=i=>{const o=obj[i];if(!o)return;if(o.zg||(o.t==='propx'&&obj[o.m]&&obj[o.m].zg))return;{const mo=o.t==='propx'?obj[o.m]:o;if(mo&&mo.t==='prop'&&/^m_/.test(mo.s||''))return;}
+ const kill=i=>{const o=obj[i];if(!o)return;if(o.zb||o.zg||(o.t==='propx'&&obj[o.m]&&obj[o.m].zg))return;{const mo=o.t==='propx'?obj[o.m]:o;if(mo&&mo.t==='prop'&&/^m_/.test(mo.s||''))return;}
   if(o.t==='prop'||o.t==='propx'){const m=o.t==='prop'?i:o.m;for(let dy=-3;dy<=3;dy++)for(let dx=-4;dx<=4;dx++){const j=m+dy*W+dx;if(j>=0&&j<W*H&&obj[j]&&obj[j].t==='propx'&&obj[j].m===m)obj[j]=null;}obj[m]=null;}else obj[i]=null;};
  for(let i=0;i<W*H;i++)if(res[i]){const t=tiles[i];if(t===T.WALL||t===T.FLOOR||t===T.WIN)continue;kill(i);}
  const reach=new Uint8Array(W*H),gap=new Set();for(const g of ZL.gates)for(let y=g.y;y<=g.y+1;y++)for(let x=g.x+1;x<=g.x+2;x++)gap.add(y*W+x);
@@ -2076,7 +2078,7 @@ function zsWin(){ZSS.bd=1;ZSS.c=4;ZSS.z=-1;ZSS.hl=0;const n=Math.min(4,zsPl().le
 function zsApply(init){if(!ZSS)return;for(let k=0;k<3;k++)zsGateObj(k,ZSS.c>k);
  if(ZSS.c>=2&&!exts.some(e=>e.zs===1))exts.push({tx:ZL.exit.x,ty:ZL.exit.y,x:ZL.exit.x*TS+24,y:ZL.exit.y*TS+24,n:'Saída do Centro',zs:1});
  if(ZSS.bd&&ZSS.hl<0)ZSS.hl=init?1:0;if(ZSS.hl>=1)zsHeliReady();
- if(!init&&ZSS.c>ZSS.lc&&ZSS.c<4){sfx('wallbreak');toast(ZSS.c===2?'🚪 Portão aberto! A Saída do Centro está aberta (junto ao portão)':'🚪 Portão aberto! Pausa de 20 s: apanha o abastecimento');zsRefill();}
+ if(!init&&ZSS.c>ZSS.lc&&ZSS.c<4){sfx('wallbreak');toast(ZSS.c===2?'🚪 Portão aberto! A Saída do Centro está aberta (junto ao portão)':'🚪 Portão aberto! Pausa de 20 s: apanha o abastecimento');if(ZSS.c===1)setTimeout(()=>toast('📦 Do outro lado do portão há um Baú de Extração: envia itens para o armazém'),2600);zsRefill();}
  ZSS.lc=ZSS.c;}
 function zsHeliReady(){ZSS.hl=1;if(!exts.some(e=>e.zs===2))exts.push({tx:ZL.heli.x,ty:ZL.heli.y,x:ZL.heli.x*TS+24,y:ZL.heli.y*TS+24,n:'Helicóptero',zs:2,win:1});}
 function zsRefill(){let got=0;for(const k of ['arma1','arma2']){const w=P.eq[k];if(!w||!IT[w.id]||!IT[w.id].w||!IT[w.id].w.a)continue;const q=(MAG[w.id]||30)*2;const left=addItem({id:IT[w.id].w.a,q});if(left)dropGround(P.x,P.y,{id:IT[w.id].w.a,q:left});got=1;}
