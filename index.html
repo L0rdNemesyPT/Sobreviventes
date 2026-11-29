@@ -1298,6 +1298,8 @@ function drawCreature(e,kind,faceAng){
  if(sk){let sc=sk[2];if(e.fuse!=null)sc*=1+(.9-e.fuse)*.5+Math.sin(time*40)*.04;cx.filter=e.fuse!=null&&Math.sin(time*30)>0?'brightness(1.8) saturate(2)':sk[1];const r=spr(n,e.x,e.y+e.r*.8,.5,1,sc,Math.cos(faceAng)<0);cx.filter='none';return r;}
  let sc=1;if(e.fuse!=null)sc=1+(.9-e.fuse)*.12+Math.sin(time*40)*.03;return spr(n,e.x,e.y+e.r*.8,.5,1,sc,Math.cos(faceAng)<0);}
 function drawCont(t,x,y,i){
+ if(t==='zchest'){const q=.5+.5*Math.sin(time*4);cx.save();cx.globalCompositeOperation='lighter';const gr=cx.createLinearGradient(0,y-150,0,y+40);gr.addColorStop(0,'rgba(255,210,80,0)');gr.addColorStop(1,`rgba(255,200,60,${.25+.2*q})`);cx.fillStyle=gr;cx.fillRect(x+8,y-150,32,190);cx.fillStyle=`rgba(255,215,90,${.18+.15*q})`;cx.beginPath();cx.ellipse(x+24,y+40,30+6*q,12+3*q,0,0,7);cx.fill();cx.restore();
+  if(Math.random()<.25)addP({x:x+24+mr(-14,14),y:y+30,vx:mr(-8,8),vy:mr(-70,-35),l:1.2,ml:1.2,s:mr(3,5),t:'spark',c:'#ffd25a'});}
  if(ATL.ok&&CSPR[t]&&ATL.f[CSPR[t]]){spr(CSPR[t],x+24*(CW[t]||1),y+44,.5,1);return;}
  if(t==='drop'||t==='drop_o'){cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(x+7,y+14,38,28);cx.fillStyle='#556b2f';cx.fillRect(x+4,y+10,38,28);cx.fillStyle='#3d4d22';cx.fillRect(x+4,y+10,38,6);
   cx.fillStyle='#e8c040';for(let k=0;k<4;k++)cx.fillRect(x+6+k*10,y+30,5,5);cx.strokeStyle='#26301a';cx.lineWidth=2;cx.strokeRect(x+5,y+11,36,26);
@@ -2075,9 +2077,11 @@ function zsBoss(n){const z=mkZ('colosso',ZL.boss.x*TS+24,ZL.boss.y*TS+24);z.max=
 function zsClear(k,n){ZSS.c=k+1;ZSS.z=-1;ZSS.brk=20;const g=ZL.gates[k];
  [[g.x-3,g.y+4],[g.x+6,g.y+4],[g.x-2,g.y+6],[g.x+5,g.y+6]].slice(0,Math.min(4,n)).forEach(([x,y])=>{const i=y*W+x;obj[i]={t:'zsup',hp:CONT.zsup.hp};mmSet(i);});
  zsApply();zsSync();}
+function zsChestSpots(){const h=ZL.heli;return[[h.x-1,h.y+5],[h.x+2,h.y+5],[h.x-4,h.y+6],[h.x+5,h.y+6]];}
+function zsChestLeft(){if(!ZL)return[];return zsChestSpots().filter(([x,y])=>{const o=obj[y*W+x];return o&&o.t==='zchest';});}
 function zsWin(){ZSS.bd=1;ZSS.c=4;ZSS.z=-1;ZSS.hl=0;const n=Math.min(4,zsPl().length);
- [[ZL.heli.x-6,ZL.heli.y+8],[ZL.heli.x+6,ZL.heli.y+8],[ZL.heli.x-9,ZL.heli.y+10],[ZL.heli.x+9,ZL.heli.y+10]].slice(0,n).forEach(([x,y])=>{const i=y*W+x;obj[i]={t:'zchest',hp:CONT.zchest.hp};mmSet(i);});
- toast('🏆 Colosso derrotado! O helicóptero vem a caminho');sfx('rare');zsSync();}
+ zsChestSpots().slice(0,n).forEach(([x,y])=>{const i=y*W+x;obj[i]={t:'zchest',hp:CONT.zchest.hp};mmSet(i);});
+ toast('🏆 Colosso derrotado! O helicóptero vem a caminho');setTimeout(()=>toast('🎁 Apareceu o Baú de Recompensa junto ao heliponto: abre-o antes de saíres!'),2600);sfx('rare');zsSync();}
 function zsApply(init){if(!ZSS)return;for(let k=0;k<3;k++)zsGateObj(k,ZSS.c>k);
  if(ZSS.c>=2){const i=ZL.bau.y*W+ZL.bau.x;if(!obj[i]||obj[i].t!=='bauc'){obj[i]={t:'bauc',hp:1e6,max:1e6,zb:1};mmSet(i);}}
  if(ZSS.c>=2&&!exts.some(e=>e.zs===1))exts.push({tx:ZL.exit.x,ty:ZL.exit.y,x:ZL.exit.x*TS+24,y:ZL.exit.y*TS+24,n:'Saída do Centro',zs:1});
@@ -2117,6 +2121,7 @@ function zsTick(dt){if(!ZS||!ZSS||!inRaid())return;
  for(const r of zsRocks){r.t+=dt;if(r.t>=r.d&&!r.done){r.done=1;zsRockLand(r);}}zsRocks=zsRocks.filter(r=>!r.done);
  if(ZSS.hl>=0&&ZSS.hl<1){ZSS.hl=Math.min(1,ZSS.hl+dt/4);if(ZSS.hl>=1){zsHeliReady();toast('🚁 O helicóptero aterrou! Vai para o heliponto');}}
  zsHudT-=dt;if(zsHudT<=0){zsHudT=.25;zsHud();}
+ if(ZSS.hl>=1&&!ZSS.wch&&Math.hypot(P.x-(ZL.heli.x*TS+24),P.y-(ZL.heli.y*TS+24))<EXR&&zsChestLeft().length){ZSS.wch=1;toast('🎁 Ainda não abriste o Baú de Recompensa! Está mesmo abaixo do helicóptero');sfx('beep');}
  if(MPC())return;
  ZSS.t+=dt;if(ZSS.brk>0)ZSS.brk-=dt;
  const pl=zsPl(),alive=pl.filter(p=>p.hp>0),n=Math.max(1,pl.length);let far=-1;for(const p of alive)far=Math.max(far,zoneOfY(p.y));
@@ -2132,7 +2137,7 @@ function zsTick(dt){if(!ZS||!ZSS||!inRaid())return;
  ZSS.syT=(ZSS.syT||0)-dt;if(ZSS.syT<=0){ZSS.syT=1;zsSync();}}
 function zsHud(){const e=$('zsHud');if(!e)return;if(document.body&&document.body.classList)document.body.classList.toggle('zsm',!!(ZS&&inRaid()));if(!ZS||!ZSS||!inRaid()){e.classList.add('hide');return;}e.classList.remove('hide');
  const rem=MPC()?ZSS.rem:ZSS.left+ZSS.al;let t;
- if(ZSS.hl>=0)t=ZSS.hl<1?'🚁 O helicóptero está a chegar…':'🚁 Vai para o helicóptero!';
+ if(ZSS.hl>=0){const cl=zsChestLeft();if(cl.length){const [x,y]=cl.reduce((a,b)=>Math.hypot(b[0]*TS-P.x,b[1]*TS-P.y)<Math.hypot(a[0]*TS-P.x,a[1]*TS-P.y)?b:a),d=Math.round(Math.hypot(x*TS+24-P.x,y*TS+24-P.y)/TS),ar='→↘↓↙←↖↑↗'[Math.round(((Math.atan2(y*TS+24-P.y,x*TS+24-P.x)+Math.PI*2)%(Math.PI*2))/(Math.PI/4))%8];t=`🎁 Abre o Baú de Recompensa · ${d} m ${ar}`;}else t=ZSS.hl<1?'🚁 O helicóptero está a chegar…':'🚁 Vai para o helicóptero!';}
  else if(ZSS.z===3)t='☠️ Zona 4/4 · Mata o Colosso';
  else if(ZSS.z>=0)t=`🧟 Zona ${ZSS.z+1}/4 · ${ZSN[ZSS.z]} · ${rem} zombies`;
  else if(ZSS.brk>0)t=`⏸️ Pausa ${Math.ceil(ZSS.brk)} s · depois a Zona ${ZSS.c+1}`;
