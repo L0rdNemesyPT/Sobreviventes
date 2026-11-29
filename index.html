@@ -997,7 +997,8 @@ function useItem(id){const u=IT[id].u;if(!u)return;
  if(P.x)burst(P.x,P.y,u.hp?'#ff8080':'#9fe870',8,90);}
 function uText(u){return[u.fome>0?'+'+u.fome+' fome':'',u.sede>0?'+'+u.sede+' sede':'',u.sede<0?u.sede+' sede':'',u.hp?'+'+u.hp+' vida':'',u.cure?'cura veneno':'',
  u.regen?`+${u.regen[0]} vida/s durante ${u.regen[1]}s`:'',u.spd?`+${Math.round(u.spd[0]*100)}% velocidade durante ${u.spd[1]}s`:'',u.immune?`imune ao veneno ${u.immune}s`:'',u.warm?`🔥 aquece ${u.warm/60} min`:'',u.fresh?`❄️ refresca ${u.fresh/60} min`:'',u.raw?'pode envenenar':''].filter(Boolean);}
-function dropGround(x,y,it,nop,mine){const g={x:x+mr(-12,12),y:y+mr(-12,12),it,nop:nop||0};if(mine){const a=P?P.ang:0;g.x=x+Math.cos(a)*34+mr(-6,6);g.y=y+Math.sin(a)*34+mr(-6,6);g.away=1;}items.push(g);if(typeof MP!=='undefined')mpGiAdd(g);}
+function dropGround(x,y,it,nop,mine){const g={x:x+mr(-12,12),y:y+mr(-12,12),it,nop:nop||0};if(mine){const a=P?P.ang:0;g.x=x+Math.cos(a)*34+mr(-6,6);g.y=y+Math.sin(a)*34+mr(-6,6);g.away=1;}
+ {const tx=Math.floor(g.x/TS),ty=Math.floor(g.y/TS),s_=solidAt(tx,ty,false);if(tx<1||ty<1||tx>W-2||ty>HT-2||s_===1||(ZS&&ZL&&ZL.reach&&ty<H&&!ZL.reach[ty*W+tx])){const q=zFree(g.x,g.y,false);g.x=q.x+mr(-10,10);g.y=q.y+mr(-10,10);}}items.push(g);if(typeof MP!=='undefined')mpGiAdd(g);}
 
 // ---------- jogo ----------
 let mpJoin=0;
@@ -2002,7 +2003,13 @@ function bomberBoom(z){if(MPH())mpSend('fx',{s:seed,k:'boom',x:Math.round(z.x),y
  decal(z.x,z.y,34,'goo');}
 function zKind(z){if(!z.nid)z.nid=1+Math.floor(Math.random()*2e9);return(z.k==='normal'||z.k==='rapido')&&(z.nid&1)?z.k+'_b':z.k;}
 function blindP(x,y){const L=threat();let p=Math.min(.15,.05+L*.01);for(const q of pois)if(q.k==='pol'&&Math.hypot(q.tx*TS-x,q.ty*TS-y)<700){p=.45;break;}return Math.min(.6,p*hm1('spec'));}
-function mkZ(k,x,y){if(k==='normal'&&Math.random()<blindP(x,y))k='blind';if(k==='normal'&&BIO==='w'&&Math.random()<.13*hm1('spec'))k='rad';const zt=ZT[k],L=threat(),hm=(1+(L-1)*.12)*hm1('hp');const z={k,nid:1+Math.floor(Math.random()*2e9),x,y,r:zt.r,hp:zt.hp*hm,max:zt.hp*hm,pw:(1+(L-1)*.07)*hm1('pw'),sm:1+(L-1)*.025,cd:0,alert:0,wt:0,wx:0,wy:0,side:0,stuck:0,ang:0,hitT:0,atk:0};zs.push(z);return z;}
+// sítio livre mais próximo (dentro do mapa, fora de paredes/água/rocha e, no Cenário, alcançável) para zombies e itens no chão
+function zFree(x,y,isZ){const ug=y>=UGY*TS,y0=ug?UGY+1:1,y1=ug?HT-2:H-2,zz=isZ!==false;
+ const ok=(a,b)=>a>=1&&b>=y0&&a<=W-2&&b<=y1&&!solidAt(a,b,zz)&&!(ZS&&!ug&&ZL&&ZL.reach&&!ZL.reach[b*W+a]);
+ const tx=Math.floor(x/TS),ty=Math.floor(y/TS);if(ok(tx,ty))return{x,y};
+ const cx=clamp(tx,1,W-2),cy=clamp(ty,y0,y1);for(let r=0;r<=16;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;if(ok(cx+dx,cy+dy))return{x:(cx+dx)*TS+24,y:(cy+dy)*TS+24};}
+ return{x:clamp(x,TS,(W-1)*TS),y:clamp(y,TS,(y1)*TS)};}
+function mkZ(k,x,y){{const q=zFree(x,y);x=q.x;y=q.y;}if(k==='normal'&&Math.random()<blindP(x,y))k='blind';if(k==='normal'&&BIO==='w'&&Math.random()<.13*hm1('spec'))k='rad';const zt=ZT[k],L=threat(),hm=(1+(L-1)*.12)*hm1('hp');const z={k,nid:1+Math.floor(Math.random()*2e9),x,y,r:zt.r,hp:zt.hp*hm,max:zt.hp*hm,pw:(1+(L-1)*.07)*hm1('pw'),sm:1+(L-1)*.025,cd:0,alert:0,wt:0,wx:0,wy:0,side:0,stuck:0,ang:0,hitT:0,atk:0};zs.push(z);return z;}
 function spawnBoss(x,y){if(x==null){for(let t=0;t<30;t++){const a=Math.random()*6.28,d=mr(820,1000);x=P.x+Math.cos(a)*d;y=P.y+Math.sin(a)*d;if(!solidAt(x/TS|0,y/TS|0,true))break;}}
  const z=mkZ('chefe',x,y);z.alert=20;sfx('roar',x,y);toast('☠️ Algo enorme anda por perto… uma Abominação!');shake=Math.min(10,shake+4);return z;}
 function bossDrop(z){const n=2;for(let k=0;k<n;k++){let it;for(let t=0;t<20;t++){it=roll(LOOT.mcrate,'mcrate');if(isGear(it.id))break;}it.r=4;if(IT[it.id].w)it.dur=100;dropGround(z.x,z.y,it);}
@@ -2215,7 +2222,7 @@ function updEvents(dt){
     if(Math.random()<.15)dropGround(e.x,e.y,{id:'bau',q:1});sfx('rare');toast('🙏 "Obrigado! Toma isto, e boa sorte."');ftext(e.x,e.y-40,'Salvo!','#7ee08a');continue;}
    if(e.t>e.lim){e.done=1;toast('📻 O pedido de socorro calou-se…');}}}
  evs=evs.filter(e=>!e.done);}
-function spawnBandAt(x,y){const k=Math.random()<.4?'band2':'band1',zt=ZT[k];if(solidAt(x/TS|0,y/TS|0,true))return;
+function spawnBandAt(x,y){const k=Math.random()<.4?'band2':'band1',zt=ZT[k];{const q=zFree(x,y);x=q.x;y=q.y;}
  zs.push({k,x,y,r:zt.r,hp:zt.hp,max:zt.hp,pw:1,sm:1,cd:1,alert:0,wt:0,wx:0,wy:0,side:0,stuck:0,ang:0,hitT:0,atk:0,gx:x,gy:y,gt:12,st:0,sd:1});}
 function drawEventsWorld(){for(const e of evs){
   if(e.k==='drop'&&e.ph==='fall'){const y=e.y-e.fh;cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(e.x,e.y+8,16*(1-e.fh/400),6,0,0,7);cx.fill();
@@ -2657,7 +2664,7 @@ function spawnZ(){
   if(L>=2||HARD){const r2=Math.random(),f=hm1('spec');if(r2<(.03+L*.002)*f)k='grito';else if(r2<(.07+L*.004)*f)k='bomba';}
   if(k==='normal'&&Math.random()<blindP(x,y))k='blind';if(k==='normal'&&BIO==='w'&&Math.random()<.13*hm1('spec'))k='rad';
   const zt=ZT[k];const extra=zone[ty*W+tx]?2:1;
-  for(let e=0;e<extra;e++)zs.push({k,x:x+e*30,y,r:zt.r,hp:zt.hp*hm,max:zt.hp*hm,pw:(1+(L-1)*.07)*hm1('pw'),sm:1+(L-1)*.025,cd:0,alert:0,wt:0,wx:0,wy:0,side:0,stuck:0,ang:0,hitT:0,atk:0});
+  for(let e=0;e<extra;e++){const q=zFree(x+e*30,y);zs.push({k,x:q.x,y:q.y,r:zt.r,hp:zt.hp*hm,max:zt.hp*hm,pw:(1+(L-1)*.07)*hm1('pw'),sm:1+(L-1)*.025,cd:0,alert:0,wt:0,wx:0,wy:0,side:0,stuck:0,ang:0,hitT:0,atk:0});}
  }
 }
 // colete do blindado: as balas fazem 40%, armas brancas 70%, explosões tudo; o colete gasta-se com o dano bruto
@@ -3649,6 +3656,8 @@ function update(dt){
  const REALP=P;ZRP=P;
  if(!MPC())for(const z of zs){const tgt=mpTargetFor(z);if(tgt)P=tgt;try{
   if(z.dead)continue;const zt=ZT[z.k];
+  // segurança: zombie fora do mapa ou dentro de parede/rocha/água (empurrões, explosões) volta para o sítio livre mais próximo
+  if((z.fck=(z.fck||0)-dt)<=0){z.fck=.5;const tx=Math.floor(z.x/TS),ty=Math.floor(z.y/TS);if(tx<1||ty<1||tx>W-2||ty>HT-2||solidAt(tx,ty,true)===1||(ZS&&ZL&&ZL.reach&&ty<H&&!ZL.reach[ty*W+tx]&&!inUG())){const q=zFree(z.x,z.y);z.x=q.x;z.y=q.y;}}
   const dx=P.x-z.x,dy=P.y-z.y,d=Math.hypot(dx,dy)||1;
   if(zt.hum){banditAI(z,zt,d,dx,dy,dt,S,night);continue;}
   z.alert-=dt;z.cd-=dt;z.hitT-=dt;z.atk-=dt;
