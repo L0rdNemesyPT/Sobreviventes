@@ -54,7 +54,7 @@ canvas#g{position:fixed;inset:0;width:100%;height:100%;display:block}
 .wkb{display:block;width:100%;height:4px;border-radius:3px;background:#0005;margin-top:2px;overflow:hidden}.wkb u{display:block;height:100%;border-radius:3px}
 .wkd{margin-top:8px;border-top:1px solid var(--ln);padding-top:7px;font-size:12.5px;line-height:1.45}.wkd p{margin:4px 0}
 .scg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}.scc{position:relative;aspect-ratio:1;border:2px solid var(--ln);background:var(--cell);border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;color:var(--tx)}
-.scc.on{background:#3a3520;box-shadow:0 0 0 2px #ffd25a}.scc small{font-size:10.5px;font-weight:800;color:#ffd25a}.scc i{position:absolute;top:1px;left:3px;font-style:normal;font-size:10px}
+.scc.on{background:#3a3520;box-shadow:0 0 0 2px #ffd25a}.scc.pk{background:#203a26;box-shadow:0 0 0 2px #5fd07a}.scc.pk:after{content:'✓';position:absolute;top:1px;right:3px;font-size:12px;font-weight:900;color:#5fd07a}.mnb{display:flex;gap:6px;margin:0 0 8px}.mnb button{flex:1;padding:8px 6px;border-radius:10px;border:1px solid var(--ln);background:var(--cell);color:var(--tx);font-weight:700;font-size:13px}.mnb button.on{background:#203a26;border-color:#5fd07a}.mnbar{position:sticky;bottom:0;margin-top:10px;padding:8px 0 2px;background:linear-gradient(transparent,var(--bg,#16181c) 30%)}.mnbar button{width:100%;padding:12px;border-radius:12px;border:0;background:#5fd07a;color:#10261a;font-weight:900;font-size:15px}.mnbar button.warn{background:#ffb03a}.mnbar button:disabled{opacity:.45}.scc small{font-size:10.5px;font-weight:800;color:#ffd25a}.scc i{position:absolute;top:1px;left:3px;font-style:normal;font-size:10px}
 .scd{border:2px solid var(--ln);background:var(--cell);border-radius:14px;padding:10px;margin-bottom:8px;font-size:12.5px;line-height:1.45}.scd p{margin:6px 0}
 .scb{display:flex;gap:8px}.scb button,.scall{flex:1;border:0;border-radius:12px;padding:11px 8px;font:inherit;font-weight:800;font-size:13px;background:var(--cell);color:var(--tx);border:1px solid var(--ln)}
 .scgo,.scall{background:#7ed87a!important;color:#123!important;border:0!important}.scgo.warn,.scall.warn{background:#ffb347!important}.scall{width:100%;display:block}.scall:disabled{opacity:.5;background:var(--cell)!important;color:var(--mut)!important}
@@ -1938,16 +1938,26 @@ function scrDo(list){let coins=0;const mats={};for(const [w,i,x] of list){const 
  sfx('crack');setTimeout(()=>sfx('coin'),120);
  toast(`♻️ Desmontado: +${coins} 🪙`+Object.entries(mats).map(([id,q])=>` · +${q} ${IT[id].n}`).join(''));
  saveGame();return true;}
+// escolher vários itens de uma vez (nas duas abas)
+let mnMulti=0,mnPick=new Set(),mnConf=0;
+function mnReset(){mnPick.clear();mnConf=0;}
+function mnPicked(L){return L.filter(([w,i])=>mnPick.has(w+':'+i));}
+function mnTools(n){return`<div class="mnb"><button data-mnm="1" class="${mnMulti?'on':''}">${mnMulti?'✕ Sair da escolha':'☑️ Escolher vários'}</button>${mnMulti?`<button data-mna="1">Marcar tudo</button><button data-mnc="1"${n?'':' disabled'}>Limpar</button>`:''}</div>`;}
+function mnBar(){if(!mnMulti)return'';if(mnTab==='sell'){const P=mnPicked(sellList()),u=P.reduce((n,[,,x])=>n+(x.q||1),0),c=P.reduce((n,[,,x])=>n+sellVal(x.id)*(x.q||1),0);
+  return`<div class="mnbar"><button data-mngo="1" class="${mnConf?'warn':''}"${P.length?'':' disabled'}>${!P.length?'Toca nos itens para os marcar':mnConf?`⚠️ Vender ${u} unidades por +${c} 🪙? Toca outra vez`:`💰 Vender ${P.length} ${P.length===1?'item':'itens'} (${u} un.) · +${c} 🪙`}</button></div>`;}
+ const P=mnPicked(scrList()),c=P.reduce((n,[,,x])=>n+scrVal(x).c,0),sure=P.filter(([,,x])=>scrVal(x).ch>=1).length,esp=P.some(([,,x])=>IT[x.id].esp);
+ return`<div class="mnbar"><button data-mngo="1" class="${mnConf?'warn':''}"${P.length?'':' disabled'}>${!P.length?'Toca nos itens para os marcar':mnConf?(esp&&mnConf<2?'⚠️ Há um item especial marcado! Toca outra vez':`⚠️ Desmontar ${P.length} ${P.length===1?'item':'itens'} por +${c} 🪙? Toca outra vez`):`♻️ Desmontar ${P.length} ${P.length===1?'item':'itens'} · +${c} 🪙 · ${sure?sure+' material'+(sure>1?'is':'')+' certo'+(sure>1?'s':'')+' e ':''}às vezes mais`}</button></div>`;}
 function scrRender(){const L=scrList(),com=L.filter(([,,x])=>(x.r||0)===0&&!IT[x.id].esp),cc=com.reduce((n,[,,x])=>n+scrVal(x).c,0);let h='';
- const sel=scrSel&&L.find(([w,i])=>w+':'+i===scrSel);
+ const sel=!mnMulti&&scrSel&&L.find(([w,i])=>w+':'+i===scrSel);
  if(sel){const x=sel[2],d=IT[x.id],v=scrVal(x);
   h+=`<div class="scd" style="border-color:${RAR[x.r||0]}"><div class="wkh"><span class="wki" style="width:56px">${iconFit(x.id,52,40)||d.e}</span><span class="wkn"><b>${d.n}</b><small style="color:${RAR[x.r||0]}">${d.esp?'🌟 Especial · ':''}${RARN[x.r||0]} · ${SCRT[v.t]}${(v.t==='g'||v.t==='m')&&x.dur!=null?' · '+Math.round(durOf(x))+'%':''}</small></span></div>
    <p>Recebes <b>+${v.c} 🪙</b>${v.ch>=1?' e ':' e '+Math.round(v.ch*100)+'% de chance de '}<b>${scrMatTxt(v)}</b>.${x.mods&&Object.keys(x.mods).length?' Os mods instalados voltam para o armazém.':''}</p>
    <div class="scb"><button class="scgo${scrConf?' warn':''}" data-scgo="1">${scrConf?(d.esp?'⚠️ É um item especial! Toca outra vez para desmontar':'Toca outra vez para confirmar'):'♻️ Desmontar'}</button><button data-scx="1">Cancelar</button></div></div>`;}
- h+=`<button class="scall${scrAll?' warn':''}" data-scall="1"${com.length?'':' disabled'}>${com.length?(scrAll?`⚠️ Desmontar ${com.length} itens Comuns por +${cc} 🪙? Toca outra vez`:`♻️ Desmontar todo o Comum · ${com.length} itens · +${cc} 🪙`):'Sem itens Comuns para desmontar'}</button>`;
- h+=L.length?`<div class="scg">${L.map(([w,i,x])=>{const v=scrVal(x),k=w+':'+i;return`<button class="scc${scrSel===k?' on':''}" data-sc="${k}" style="border-color:${RAR[x.r||0]}">${iconFit(x.id,40,30)||IT[x.id].e}<small>+${v.c}</small>${w==='i'?'<i>🎒</i>':''}</button>`;}).join('')}</div>`:'<p class="wkm">Não tens nada para desmontar. Armas, equipamento e mods que não estejam equipados aparecem aqui.</p>';
- $('scrC').innerHTML=`<div class="wkt"><button data-mnt="scrap" class="${mnTab==='scrap'?'on':''}">🔧 Desmontar</button><button data-mnt="sell" class="${mnTab==='sell'?'on':''}">💰 Vender</button></div><p class="wkm" style="margin:0 2px 8px">${mnTab==='scrap'?'Armas, equipamento e mods: dão moedas e às vezes materiais. Os itens equipados não aparecem aqui.':'Comida, bebida e medicamentos: só por moedas. Os da mochila têm 🎒; os da barra rápida ficam guardados.'}</p>`+(mnTab==='sell'?sellRender():h);}
-function scrapOpen(){scrSel=null;scrConf=0;scrAll=0;slSel=null;slQ=0;slConf=0;slAll=0;scrRender();$('scrP').classList.remove('hide');}
+ if(!mnMulti)h+=`<button class="scall${scrAll?' warn':''}" data-scall="1"${com.length?'':' disabled'}>${com.length?(scrAll?`⚠️ Desmontar ${com.length} itens Comuns por +${cc} 🪙? Toca outra vez`:`♻️ Desmontar todo o Comum · ${com.length} itens · +${cc} 🪙`):'Sem itens Comuns para desmontar'}</button>`;
+ h+=L.length?`<div class="scg">${L.map(([w,i,x])=>{const v=scrVal(x),k=w+':'+i;return`<button class="scc${mnMulti?(mnPick.has(k)?' pk':''):scrSel===k?' on':''}" data-sc="${k}" style="border-color:${RAR[x.r||0]}">${iconFit(x.id,40,30)||IT[x.id].e}<small>+${v.c}</small>${w==='i'?'<i>🎒</i>':''}</button>`;}).join('')}</div>`:'<p class="wkm">Não tens nada para desmontar. Armas, equipamento e mods que não estejam equipados aparecem aqui.</p>';
+ h+=mnBar();
+ $('scrC').innerHTML=`<div class="wkt"><button data-mnt="scrap" class="${mnTab==='scrap'?'on':''}">🔧 Desmontar</button><button data-mnt="sell" class="${mnTab==='sell'?'on':''}">💰 Vender</button></div><p class="wkm" style="margin:0 2px 8px">${mnTab==='scrap'?'Armas, equipamento e mods: dão moedas e às vezes materiais. Os itens equipados não aparecem aqui.':'Comida, bebida e medicamentos: só por moedas. Os da mochila têm 🎒; os da barra rápida ficam guardados.'}</p>`+mnTools(mnPick.size)+(mnTab==='sell'?sellRender():h);}
+function scrapOpen(){mnMulti=0;mnReset();scrSel=null;scrConf=0;scrAll=0;slSel=null;slQ=0;slConf=0;slAll=0;scrRender();$('scrP').classList.remove('hide');}
 function scrClose(){$('scrP').classList.add('hide');if(state==='hub')renderHub();}
 // venda de comida, bebida e cura no Mercado Negro (só moedas; nunca rende mais do que os ingredientes)
 const SELLV=[1,2,4,7,12];let mnTab='scrap',slSel=null,slQ=0,slConf=0,slAll=0;
@@ -1965,15 +1975,15 @@ function sellDo(parts){let coins=0;for(const [w,i,x,q] of parts)coins+=sellVal(x
  const left=addTo(PROF.stash,{id:'moeda',q:coins});if(left)addTo(PROF.inv,{id:'moeda',q:left});
  sfx('coin');toast(`💰 Vendido: +${coins} 🪙`);saveGame();return true;}
 function sellRender(){const L=sellList(),com=L.filter(([w,,x])=>w==='s'&&(IT[x.id].r||0)===0),cu=com.reduce((n,[,,x])=>n+(x.q||1),0),cc=com.reduce((n,[,,x])=>n+sellVal(x.id)*(x.q||1),0);let h='';
- const sel=slSel&&L.find(([w,i])=>w+':'+i===slSel);
+ const sel=!mnMulti&&slSel&&L.find(([w,i])=>w+':'+i===slSel);
  if(sel){const x=sel[2],d=IT[x.id],n=x.q||1,v=sellVal(x.id),q=clamp(slQ||n,1,n);
   h+=`<div class="scd" style="border-color:${RAR[d.r||0]}"><div class="wkh"><span class="wki" style="width:56px">${iconFit(x.id,46,40)||d.e}</span><span class="wkn"><b>${d.n}</b><small style="color:${RAR[d.r||0]}">${RARN[d.r||0]} · ${v} 🪙 cada · tens ${n}${sel[0]==='i'?' (na mochila)':''}</small></span></div>
    ${n>1?`<div class="scb" style="margin-top:8px">${[[1,'1'],[Math.max(1,n>>1),'Metade'],[n,'Todas']].map(([k,t])=>`<button data-slq="${k}" class="${q===k?'on':''}">${t}${k>1?' ('+k+')':''}</button>`).join('')}</div>`:''}
    <p>Vendes <b>${q}</b> e recebes <b>+${v*q} 🪙</b>.</p>
    <div class="scb"><button class="scgo${slConf?' warn':''}" data-slgo="1">${slConf?'Toca outra vez para confirmar':'💰 Vender'}</button><button data-slx="1">Cancelar</button></div></div>`;}
- h+=`<button class="scall${slAll?' warn':''}" data-slall="1"${com.length?'':' disabled'}>${com.length?(slAll?`⚠️ Vender ${cu} unidades Comuns por +${cc} 🪙? Toca outra vez`:`💰 Vender a comida Comum do armazém · ${cu} un. · +${cc} 🪙`):'Sem comida Comum no armazém'}</button>`;
- h+=L.length?`<div class="scg">${L.map(([w,i,x])=>{const k=w+':'+i;return`<button class="scc${slSel===k?' on':''}" data-sl="${k}" style="border-color:${RAR[IT[x.id].r||0]}">${iconFit(x.id,34,30)||IT[x.id].e}<small>${(x.q||1)>1?'×'+x.q+' · ':''}${sellVal(x.id)}🪙</small>${w==='i'?'<i>🎒</i>':''}</button>`;}).join('')}</div>`:'<p class="wkm">Não tens comida, bebida nem medicamentos para vender.</p>';
- return h;}
+ if(!mnMulti)h+=`<button class="scall${slAll?' warn':''}" data-slall="1"${com.length?'':' disabled'}>${com.length?(slAll?`⚠️ Vender ${cu} unidades Comuns por +${cc} 🪙? Toca outra vez`:`💰 Vender a comida Comum do armazém · ${cu} un. · +${cc} 🪙`):'Sem comida Comum no armazém'}</button>`;
+ h+=L.length?`<div class="scg">${L.map(([w,i,x])=>{const k=w+':'+i;return`<button class="scc${mnMulti?(mnPick.has(k)?' pk':''):slSel===k?' on':''}" data-sl="${k}" style="border-color:${RAR[IT[x.id].r||0]}">${iconFit(x.id,34,30)||IT[x.id].e}<small>${(x.q||1)>1?'×'+x.q+' · ':''}${sellVal(x.id)}🪙</small>${w==='i'?'<i>🎒</i>':''}</button>`;}).join('')}</div>`:'<p class="wkm">Não tens comida, bebida nem medicamentos para vender.</p>';
+ return h+mnBar();}
 // ---------- Wiki do esconderijo (guia, armas, mods, zombies) ----------
 const WK={tab:'guia',cat:'all',open:null};
 const WKCAT=[['all','Todas'],['esp','🌟 Especiais'],['corpo','🔪 Corpo a corpo'],['pist','🔫 Pistolas'],['smg','💨 SMG'],['cac','💥 Caçadeiras'],['ass','🎖️ Assalto'],['prec','🎯 Precisão'],['pes','🧨 Pesadas'],['arco','🏹 Arcos']];
@@ -3500,7 +3510,13 @@ $('optP').onclick=e=>{if(e.target.id==='optP'){$('optP').classList.add('hide');r
  else if(b.dataset.opt==='gfx'){GFX.mode=GFX.mode==='auto'?'alta':GFX.mode==='alta'?'baixa':'auto';GFX.q=1;try{localStorage.setItem('sobrev_gfx',GFX.mode);}catch(e){}resize();renderOpt();}
  else if(b.dataset.opt==='cloud'){if(!CLOUD.cfg){if(!PROF||!PROF.name){toast('Primeiro escolhe um nome');return;}cloudOpen('on');}else{saveGame();cloudPush(true);toast('☁️ A copiar…');}}
  else if(b.dataset.opt==='joy'){joy.en=!joy.en;try{localStorage.setItem('sobrev_joy',joy.en?'1':'0');}catch(e){}joy.x=joy.y=0;joy.id=null;renderOpt();}};$('bNade').onclick=throwNade;$('fuseX').onclick=()=>$('fuseP').classList.add('hide');$('diffX').onclick=()=>$('diffP').classList.add('hide');$('scrX').onclick=scrClose;$('scrP').onclick=e=>{if(e.target.id==='scrP'){scrClose();return;}const L=scrList(),b=e.target.closest('button');if(!b)return;
- if(b.dataset.mnt){mnTab=b.dataset.mnt;scrSel=null;scrConf=0;scrAll=0;slSel=null;slQ=0;slConf=0;slAll=0;sfx('ui');scrRender();return;}
+ if(b.dataset.mnm){mnMulti=mnMulti?0:1;mnReset();scrSel=null;slSel=null;scrConf=scrAll=slConf=slAll=0;sfx('ui');scrRender();return;}
+ if(b.dataset.mna){mnConf=0;for(const [w,i,x] of (mnTab==='sell'?sellList():L))if(mnTab==='sell'||!IT[x.id].esp)mnPick.add(w+':'+i);sfx('ui');scrRender();return;}
+ if(b.dataset.mnc){mnReset();sfx('ui');scrRender();return;}
+ if(b.dataset.mngo){if(mnTab==='sell'){const P=mnPicked(sellList());if(!P.length)return;if(!mnConf){mnConf=1;scrRender();return;}if(sellDo(P.map(([w,i,x])=>[w,i,x,x.q||1])))mnReset();mnConf=0;scrRender();return;}
+  const P=mnPicked(L);if(!P.length)return;const need=P.some(([,,x])=>IT[x.id].esp)?2:1;if(mnConf<need){mnConf++;scrRender();return;}if(scrDo(P))mnReset();mnConf=0;scrRender();return;}
+ if((b.dataset.sl||b.dataset.sc)&&mnMulti){const k=b.dataset.sl||b.dataset.sc;if(mnPick.has(k))mnPick.delete(k);else mnPick.add(k);mnConf=0;sfx('ui');const y=$('scrC').scrollTop;scrRender();$('scrC').scrollTop=y;return;}
+ if(b.dataset.mnt){mnReset();mnTab=b.dataset.mnt;scrSel=null;scrConf=0;scrAll=0;slSel=null;slQ=0;slConf=0;slAll=0;sfx('ui');scrRender();return;}
  if(b.dataset.sl){slSel=slSel===b.dataset.sl?null:b.dataset.sl;slQ=0;slConf=0;slAll=0;sfx('ui');scrRender();return;}
  if(b.dataset.slq){slQ=+b.dataset.slq;slConf=0;scrRender();return;}
  if(b.dataset.slx){slSel=null;slConf=0;scrRender();return;}
