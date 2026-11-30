@@ -346,7 +346,7 @@ h1{font:800 clamp(30px,8vw,44px)/1.05 Inter,sans-serif;letter-spacing:-.03em;mar
   </div>
   <div class="tp tp-base" id="hBase"></div>
  </div>
- <div id="hBar"><div id="hTip">Toca num item para o gerir. O equipamento e a mochila arriscam-se no mundo; o armazém fica sempre seguro.</div><div id="hDet" class="hide"></div><div class="hb"><button id="hKit">Kit grátis</button><button id="hGo">JOGAR ▶</button></div></div>
+ <div id="hBar"><div id="hTip">Toca num item para o gerir. O equipamento, a mochila e a barra rápida arriscam-se no mundo; o armazém fica sempre seguro.</div><div id="hDet" class="hide"></div><div class="hb"><button id="hKit">Kit grátis</button><button id="hGo">JOGAR ▶</button></div></div>
 </div>
 
 <script>
@@ -967,7 +967,7 @@ function fitInv(cap){ // ajusta o tamanho; devolve false se havia itens nos espa
 function stats(eq){eq=eq||P.eq;const s={def:0,spd:0,fome:0,sede:0,noise:0,rl:0,radar:0,hp:0,gas:0,nv:0,stealth:0};
  for(const k of SLOTS){const it=eq[k];if(!it)continue;const m=mOf(it);for(const j in m)s[j]+=m[j];}
  s.def=Math.min(.6,s.def);s.rl=Math.max(-.35,s.rl);s.gas=Math.min(1,s.gas);s.nv=Math.min(1,s.nv);return s;}
-function addItem(it){return addTo(inv,it);}
+function addItem(it){const q=qsAdd(it);if(q<=0)return 0;if(q!==it.q)it=Object.assign({},it,{q});return addTo(inv,it);}
 const MAG={arco_r:1,mosin:5,mini14:20,sks:10,kar98:5,svd:10,vss:20,awm:5,pist_sil:12,glock:18,alavanca:8,p90:50,m14:15,aa12:20,barrett:5,m79:1,revolver:6,uzi:32,serrada:2,m249:100,arco:1,besta:1,pistola:12,deagle:7,deagle_rei:7,smg:30,vector:25,cacadeira:6,tatica:8,espingarda:5,sniper:5,ak:30,m4:30,ak_col:30,m4_tox:30,scar:20};
 // tiros por segundo reais: nas armas de 1 tiro (arco, besta) conta também o tempo de recarregar
 function shotsPS(it,w){const m=w.t==='g'?magCap(it):0;return(1/(w.rate/1000+(m===1?rlTime(it):0))).toFixed(1);}
@@ -1027,7 +1027,7 @@ function newGame(sv){
   for(const i of sv.win||[])if(tiles[i]===T.WIN)tiles[i]=T.WINB;
   for(const d of sv.diff){if(!Array.isArray(d)||!(d[0]>=0&&d[0]<W*HT)||(d.length>1&&!d[1]))continue;const cur=obj[d[0]];if(d.length>1&&cur&&cur.t===d[1]){cur.hp=d[2];if(d[3])cur.max=d[3];}else obj[d[0]]=d.length>1?(d[3]?{t:d[1],hp:d[2],max:d[3]}:{t:d[1],hp:d[2]}):null;}
   buildMini();
-  Object.assign(P,sv.P);P.eq=Object.assign(emptyEq(),sv.P.eq||{});for(const k of ['hp','fome','sede'])if(!isFinite(P[k]))P[k]=60;P.down=0;P.downT=0;if(P.hp<=0)P.hp=20;if(!isFinite(P.x)||!isFinite(P.y)){P.x=s.x*TS+TS*2;P.y=(s.cy-1)*TS+TS;}if(!isFinite(P.poison))P.poison=0;
+  Object.assign(P,sv.P);P.eq=Object.assign(emptyEq(),sv.P.eq||{});P.qs=qsNorm(sv.P.qs);P.qsLast=Array.isArray(sv.P.qsLast)?sv.P.qsLast.slice(0,3):null;for(const k of ['hp','fome','sede'])if(!isFinite(P[k]))P[k]=60;P.down=0;P.downT=0;if(P.hp<=0)P.hp=20;if(!isFinite(P.x)||!isFinite(P.y)){P.x=s.x*TS+TS*2;P.y=(s.cy-1)*TS+TS;}if(!isFinite(P.poison))P.poison=0;
   HARD=sv.hd?1:0;hdTagUpd();inv=sv.inv.map(x=>x&&x.id==='balas'?{id:'b9',q:x.q}:x);
   for(const k in P.eq)if(P.eq[k]&&!IT[P.eq[k].id])P.eq[k]=null;inv=inv.map(x=>x&&IT[x.id]?x:null);while(inv.length<invCap())inv.push(null);wood=+sv.wood||0;stone=+sv.stone||0;kills=+sv.kills||0;time=isFinite(sv.time)?sv.time:DAY*.08;regrow=Array.isArray(sv.regrow)?sv.regrow:[];
   baus=(sv.baus||[]).filter(b=>b&&Array.isArray(b.items)).map(b=>({x:b.x,y:b.y,items:b.items.map(x=>x&&IT[x.id]?x:null),up:-1}));
@@ -1046,7 +1046,7 @@ function snapshot(){
  const diff=[];for(let i=0;i<W*HT;i++){const o=obj[i],k=o?o.t+o.hp:'';if(k!==base0[i])diff.push(o?(o.max?[i,o.t,o.hp,o.max]:[i,o.t,o.hp]):[i]);}
  const win=[];for(const h of houses)for(const i of h.wins)if(tiles[i]===T.WINB)win.push(i);
  return{v:1,mw:W,mv:MAPV,hd:HARD,md:ZS?1:0,zss:ZS&&ZSS?{c:ZSS.c,z:ZSS.z,l:ZSS.left,bd:ZSS.bd,mb:ZSS.mb}:undefined,seed,time,wood,stone,kills,win,ns:npcs.map(n=>n.offers.map(o=>o.s)),at:Date.now(),
-  P:{x:P.x,y:P.y,hp:P.hp,fome:P.fome,sede:P.sede,act:P.act,poison:P.poison,buffs:P.buffs||{},eq:P.eq},inv,diff,regrow,
+  P:{x:P.x,y:P.y,hp:P.hp,fome:P.fome,sede:P.sede,act:P.act,poison:P.poison,buffs:P.buffs||{},eq:P.eq,qs:P.qs,qsLast:P.qsLast},inv,diff,regrow,
   items:items.map(g=>({x:g.x|0,y:g.y|0,it:g.it})).concat(bauCur&&bauCur.tile!=null?bauCur.items.filter(Boolean).map(it=>({x:P.x|0,y:P.y|0,it})):[]),baus:baus.filter(b=>b.up<0).map(b=>({x:b.x|0,y:b.y|0,items:b.items})),bc:BC?{g:BC.g.map(q=>q.dead?1:0),f:BC.found}:null,zs:zs.filter(z=>!z.bcg).map(z=>({k:z.k,n:z.nid,x:z.x|0,y:z.y|0,hp:Math.ceil(z.hp),max:z.max,pw:z.pw,sm:z.sm,ar:z.ar!=null?Math.ceil(z.ar):undefined,cr:z.cr?1:undefined}))};}
 function inRaid(){return P&&(state==='play'||state==='inv'||state==='map'||state==='trade'||state==='bau');}
 async function saveGame(manual){
@@ -1103,7 +1103,7 @@ async function deleteSave(){
 function normSave(sv){ // converte gravações antigas (só mundo) para perfil + missão
  if(!sv)return null;
  if(sv.v===2&&sv.prof){try{ammoMig(sv.prof,sv.raid&&sv.raid.inv,sv.raid&&sv.raid.P&&sv.raid.P.eq);}catch(e){}}
- if(sv.v===2){const r=sv.raid;if(r&&((r.mw||160)!==W||(r.mv||1)!==MAPV)){const p=sv.prof;if(r.P&&r.P.eq)p.eq=r.P.eq;p.inv=r.inv||p.inv;
+ if(sv.v===2){const r=sv.raid;if(r&&((r.mw||160)!==W||(r.mv||1)!==MAPV)){const p=sv.prof;if(r.P&&r.P.eq)p.eq=r.P.eq;if(r.P&&Array.isArray(r.P.qs))p.qs=r.P.qs;p.inv=r.inv||p.inv;
    for(const b of r.baus||[])for(const it of b.items||[])if(it)addTo(p.stash||(p.stash=[]),it);sv.raid=null;sv.mapUp=1;}return sv;}
  const p=newProf();p.stash=new Array(STASH).fill(null);p.eq=emptyEq();return{v:2,at:sv.at,prof:p,raid:sv};}
 function showStart(searching){
@@ -1957,7 +1957,7 @@ function sellCap(){if(sellCap.m)return sellCap.m;const m={carne_assada:1};const 
  for(const [lv,out,c] of RECIPES){if(!sellable(out.id))continue;const tot=c.reduce((n,[id,q])=>n+(id==='moeda'?q:pv(id)*q),0);m[out.id]=Math.min(m[out.id]||1e9,Math.max(1,Math.floor(tot/(out.q||1)*.5)));}
  return sellCap.m=m;}
 function sellVal(id){const v=SELLV[clamp(IT[id].r||0,0,4)],c=sellCap()[id];return c!=null?Math.min(v,c):v;}
-function sellList(){const L=[],qb=qbList();for(const [w,arr] of [['s',PROF.stash],['i',PROF.inv]])arr.forEach((x,i)=>{if(x&&sellable(x.id)&&!(w==='i'&&qb.includes(x.id)))L.push([w,i,x]);});
+function sellList(){const L=[];for(const [w,arr] of [['s',PROF.stash],['i',PROF.inv]])arr.forEach((x,i)=>{if(x&&sellable(x.id))L.push([w,i,x]);});
  return L.sort((a,b)=>(IT[a[2].id].r||0)-(IT[b[2].id].r||0)||IT[a[2].id].n.localeCompare(IT[b[2].id].n)||a[0].localeCompare(b[0]));}
 function sellDo(parts){let coins=0;for(const [w,i,x,q] of parts)coins+=sellVal(x.id)*q;
  if(!scrFits([{id:'moeda',q:coins}])){toast('📦 O armazém e a mochila estão cheios: liberta espaço primeiro');sfx('beep');return false;}
@@ -2968,15 +2968,16 @@ function fmtMod(k,v){
 function kitsList(){PROF.kits=Array.isArray(PROF.kits)?PROF.kits.slice(0,3):[];while(PROF.kits.length<3)PROF.kits.push(null);return PROF.kits;}
 function kitSave(k){const eq={};for(const s of SLOTS){const it=PROF.eq[s];if(it)eq[s]={id:it.id,r:it.r||0};}
  const m=new Map();for(const it of PROF.inv)if(it)m.set(it.id,(m.get(it.id)||0)+(it.q||1));
- if(!Object.keys(eq).length&&!m.size){toast('Equipa-te e enche a mochila primeiro: o conjunto guarda o que levas agora');return;}
- kitsList()[k]={eq,inv:[...m.entries()],qb:qbList().slice()};sfx('equip');toast('💾 Conjunto '+(k+1)+' guardado');}
+ if(!Object.keys(eq).length&&!m.size&&!qsArr().some(Boolean)){toast('Equipa-te e enche a mochila primeiro: o conjunto guarda o que levas agora');return;}
+ kitsList()[k]={eq,inv:[...m.entries()],qb:qbList().slice(),qbq:qsArr().map(x=>x?x.q:0)};sfx('equip');toast('💾 Conjunto '+(k+1)+' guardado');}
 function kitApply(k){const K=kitsList()[k];if(!K)return;
  // 1) tudo o que levas agora volta ao armazém
- const cur=[...SLOTS.map(s=>PROF.eq[s]),...PROF.inv].filter(Boolean);
+ const cur=[...SLOTS.map(s=>PROF.eq[s]),...PROF.inv,...qsArr()].filter(Boolean);
  if(cur.length>PROF.stash.filter(x=>!x).length+5){toast('Armazém cheio: liberta espaço primeiro');return;}
  for(const s of SLOTS){const it=PROF.eq[s];if(!it)continue;if(isBag(s))continue;if(addTo(PROF.stash,it)){toast('Armazém cheio');return;}PROF.eq[s]=null;}
  for(let i=0;i<PROF.inv.length;i++){const it=PROF.inv[i];if(!it)continue;const left=addTo(PROF.stash,{...it});if(left){it.q=left;toast('Armazém cheio');return;}PROF.inv[i]=null;}
  for(const s of BAGS)if(PROF.eq[s]){const b=PROF.eq[s];PROF.eq[s]=null;hubSetBag();addTo(PROF.stash,b);}
+ {const S=qsArr();for(let q=0;q<3;q++)if(S[q]&&!addTo(PROF.stash,Object.assign({},S[q])))S[q]=null;}
  // 2) o melhor que houver no armazém para cada peça (mesma raridade primeiro, depois a mais alta)
  const best=(id,r)=>{let bi=-1,bs=-1e9;PROF.stash.forEach((x,i)=>{if(!x||x.id!==id)return;const sc=(x.r||0)===r?1000:0+(x.r||0)*10+(x.dur!=null?x.dur/20:0)+(x.mods?Object.keys(x.mods).length*3:0);if(sc>bs){bs=sc;bi=i;}});return bi;};
  const miss=[];
@@ -2986,7 +2987,7 @@ function kitApply(k){const K=kitsList()[k];if(!K)return;
   if(IT[id].st>1){for(let i=0;i<PROF.stash.length&&need>0;i++){const x=PROF.stash[i];if(!x||x.id!==id)continue;const t=Math.min(need,x.q);const left=addTo(PROF.inv,{id,q:t});const got=t-left;x.q-=got;need-=got;if(!x.q)PROF.stash[i]=null;if(left)break;}}
   else{while(need>0){const i=best(id,0);if(i<0)break;const it=PROF.stash[i];if(addTo(PROF.inv,it))break;PROF.stash[i]=null;need--;}}
   if(need>0)miss.push((need>1?need+'× ':'')+IT[id].n);}
- if(Array.isArray(K.qb))PROF.qb=K.qb.slice(0,3);
+ if(Array.isArray(K.qb)){const S=qsArr();K.qb.slice(0,3).forEach((id,q)=>{if(!id||!IT[id]||qbRole(id)!==q||S[q])return;let need=Math.min(qsMax(id),Array.isArray(K.qbq)&&K.qbq[q]>0?K.qbq[q]:qsMax(id)),got=0;for(let i=0;i<PROF.stash.length&&need>0;i++){const x=PROF.stash[i];if(!x||x.id!==id||x.r)continue;const t=Math.min(need,x.q||1);x.q=(x.q||1)-t;need-=t;got+=t;if(x.q<=0)PROF.stash[i]=null;}if(got)S[q]={id,q:got};});}
  sfx('equip');toast(miss.length?'▶ Conjunto '+(k+1)+' preparado. Faltam: '+miss.slice(0,4).join(', ')+(miss.length>4?'…':''):'▶ Conjunto '+(k+1)+' pronto!');}
 function kitsHTML(){const L=kitsList();return '<div class="ktit">🎒 Conjuntos <small>guarda o que levas e prepara-o num toque</small></div><div class="kits">'+L.map((K,k)=>{
  const w=K&&(K.eq.arma1||K.eq.arma2),n=K?K.inv.reduce((a,[,q])=>a+q,0):0;
@@ -3003,7 +3004,7 @@ function tabsShow(id){const t=$(id);if(!t||!t.querySelector)return;const b=t.que
 function applyF(el,arr,q){if(!el||!el.children||!el.insertAdjacentHTML)return;const ch=el.children;let vis=0;for(let i=0;i<ch.length&&i<arr.length;i++){const it=arr[i],hide=(invF!=='all'&&(!it||catOf(it.id)!==invF))||(!!q&&(!it||!IT[it.id]||!IT[it.id].n.toLowerCase().includes(q)));ch[i].classList.toggle('fx',hide);if(!hide)vis++;}
  if((invF!=='all'||q)&&!vis)el.insertAdjacentHTML('beforeend',`<div class="fxe">${q?'Nada encontrado.':'Nada desta categoria aqui.'}</div>`);}
 if(document.addEventListener)document.addEventListener('click',e=>{const kb=e.target.closest&&e.target.closest('[data-kit]');if(kb&&state==='hub'){const v=kb.dataset.kit,k=+v[1];if(v[0]==='s'){if(kitsList()[k]&&!kb.dataset.ok){kb.dataset.ok=1;kb.textContent='Substituir?';setTimeout(()=>{delete kb.dataset.ok;},2500);return;}kitSave(k);}else kitApply(k);hubSel=null;renderHub();saveGame();}});
-if(document.addEventListener)document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-qbx]');if(x){const q=qbList(),k=+x.dataset.qbx;if(q[k]){q[k]=null;sfx('ui');}else toast('Toca num consumível e escolhe ⚡ Barra rápida');if(state==='hub')renderHub();else if(state==='inv')renderInv();renderQB(true);return;}});
+if(document.addEventListener)document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-qbx]');if(x){const k=+x.dataset.qbx;if(qsArr()[k]){if(qsTake(k))sfx('ui');if(state==='hub')saveGame();}else toast('Toca num item de '+QBR[k].n.toLowerCase()+' e escolhe ⚡ Pôr na barra');if(state==='hub')renderHub();else if(state==='inv')renderInv();renderQB(true);return;}});
 if(document.addEventListener)document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cat]');if(!b)return;invF=b.dataset.cat;sfx('ui');
  if(state==='hub')renderHub();else if(state==='inv')renderInv();});
 function renderInv(){
@@ -3021,7 +3022,7 @@ function renderInv(){
   if(d.s==='arma')h+='<button class="p" data-a="e1">Primária</button><button data-a="e2">Secundária</button>';
   else if(['capacete','armadura','botas','fones','mochila','rig'].includes(d.s))h+='<button class="p" data-a="eq">Equipar</button>';
   if(d.s==='use')h+='<button class="p" data-a="use">Usar</button>';
-  if(qbRole(it.id)>=0)h+=`<button data-a="qb">${qbList().includes(it.id)?'⚡ Tirar da barra':QBR[qbRole(it.id)].e+' Usar na barra'}</button>`;
+  if(qbRole(it.id)>=0)h+=`<button data-a="qb">⚡ Pôr na barra ${QBR[qbRole(it.id)].e}</button>`;
  }
  for(const q of mpNearPeers())h+=`<button data-a="give" data-to="${q.id}">🤝 Dar a ${cleanName(q.n)}</button>`;
  h+='<button class="d" data-a="drop">Largar</button></div>';det.innerHTML='<button class="hdx" data-dx="1">✕</button>'+h;
@@ -3056,7 +3057,7 @@ function invDo(a,b){
   else if(a==='use'){if(it.id==='granada'){closeInv();throwNade();return;}
    if(it.id==='bau'){closeInv();toggleBuild(true);buildSel='bauc';renderBuild();toast('📦 Toca no chão onde queres pôr o baú');return;}useItem(it.id);it.q--;if(!it.q){inv[sel.i]=null;sel=null;}}
   else if(a==='drop'){dropGround(P.x,P.y,it,2,1);inv[sel.i]=null;sel=null;}
-  else if(a==='qb'){qbToggle(it.id);}
+  else if(a==='qb'){qsPut(inv,sel.i);sel=null;}
   else if(a==='give'){const q=b&&MP.peers[b.dataset.to];if(q&&mpNearPeers().includes(q)){mpGive(q,it);inv[sel.i]=null;sel=null;}else toast('O teu amigo afastou-se');}
  }
  renderInv();
@@ -3076,7 +3077,9 @@ function cleanIt(x){if(!x||typeof x!=='object')return null;if(x.id==='balas')x={
 function cleanProf(p){p.stash=(p.stash||[]).map(cleanIt);{const sc=stashCap(p);while(p.stash.length<sc)p.stash.push(null);}
  p.eq=Object.assign(emptyEq(),p.eq||{});for(const k in p.eq)p.eq[k]=cleanIt(p.eq[k]);
  p.inv=(p.inv||[]).map(cleanIt);const cap=capEq(p.eq);while(p.inv.length<cap)p.inv.push(null);
- p.stats=Object.assign({raids:0,extr:0,deaths:0,kills:0},p.stats||{});p.base=Object.assign({horta:0,banc:0,radio:0,arm:0},p.base||{});while(p.stash.length<stashCap(p))p.stash.push(null);return p;}
+ p.stats=Object.assign({raids:0,extr:0,deaths:0,kills:0},p.stats||{});p.base=Object.assign({horta:0,banc:0,radio:0,arm:0},p.base||{});while(p.stash.length<stashCap(p))p.stash.push(null);
+ if(!Array.isArray(p.qs)){p.qs=[null,null,null];const pin=Array.isArray(p.qb)?p.qb:[];for(let k=0;k<3;k++){let bi=-1,bv=1e9;p.inv.forEach((x,i)=>{if(!x||x.r||qbRole(x.id)!==k)return;const d=IT[x.id],u=d.u||{},v=x.id===pin[k]?-1e9:(d.r||0)*1000-((u.hp||0)+(u.fome||0)+(u.sede||0));if(v<bv){bv=v;bi=i;}});if(bi>=0){const x=p.inv[bi],t=Math.min(x.q||1,qsMax(x.id));p.qs[k]={id:x.id,q:t};x.q=(x.q||1)-t;if(x.q<=0)p.inv[bi]=null;}}}
+ p.qs=qsNorm(p.qs);delete p.qb;return p;}
 function addTo(arr,it){const d=IT[it.id];let q=it.q;
  if(d.st>1){for(const s of arr){if(s&&s.id===it.id&&s.q<d.st){const a=Math.min(q,d.st-s.q);s.q+=a;q-=a;if(!q)return 0;}}}
  while(q>0){const i=arr.indexOf(null);if(i<0)return q;const a=d.st>1?Math.min(q,d.st):1;arr[i]=d.st>1?{id:it.id,q:a}:Object.assign({},it,{q:1});q-=a;}
@@ -3230,7 +3233,7 @@ function renderHub(){
   if(d.s==='arma')h+='<button data-h="e1">Primária</button><button data-h="e2">Secundária</button>';
   else if(['capacete','armadura','botas','fones','mochila','rig'].includes(d.s))h+='<button data-h="eq">Equipar</button>';
   if(hubTab!=='bag')h+=mv;
-  if(qbRole(it.id)>=0)h+=`<button data-h="qb">${qbList().includes(it.id)?'⚡ Tirar da barra':QBR[qbRole(it.id)].e+' Usar na barra'}</button>`;
+  if(qbRole(it.id)>=0&&hubSel.w!=='e')h+=`<button data-h="qb">⚡ Pôr na barra ${QBR[qbRole(it.id)].e}</button>`;
  }
  if(hubSel.w!=='e'&&isGear(it.id)){const r=it.r||0,n=fuseMates(it).length+1;
   if(r<4)h+=n>=3?`<button class="fu" data-h="fuse" style="border-color:${RAR[r+1]};color:${RAR[r+1]}">⬆ Fundir 3 → ${RARE[r+1]}</button>`:`<div class="fuh">⬆ Junta 3 ${IT[it.id].n} ${RARE[r]} para fazer 1 ${RARE[r+1]} (tens ${n}/3)</div>`;}
@@ -3277,7 +3280,7 @@ function fuseAll(){const pl=fusePlan();let made=0,back=[];const out=[];
  toast(`⬆️ ${made} ${made===1?'item melhorado':'itens melhorados'}!${lost?' (alguns ficaram sem espaço)':''}`);renderHub();saveGame();}
 function hubAction(a){
  const it=hubItem();if(!it)return;
- if(a==='qb'){qbToggle(it.id);if(hubSel.w==='s'&&!PROF.inv.some(x=>x&&x.id===it.id))toast('⚡ Na barra. Põe-no na mochila para o levares para o mundo');return;}
+ if(a==='qb'){if(hubSel.w==='s'||hubSel.w==='i'){qsPut(hubSel.w==='s'?PROF.stash:PROF.inv,hubSel.i);hubSel=null;renderHub();saveGame();}return;}
  if(a==='fuse'&&IT[it.id].s==='mod'){const r=it.r||0,m=fuseMates(it).slice(0,2);if(r>=4||m.length<2||hubSel.w==='e')return;
   const inst=m.find(e=>e.w),nw={id:it.id,q:1,r:r+1};for(const e of m)if(e!==inst)modTake(e);
   if(inst){inst.w.mods[inst.k]={id:it.id,r:r+1};hubArr(hubSel.w)[hubSel.i]=null;hubSel=null;}else hubArr(hubSel.w)[hubSel.i]=nw;
@@ -3384,8 +3387,8 @@ function startRaid(hd,md){
  ZS=md?1:0;HARD=hd&&PROF&&((ZS?zsHardOk():hardOk())||MP.room)?1:0;if(PROF&&!MP.room){PROF.diff=HARD;PROF.mode=ZS;}
  audioInit();$('hub').classList.add('hide');$('mpP').classList.add('hide');$('diffP').classList.add('hide');
  mpJoin=MP.room?mpRaidSeed():0;newGame(null);hdTagUpd();
- P.eq=PROF.eq;inv=PROF.inv;fitInv(invCap());PROF.grow=1;
- PROF.eq=emptyEq();PROF.inv=[];
+ P.eq=PROF.eq;inv=PROF.inv;fitInv(invCap());PROF.grow=1;P.qs=qsNorm(PROF.qs);P.qsLast=null;for(let k=0;k<3;k++)qbRefill(k);
+ PROF.eq=emptyEq();PROF.inv=[];PROF.qs=[null,null,null];
  let sx=-1,sy=-1;
  if(ZS){sx=ZL.start.x;sy=ZL.start.y;P.x=sx*TS+48;P.y=sy*TS+24;}else for(let t=0;t<800;t++){const x=mri(6,W-7),y=mri(6,H-7);if(solidAt(x,y,false)||tiles[y*W+x]===T.FLOOR||tiles[y*W+x]===T.SAND)continue;
   if(exts.some(e=>Math.hypot(e.tx-x,e.ty-y)<45))continue;sx=x;sy=y;break;}
@@ -3398,7 +3401,7 @@ function doExtract(ex){
  if(!PROF)PROF=newProf();
  if(MP.ok)mpSend('ex',{s:seed});state='extracted';closeOverlays();sfx('extract');toggleBuild(false);$('exBox').classList.add('hide');
  const carried=[...SLOTS.map(k=>P.eq[k]),...inv].filter(Boolean);
- PROF.eq=P.eq;PROF.inv=inv;const st=PROF.stats;st.raids++;st.extr++;st.kills+=kills;if(ZS){st.zsx=(st.zsx||0)+1;if(ex.win)st.zsw=(st.zsw||0)+1;}
+ PROF.eq=P.eq;PROF.inv=inv;PROF.qs=qsNorm(P.qs);const st=PROF.stats;st.raids++;st.extr++;st.kills+=kills;if(ZS){st.zsx=(st.zsx||0)+1;if(ex.win)st.zsw=(st.zsw||0)+1;}
  let bonus=null;if(HARD){st.hextr=(st.hextr||0)+1;for(let t=0;t<40;t++){bonus=roll(LOOT.mcrate,'mcrate');if(isGear(bonus.id))break;}
   if(isGear(bonus.id))bonus.r=Math.max(2,bonus.r||0);if(IT[bonus.id].w)bonus.dur=100;if(addTo(PROF.inv,Object.assign({},bonus))&&addTo(PROF.stash,bonus)){}}
  const best=carried.filter(x=>isGear(x.id)).sort((a,b)=>(b.r||0)-(a.r||0)).slice(0,6);
@@ -3408,8 +3411,8 @@ function doExtract(ex){
 function doDeath(){
  if(!PROF)PROF=newProf();
  state='over';closeOverlays();toggleBuild(false);sfx('death');$('exBox').classList.add('hide');
- const lost=[...SLOTS.map(k=>P.eq[k]),...inv].filter(Boolean).length;
- PROF.eq=emptyEq();PROF.inv=new Array(BASE_INV).fill(null);const st=PROF.stats;st.raids++;st.deaths++;st.kills+=kills;
+ const lost=[...SLOTS.map(k=>P.eq[k]),...inv,...(P.qs||[])].filter(Boolean).length;
+ PROF.eq=emptyEq();PROF.inv=new Array(BASE_INV).fill(null);PROF.qs=[null,null,null];P.qs=[null,null,null];const st=PROF.stats;st.raids++;st.deaths++;st.kills+=kills;
  $('ovT').innerHTML=`Mataste <b>${kills}</b> zombies, mas perdeste <b>${lost}</b> itens que levavas.<br>O teu armazém está seguro.`;
  $('over').classList.remove('hide');saveGame();}
 
@@ -3515,7 +3518,7 @@ function goFull(){try{document.documentElement.requestFullscreen&&document.docum
 $('cont').onclick=()=>{if(!bestSave)return;audioInit();goFull();$('start').classList.add('hide');PROF=cleanProf(bestSave.prof);
  if(bestSave.raid){try{newGame(bestSave.raid);}catch(e){console.error(e);
    // não deu para abrir o mundo: o que levavas volta para o esconderijo
-   const r=bestSave.raid,p=PROF;try{if(r.P&&r.P.eq)for(const k in r.P.eq){const it=cleanIt(r.P.eq[k]);if(it)addTo(p.stash,it);}for(const it of r.inv||[]){const c=cleanIt(it);if(c)addTo(p.stash,c);}}catch(e2){}
+   const r=bestSave.raid,p=PROF;try{if(r.P&&r.P.eq)for(const k in r.P.eq){const it=cleanIt(r.P.eq[k]);if(it)addTo(p.stash,it);}for(const it of [...(r.inv||[]),...((r.P&&r.P.qs)||[])]){const c=cleanIt(it);if(c)addTo(p.stash,c);}}catch(e2){}
    bestSave.raid=null;state='hub';enterHub();setTimeout(()=>toast('⚠️ O mundo guardado estava danificado. Os teus itens foram para o armazém.'),400);}}else{enterHub();if(bestSave.mapUp){bestSave.mapUp=0;setTimeout(()=>toast('🗺️ O mapa cresceu! Voltaste ao esconderijo com o que levavas.'),400);}}};
 $('play').onclick=()=>{const b=$('play');
  if(bestSave&&!b.dataset.confirm){b.dataset.confirm='1';b.textContent='Apagar tudo e começar do zero?';return;}
@@ -4584,26 +4587,36 @@ if(document.addEventListener){
 // três lugares fixos: 🍖 comida, 💧 bebida, ❤️ cura. Se ficar vazio, entra sozinho o que tiveres desse tipo
 const QBR=[{k:'com',e:'🍖',n:'Comida'},{k:'beb',e:'💧',n:'Bebida'},{k:'cur',e:'❤️',n:'Cura'}];
 function qbRole(id){const d=IT[id],u=d&&d.s==='use'&&d.u;if(!u)return -1;if(u.hp>0||u.cure&&!u.sede)return 2;if((u.sede||0)>(u.fome||0))return 1;if(u.fome>0&&!u.raw)return 0;return -1;}
-function qbList(){PROF.qb=Array.isArray(PROF.qb)?PROF.qb.slice(0,3).map((id,k)=>IT[id]&&qbRole(id)===k?id:null):[];while(PROF.qb.length<3)PROF.qb.push(null);return PROF.qb;}
-function qbToggle(id){const q=qbList(),k=qbRole(id);if(k<0)return toast('Só comida, bebida ou curas vão para a barra rápida');if(q[k]===id){q[k]=null;toast('Tirado da barra rápida (entra outro sozinho)');}else{q[k]=id;toast(QBR[k].e+' '+IT[id].n+' fica na barra rápida');}renderQB(true);}
-// escolhe o que pôr num lugar vazio: o mais comum primeiro (guarda o melhor para quando escolheres tu)
-function qbPick(k,lists){let best=null,bv=1e9;for(const L of lists)for(const x of L){if(!x||qbRole(x.id)!==k)continue;const d=IT[x.id],u=d.u,v=d.r*1000-((u.hp||0)+(u.fome||0)+(u.sede||0));if(v<bv){bv=v;best=x.id;}}return best;}
-function qbFill(lists){const q=qbList();for(let k=0;k<3;k++){const has=q[k]&&lists.some(L=>L.some(x=>x&&x.id===q[k]));if(!has){const b=qbPick(k,lists);if(b)q[k]=b;}}return q;}
-function qbRowHTML(lists){const q=qbFill(lists);const cnt=id=>{let n=0;for(const L of lists)for(const x of L)if(x&&x.id===id)n+=x.q||1;return n;};
- return '<span>⚡ Barra<br>rápida</span>'+q.map((id,k)=>id&&cnt(id)?`<button class="qs f" data-qbx="${k}">${wIcon(id,28)||IT[id].e}<b>${cnt(id)}</b><i>${QBR[k].e}</i></button>`:`<button class="qs" data-qbx="${k}" style="opacity:.55">${QBR[k].e}</button>`).join('')+`<small>Comida, bebida e cura entram sozinhas. Para escolher outra, toca num item e ⚡</small>`;}
-// quando um item da barra acaba, entra outro do mesmo tipo (o mais parecido)
-function qbRefill(k){const q=qbList(),id=q[k];if(!P||!inRaid()||(id&&inv.some(x=>x&&x.id===id)))return false;
- const u=id?IT[id].u||{}:{},val=v=>(v.hp||0)*2+(v.fome||0)+(v.sede||0);let best=null,bd=1e9;
- for(const x of inv){if(!x||qbRole(x.id)!==k)continue;const d=IT[x.id];const v=d.u||{};const sc=id?Math.abs(val(v)-val(u)):d.r*1000-val(v);if(sc<bd){bd=sc;best=x.id;}}
- if(!best)return false;q[k]=best;if(id)toast('⚡ '+IT[id].n+' acabou → '+IT[best].n);return true;}
-function qbUse(k){if(state!=='play'||!P||P.hp<=0)return;qbRefill(k);const id=qbList()[k];if(!id)return toast(`Não tens ${QBR[k].n.toLowerCase()} na mochila`);
- const i=inv.findIndex(x=>x&&x.id===id);if(i<0){sfx('ui');return toast(`Não tens ${QBR[k].n.toLowerCase()} na mochila`);}
- useItem(id);inv[i].q--;if(!inv[i].q)inv[i]=null;qbRefill(k);renderQB(true);}
+// barra rápida = 3 espaços a sério (comida, bebida, cura): guardam um monte cada, não ocupam a mochila e arriscam-se no mundo como o equipamento
+function qsNorm(a){a=Array.isArray(a)?a.slice(0,3):[];while(a.length<3)a.push(null);return a.map((x,k)=>{x=x&&cleanIt(x);return x&&qbRole(x.id)===k?x:null;});}
+function qsArr(){if(inRaid()&&P&&state!=='hub'){if(!Array.isArray(P.qs)||P.qs.length!==3)P.qs=qsNorm(P.qs);return P.qs;}if(!PROF)return[null,null,null];if(!Array.isArray(PROF.qs)||PROF.qs.length!==3)PROF.qs=qsNorm(PROF.qs);return PROF.qs;}
+function qbList(){return qsArr().map(x=>x&&x.q>0?x.id:null);}
+function qsMax(id){return Math.max(1,IT[id].st||1);}
+// mete o monte list[i] no espaço do seu tipo (troca com o que lá estiver)
+function qsPut(list,i){const it=list[i];if(!it)return;const k=qbRole(it.id);if(k<0)return toast('Só comida, bebida ou curas vão para a barra rápida');const S=qsArr(),cur=S[k];
+ if(cur&&cur.id===it.id){const t=Math.min(it.q||1,qsMax(it.id)-cur.q);if(t<=0)return toast('⚡ Esse espaço da barra já está cheio');cur.q+=t;it.q=(it.q||1)-t;if(it.q<=0)list[i]=null;}
+ else{S[k]=Object.assign({},it);list[i]=cur||null;}
+ sfx('equip');toast(QBR[k].e+' '+IT[it.id].n+' está na barra rápida');renderQB(true);}
+// devolve o espaço k à mochila (no esconderijo, se não couber, vai para o armazém)
+function qsTake(k){const S=qsArr(),it=S[k];if(!it)return false;const hub=!(inRaid()&&state!=='hub');const L=hub?PROF.inv:inv;
+ const left=addTo(L,Object.assign({},it));if(!left){S[k]=null;return true;}if(hub&&!addTo(PROF.stash,{id:it.id,q:left})){S[k]=null;return true;}it.q=left;toast('🎒 A mochila está cheia');return false;}
+// espaço vazio no mundo: entra o monte mais parecido com o último (ou o mais comum) que houver na mochila
+function qbRefill(k){if(!P||!inRaid()||state==='hub')return false;const S=qsArr();if(S[k]&&S[k].q>0)return false;S[k]=null;
+ const last=P.qsLast&&P.qsLast[k],u=last&&IT[last]?IT[last].u||{}:null,val=v=>(v.hp||0)*2+(v.fome||0)+(v.sede||0);let bi=-1,bd=1e9;
+ inv.forEach((x,i)=>{if(!x||qbRole(x.id)!==k)return;const d=IT[x.id],v=d.u||{};const sc=x.id===last?-1:u?Math.abs(val(v)-val(u)):(d.r||0)*1000-val(v);if(sc<bd){bd=sc;bi=i;}});
+ if(bi<0)return false;S[k]=inv[bi];inv[bi]=null;if(last&&S[k].id!==last)toast('⚡ '+IT[last].n+' acabou → '+IT[S[k].id].n);return true;}
+// ao apanhar: se for igual ao que está na barra (ou o espaço estiver vazio), entra primeiro na barra
+function qsAdd(it){if(!P||!inRaid()||state==='hub'||!it||!IT[it.id])return it.q;const k=qbRole(it.id);if(k<0||it.r)return it.q;const S=qsArr();let q=it.q||1;
+ if(!S[k]){S[k]={id:it.id,q:0};}if(S[k].id!==it.id)return q;const t=Math.min(q,qsMax(it.id)-S[k].q);S[k].q+=t;q-=t;if(!S[k].q)S[k]=null;return q;}
+function qsLost(){return qsArr().filter(Boolean).length;}
+function qbRowHTML(){const S=qsArr();
+ return '<span>⚡ Barra<br>rápida</span>'+S.map((x,k)=>x?`<button class="qs f" data-qbx="${k}">${wIcon(x.id,28)||IT[x.id].e}<b>${x.q}</b><i>${QBR[k].e}</i></button>`:`<button class="qs" data-qbx="${k}" style="opacity:.55">${QBR[k].e}</button>`).join('')+`<small>3 espaços extra: o que pões aqui fica guardado e vai contigo. Toca para tirar; num item, ⚡ para pôr.</small>`;}
+function qbUse(k){if(state!=='play'||!P||P.hp<=0)return;qbRefill(k);const S=qsArr(),x=S[k];if(!x){sfx('ui');return toast(`Não tens ${QBR[k].n.toLowerCase()} na barra nem na mochila`);}
+ const id=x.id;useItem(id);x.q--;P.qsLast=P.qsLast||[null,null,null];P.qsLast[k]=id;if(x.q<=0)S[k]=null;qbRefill(k);renderQB(true);}
 let qbKey='';
 function renderQB(force){const el=$('qbar');if(!el)return;const on=!!(P&&state==='play'&&inRaid()&&PROF&&!buildSel);el.classList.toggle('hide',!on);if(!on)return;
- const q=qbList();let key=q.map(id=>id?id+':'+ammo(id):'-').join('|');if(!force&&key===qbKey)return;
- for(let k=0;k<3;k++)if(!q[k]||!ammo(q[k]))qbRefill(k);key=q.map(id=>id?id+':'+ammo(id):'-').join('|');qbKey=key;
- el.innerHTML=q.map((id,k)=>{if(!id||!ammo(id))return`<button class="qb e" data-qb="${k}">${QBR[k].e}</button>`;const n=ammo(id);return`<button class="qb${n?'':' z'}" data-qb="${k}">${wIcon(id,30)||IT[id].e}<b>${n}</b></button>`;}).join('');}
+ const S=qsArr();const key=S.map(x=>x?x.id+':'+x.q:'-').join('|');if(!force&&key===qbKey)return;qbKey=key;
+ el.innerHTML=S.map((x,k)=>x?`<button class="qb" data-qb="${k}">${wIcon(x.id,30)||IT[x.id].e}<b>${x.q}</b></button>`:`<button class="qb e" data-qb="${k}">${QBR[k].e}</button>`).join('');}
 // ---------- locais especiais: hospital, esquadra, supermercado, bomba de gasolina ----------
 let pois=[],poles=[],sparks=[],jams=[];
 const POIK={hosp:{n:'Hospital',e:'🏥',w:12,h:9,roof:'#cfcfc6',sign:'s_hosp',z:9},pol:{n:'Esquadra',e:'🚓',w:10,h:8,roof:'#34435e',sign:'s_pol',z:7},
@@ -4779,7 +4792,7 @@ function mpOnW(ev,p){if(!inRaid()||p.s!==seed)return;MP.apply=1;
   setTimeout(()=>{if(!dp&&/Android/i.test(navigator.userAgent))$('instTip').classList.remove('hide');},2500);}
  $('instApp').onclick=async()=>{if(!dp)return;dp.prompt();const r=await dp.userChoice;dp=null;$('instApp').classList.add('hide');if(r.outcome==='accepted')toast('📲 App instalada! Procura o ícone no ecrã principal');};
  addEventListener('appinstalled',()=>{$('instApp').classList.add('hide');$('instTip').classList.add('hide');});}
-if(location.hash==='#debug')window.__g={get ZS(){return ZS},get ZSS(){return ZSS},zsWin,zsStart,zsClear,scrapOpen,scrList,scrVal,sellList,sellVal,invCap,addItem,wikiOpen,WK,wikiRender,MA,get ZL(){return ZL},get MM(){return mm},get zsRocks(){return zsRocks},get ZOOM(){return ZOOM},get UGL(){return UGL},get UGR(){return UGR},ugUse,UGY,HT,get TL(){return tiles},get OB(){return obj},hitObj,tapAt,get BC(){return BC},WSLOT,ATI,wCompX:wComp,get HARD(){return HARD},diffOpen,doExtract,roll,hubAction,invDo,set hubSel(v){hubSel=v},set sel(v){sel=v},capEq,stats,get wood(){return wood},set wood(v){wood=v},get stone(){return stone},set stone(v){stone=v},get bq(){return bq},saveGame,SMP,HELI,AU,get WX(){return WX},get BIO(){return BIO},get pois(){return pois},get jams(){return jams},get poles(){return poles},get PROF(){return PROF},renderHub,MP,wComp,wOf,rlTime,magCap,inv:()=>inv,get P(){return P},get setts(){return setts},get exts(){return exts},get camps(){return camps},get mil(){return mil},get zs(){return zs},get animals(){return animals},get houses(){return houses},obj:()=>obj,tiles:()=>tiles,threat,roll,LOOT,get regrow(){return regrow},spawnBand,placeBau,openBau,buildChunk,ffAt,dmgZ,mmSet,get kills(){return kills},evDrop,evHorde,evRescue,spawnBoss,mkZ,get evs(){return evs},openBase,SMP,magCap,AU,get WX(){return WX},wxNext,setWx:(k)=>{WX.k=k==='clear'?'rain':'clear';WX.t=0;},solidAt,tapAt:(x,y)=>tapAt(x,y),get houses(){return houses},get items(){return items},get baus(){return baus},get ebul(){return ebul},ZT,get state(){return state},setTime:v=>{time=v},spawnA,spawnZ,dmgZ,ATL,openInv,enterHub,startRaid,hitObj,breakWin,setPROF:p=>{PROF=p},newProf,inv:()=>inv,setTarget,explode,dropGround,openTrade};
+if(location.hash==='#debug')window.__g={doDeath,qsArr,get ZS(){return ZS},get ZSS(){return ZSS},zsWin,zsStart,zsClear,scrapOpen,scrList,scrVal,sellList,sellVal,invCap,addItem,wikiOpen,WK,wikiRender,MA,get ZL(){return ZL},get MM(){return mm},get zsRocks(){return zsRocks},get ZOOM(){return ZOOM},get UGL(){return UGL},get UGR(){return UGR},ugUse,UGY,HT,get TL(){return tiles},get OB(){return obj},hitObj,tapAt,get BC(){return BC},WSLOT,ATI,wCompX:wComp,get HARD(){return HARD},diffOpen,doExtract,roll,hubAction,invDo,set hubSel(v){hubSel=v},set sel(v){sel=v},capEq,stats,get wood(){return wood},set wood(v){wood=v},get stone(){return stone},set stone(v){stone=v},get bq(){return bq},saveGame,SMP,HELI,AU,get WX(){return WX},get BIO(){return BIO},get pois(){return pois},get jams(){return jams},get poles(){return poles},get PROF(){return PROF},renderHub,MP,wComp,wOf,rlTime,magCap,inv:()=>inv,get P(){return P},get setts(){return setts},get exts(){return exts},get camps(){return camps},get mil(){return mil},get zs(){return zs},get animals(){return animals},get houses(){return houses},obj:()=>obj,tiles:()=>tiles,threat,roll,LOOT,get regrow(){return regrow},spawnBand,placeBau,openBau,buildChunk,ffAt,dmgZ,mmSet,get kills(){return kills},evDrop,evHorde,evRescue,spawnBoss,mkZ,get evs(){return evs},openBase,SMP,magCap,AU,get WX(){return WX},wxNext,setWx:(k)=>{WX.k=k==='clear'?'rain':'clear';WX.t=0;},solidAt,tapAt:(x,y)=>tapAt(x,y),get houses(){return houses},get items(){return items},get baus(){return baus},get ebul(){return ebul},ZT,get state(){return state},setTime:v=>{time=v},spawnA,spawnZ,dmgZ,ATL,openInv,enterHub,startRaid,hitObj,breakWin,setPROF:p=>{PROF=p},newProf,inv:()=>inv,setTarget,explode,dropGround,openTrade};
 }
 </script>
 </body>
