@@ -2309,7 +2309,7 @@ const BASE={horta:{n:'Horta',e:'🌱',d:['Ainda sem horta.','Dá 2 alimentos sem
   cost:[[['moeda',30],['agua',2]],[['moeda',70],['sacos',2]],[['moeda',140],['kit',1]]]},
  banc:{n:'Bancada',e:'🔧',d:['Só serve para reparar.','Fabrica munições de pistola e caçadeira, e kits de lâmina.','Também munições de espingarda, ligaduras, kits de armas e granadas.','Também mods: silenciador, miras, punho e carregador.'],
   cost:[[['moeda',40],['fita',1]],[['moeda',90],['kit_arma',1]],[['moeda',180],['kit_arma',2]]]},
- arm:{n:'Armazém',e:'📦',d:['200 espaços.','300 espaços: prateleiras novas.','400 espaços: armazém completo.'],
+ arm:{n:'Armazém',e:'📦',d:['400 espaços.','600 espaços: prateleiras novas.','800 espaços: armazém completo.'],
   cost:[[['moeda',120],['sacos',6],['arame',4]],[['moeda',300],['sacos',10],['kit_arma',3]]]},
  radio:{n:'Rádio',e:'📻',d:['Desligado: só ouves os aviões ao longe.','Mostra os lançamentos aéreos no mapa e apanha pedidos de socorro.','Avisa as hordas 25 s antes, com a direção.','Mais eventos no mundo e bandidos no minimapa.'],
   cost:[[['moeda',35]],[['moeda',80],['fones_m',1]],[['moeda',160],['fones_t',1]]]}};
@@ -3063,8 +3063,8 @@ function invDo(a,b){
 }
 
 // ---------- perfil, esconderijo e armazém ----------
-const STASH=200,EXR=110,EXT=8;
-function stashCap(p){p=p||PROF;return STASH+100*((p&&p.base&&p.base.arm)||0);}
+const STASH=400,EXR=110,EXT=8;
+function stashCap(p){p=p||PROF;return STASH+200*((p&&p.base&&p.base.arm)||0);}
 let PROF=null,hubSel=null,hubTrash=false;
 function emptyEq(){return{capacete:null,armadura:null,botas:null,fones:null,mochila:null,rig:null,arma1:null,arma2:null};}
 function newProf(){
@@ -3073,7 +3073,7 @@ function newProf(){
  const eq=emptyEq();eq.arma1={id:'faca',q:1,r:0};
  return{stash:st,eq,inv:new Array(BASE_INV).fill(null),stats:{raids:0,extr:0,deaths:0,kills:0},base:{horta:0,banc:0,radio:0,arm:0},ammoV:2};}
 function cleanIt(x){if(!x||typeof x!=='object')return null;if(x.id==='balas')x={id:'b9',q:x.q};if(!IT[x.id])return null;if(!(x.q>0))x.q=1;if(x.dur!=null&&!isFinite(x.dur))x.dur=50;return x;}
-function cleanProf(p){p.stash=(p.stash||[]).map(cleanIt);while(p.stash.length<STASH)p.stash.push(null);
+function cleanProf(p){p.stash=(p.stash||[]).map(cleanIt);{const sc=stashCap(p);while(p.stash.length<sc)p.stash.push(null);}
  p.eq=Object.assign(emptyEq(),p.eq||{});for(const k in p.eq)p.eq[k]=cleanIt(p.eq[k]);
  p.inv=(p.inv||[]).map(cleanIt);const cap=capEq(p.eq);while(p.inv.length<cap)p.inv.push(null);
  p.stats=Object.assign({raids:0,extr:0,deaths:0,kills:0},p.stats||{});p.base=Object.assign({horta:0,banc:0,radio:0,arm:0},p.base||{});while(p.stash.length<stashCap(p))p.stash.push(null);return p;}
