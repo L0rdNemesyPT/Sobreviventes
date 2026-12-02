@@ -1013,7 +1013,7 @@ function newGame(sv){
  if(sv)ZS=sv.md?1:0;
  seed=sv?sv.seed:(mpJoin||(Date.now()%1e9)|0);gen(seed);
  base0=obj.map(o=>o?o.t+o.hp:'');
- const s=setts.find(s=>s.k===1)||setts[0];
+ const s=setts.find(s=>s.k===1)||setts[0]||{x:W/2|0,y:H/2|0,w:4,h:4,cx:W/2|0,cy:H/2|0};
  P={x:s.x*TS+TS*2,y:(s.cy-1)*TS+TS,r:15,hp:100,maxhp:100,fome:100,sede:100,ang:0,act:1,cd:0,swing:0,poison:0,hurt:0,flash:0,
   target:null,path:[],stuck:0,toolT:0,toolIt:null,extT:0,ext:null,
   eq:{capacete:null,armadura:null,fones:null,arma1:{id:'faca',q:1},arma2:null}};
@@ -1025,7 +1025,7 @@ function newGame(sv){
  if(sv){
   if(sv.ns)sv.ns.forEach((a,j)=>{if(npcs[j])a.forEach((st,k)=>{if(npcs[j].offers[k])npcs[j].offers[k].s=st;});});
   for(const i of sv.win||[])if(tiles[i]===T.WIN)tiles[i]=T.WINB;
-  for(const d of sv.diff){if(!Array.isArray(d)||!(d[0]>=0&&d[0]<W*HT)||(d.length>1&&!d[1]))continue;const cur=obj[d[0]];if(d.length>1&&cur&&cur.t===d[1]){cur.hp=d[2];if(d[3])cur.max=d[3];}else obj[d[0]]=d.length>1?(d[3]?{t:d[1],hp:d[2],max:d[3]}:{t:d[1],hp:d[2]}):null;}
+  for(const d of sv.diff){if(!Array.isArray(d)||!(d[0]>=0&&d[0]<W*HT)||(d.length>1&&!d[1]))continue;const cur=obj[d[0]];if(d.length>1&&!(cur&&cur.t===d[1])&&!objOk(d[0],d[1]))continue;if(d.length>1&&cur&&cur.t===d[1]){cur.hp=d[2];if(d[3])cur.max=d[3];}else obj[d[0]]=d.length>1?(d[3]?{t:d[1],hp:d[2],max:d[3]}:{t:d[1],hp:d[2]}):null;}
   buildMini();
   Object.assign(P,sv.P);P.eq=Object.assign(emptyEq(),sv.P.eq||{});P.qs=qsNorm(sv.P.qs);P.qsLast=Array.isArray(sv.P.qsLast)?sv.P.qsLast.slice(0,3):null;for(const k of ['hp','fome','sede'])if(!isFinite(P[k]))P[k]=60;P.down=0;P.downT=0;if(P.hp<=0)P.hp=20;if(!isFinite(P.x)||!isFinite(P.y)){P.x=s.x*TS+TS*2;P.y=(s.cy-1)*TS+TS;}if(!isFinite(P.poison))P.poison=0;
   HARD=sv.hd?1:0;hdTagUpd();inv=sv.inv.map(x=>x&&x.id==='balas'?{id:'b9',q:x.q}:x);
@@ -2131,6 +2131,11 @@ function zsLayout(seed){const R=mulberry(seed^0x51ab3e7),ri=(a,b)=>a+Math.floor(
  for(let k=0;k<4;k++){const z=zones[k];for(const [sz,kk,n] of wants[k]){for(let t=0;t<300;t++){const x=ri(z.x0+2,z.x1-sz-2),y=ri(z.y0+2,z.y1-sz-2);if(x<z.x0||y<z.y0)break;
   let bad=setts.some(q=>x<q.x+q.w+3&&x+sz+3>q.x&&y<q.y+q.h+3&&y+sz+3>q.y);for(let yy=y-1;yy<=y+sz&&!bad;yy++)for(let xx=x-1;xx<=x+sz;xx++)if(res[yy*W+xx]){bad=true;break;}
   if(bad)continue;setts.push({x,y,w:sz,h:sz,k:kk,n,cx:x+sz/2|0,cy:y+sz/2|0});break;}}}
+ // zona sem nenhuma vila (a estrada ocupou tudo): tenta aldeias mais pequenas, para haver sempre casas
+ for(let k=0;k<3;k++){const z=zones[k];if(setts.some(q=>q.x>=z.x0&&q.x<=z.x1&&q.y>=z.y0&&q.y<=z.y1))continue;
+  for(const sz of [14,12,10]){let ok=0;for(let t=0;t<400&&!ok;t++){const x=ri(z.x0+2,z.x1-sz-2),y=ri(z.y0+2,z.y1-sz-2);if(x<z.x0||y<z.y0)break;
+   let bad=setts.some(q=>x<q.x+q.w+3&&x+sz+3>q.x&&y<q.y+q.h+3&&y+sz+3>q.y);for(let yy=y-1;yy<=y+sz&&!bad;yy++)for(let xx=x-1;xx<=x+sz;xx++)if(res[yy*W+xx]){bad=true;break;}
+   if(!bad){setts.push({x,y,w:sz,h:sz,k:1,n:wants[k][0][2],cx:x+sz/2|0,cy:y+sz/2|0});ok=1;}}if(ok)break;}}
  return{zones,gates,start,heli,exit,road,res,setts,reach:null,boss:{x:heli.x,y:O+22}};}
 function zsOpenTile(tx,ty){if(!ZL)return false;for(const z of ZL.zones)if(tx>=z.x0&&tx<=z.x1&&ty>=z.y0&&ty<=z.y1)return true;for(const g of ZL.gates)if(tx>=g.x&&tx<=g.x+3&&(ty===g.y||ty===g.y+1))return true;return false;}
 function zsInBand(tx,ty){return zsOpenTile(tx,ty);}
@@ -2161,7 +2166,7 @@ function zsPost(){// o que a decoração pôs no caminho, nos portões, na saíd
  const reach=new Uint8Array(W*H),gap=new Set();for(const g of ZL.gates)for(let y=g.y;y<=g.y+1;y++)for(let x=g.x+1;x<=g.x+2;x++)gap.add(y*W+x);
  const st=ZL.start.y*W+ZL.start.x,q=[st];reach[st]=1;
  while(q.length){const i=q.pop(),x=i%W;for(const d of [1,-1,W,-W]){const j=i+d;if(j<0||j>=W*H||reach[j]||(d===1&&x===W-1)||(d===-1&&x===0))continue;if(!gap.has(j)&&solidAt(j%W,j/W|0,true))continue;reach[j]=1;q.push(j);}}
- ZL.reach=reach;let bi=-1,bd=1e9;const z3=ZL.zones[3],cx=(z3.x0+z3.x1)/2;for(let y=z3.y0+14;y<=z3.y1-6;y++)for(let x=z3.x0+4;x<=z3.x1-4;x++){const i=y*W+x;if(!reach[i])continue;const d=Math.hypot(x-cx,y-30);if(d<bd){bd=d;bi=i;}}
+ ZL.reach=reach;let bi=-1,bd=1e9;const z3=ZL.zones[3],cx=(z3.x0+z3.x1)/2;for(let y=z3.y0+14;y<=z3.y1-6;y++)for(let x=z3.x0+4;x<=z3.x1-4;x++){const i=y*W+x;if(!reach[i])continue;const d=Math.hypot(x-cx,y-(ZO+22));if(d<bd){bd=d;bi=i;}}
  if(bi>=0)ZL.boss={x:bi%W,y:bi/W|0};}
 function zsPick(mix){let t=0;for(const m of mix)t+=m[1];let r=Math.random()*t;for(const m of mix){r-=m[1];if(r<=0)return m[0];}return mix[0][0];}
 function zsSpot(k,pl,mn){const z=ZL.zones[k];for(let t=0;t<90;t++){const far=mn||(t<50?520:300),x=z.x0+1+Math.floor(Math.random()*(z.x1-z.x0-1)),y=z.y0+1+Math.floor(Math.random()*(z.y1-z.y0-1));
@@ -4284,7 +4289,8 @@ function mpConnect(room){mpLeave(true);MP.room=room;MP.want=true;MP.peers={};try
 function mpLeave(quiet){MP.want=false;if(MP.ok&&!quiet){mpSend('bye',{n:mpName()});mpFlush();}MP.q=[];const ow=MP.ws;MP.ws=null;if(ow){try{ow.close();}catch(e){}}MP.ok=false;clearInterval(MP.hb);
  if(!quiet){MP.room=null;MP.peers={};try{localStorage.removeItem('sv_room');}catch(e){}mpUI();}}
 function mpName(){return(PROF&&PROF.name)||'Sobrevivente';}
-function mpVer(q,p){const pv=+p.v||0;q.v=pv;if(pv===GV||q.vw===pv)return;q.vw=pv;const nm=q.n||'O teu amigo';toast(pv>GV?'⚠️ Há uma versão nova do jogo: fecha a app e volta a abrir para jogarem juntos sem erros':`⚠️ ${nm} tem uma versão antiga do jogo: tem de fechar a app e voltar a abrir`);sfx('beep');if(state==='hub')mpUI();}
+function mpVer(q,p){const pv=+p.v||0;q.v=pv;if(pv===GV||q.vw===pv)return;q.vw=pv;const nm=q.n||'O teu amigo';toast(`⚠️ Tu e ${nm} têm versões diferentes do jogo: fechem os dois a app e voltem a abrir para jogarem juntos`);sfx('beep');if(state==='hub')mpUI();}
+function mpSameV(q){return q&&q.v===GV;}
 function mpHi(){mpSend('hi',{v:GV,n:mpName(),raid:inRaid()?seed:0,hd:inRaid()?HARD:0,md:inRaid()?ZS:0});}
 function mpCol(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))|0;return MPCOL[Math.abs(h)%MPCOL.length];}
 function mpOn(ev,p){if(ev==='pk'){if(!Array.isArray(p.b))return;for(const e of p.b.slice(0,160)){if(Array.isArray(e)&&typeof e[0]==='string'&&e[1]&&typeof e[1]==='object'){e[1].id=p.id;try{mpOn(e[0],e[1]);}catch(er){}}}return;}
@@ -4292,6 +4298,9 @@ function mpOn(ev,p){if(ev==='pk'){if(!Array.isArray(p.b))return;for(const e of p
  if(typeof p.id!=='string'||p.id.length>12)return;if(!q){if(Object.keys(MP.peers).length>=3&&ev!=='bye')return;q=MP.peers[p.id]={id:p.id,n:cleanName(p.n)||'?',seen:0,x:0,y:0,tx:0,ty:0,ang:0,hp:100,mh:100,raid:0,col:mpCol(p.id),eq:{},act:1,swing:0,flash:0,hurt:0,aimT:0,mvT:0,r:15,toolT:0};
   if(ev!=='bye')toast('👋 '+(p.n||'Um amigo')+' entrou na sala');}
  q.seen=performance.now();if(p.n)q.n=cleanName(p.n);
+ if(ev==='hi'||ev==='st')mpVer(q,p);
+ // com versões diferentes o mapa não é igual: o mundo (objetos, zombies, baús) dessa pessoa é ignorado
+ if(!mpSameV(q)&&ev!=='hi'&&ev!=='st'&&ev!=='bye'&&ev!=='chat'&&ev!=='pg')return;
  if(ev==='zw'){zsOnW(p);return;}
  if(ev==='zs'||ev==='zu'||ev==='hit'||ev==='zd'||ev==='bite'||ev==='fx'||ev==='bs'){mpOnZ(ev,p);return;}
  if(ev==='ob'||ev==='ws'||ev==='gi'||ev==='gp'){mpOnW(ev,p);return;}
@@ -4300,7 +4309,6 @@ function mpOn(ev,p){if(ev==='pk'){if(!Array.isArray(p.b))return;for(const e of p
    toast('🎁 '+(cleanName(p.n||'')||'Um amigo')+' deu-te '+IT[it.id].n+(it.q>1?' ×'+it.q:'')+(left?' (ficou no chão: mochila cheia)':''));sfx('rare');if(state==='inv')renderInv();}return;}
  if(ev==='pg'){if(p.s===seed&&inRaid()&&isFinite(p.x)&&isFinite(p.y)){const q=MP.peers[p.id];MP.pings=(MP.pings||[]).filter(o=>o.id!==p.id).concat([{x:clamp(+p.x,0,W*TS),y:clamp(+p.y,0,H*TS),t:25,n:(q&&q.n)||'Amigo',c:(q&&q.col)||'#ffd84a',id:p.id}]);sfx('beep');toast('📍 '+((q&&q.n)||'Um amigo')+' marcou um sítio no mapa');}return;}
  if(ev==='wx'||ev==='wb'){mpOnWx(ev,p);return;}
- if(ev==='hi'||ev==='st')mpVer(q,p);
  if(ev==='hi'){q.raid=p.raid||0;q.hd=p.hd?1:0;q.md=p.md?1:0;if(state==='hub')mpUI();}
  else if(ev==='bye'){delete MP.peers[p.id];toast('👋 '+q.n+' saiu da sala');mpUI();}
  else if(ev==='st'){const nr=p.s;if(!q.raid&&nr&&inRaid()&&nr===seed)toast('🧍 '+q.n+' está contigo no mundo');q.raid=nr;if(p.hd!=null)q.hd=p.hd?1:0;if(p.md!=null)q.md=p.md?1:0;
@@ -4325,7 +4333,7 @@ function mpTick(dt){if(!MP.room){MP.role='';return;}const now=performance.now();
  for(const k in MP.peers){const q=MP.peers[k];q.ex=(q.ex||0)+dt;if(q.vx&&q.ex<.16){q.tx+=q.vx*dt;q.ty+=q.vy*dt;}const f=Math.min(1,dt*10);q.x+=(q.tx-q.x)*f;q.y+=(q.ty-q.y)*f;q.swing=Math.max(0,q.swing-dt);q.flash=Math.max(0,q.flash-dt);q.aimT=Math.max(0,q.aimT-dt);}
  for(const b of MP.bul){b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt;const tx=b.x/TS|0,ty=b.y/TS|0;if(tx<0||ty<0||tx>=W||ty>=HT||tiles[ty*W+tx]===T.WALL||tiles[ty*W+tx]===T.ROCK)b.l=0;}
  MP.bul=MP.bul.filter(b=>b.l>0);}
-function mpPeersHere(){if(!inRaid())return[];return Object.values(MP.peers).filter(q=>q.raid&&q.raid===seed&&q.tx);}
+function mpPeersHere(){if(!inRaid())return[];return Object.values(MP.peers).filter(q=>q.raid&&q.raid===seed&&q.tx&&mpSameV(q));}
 function mpDraw(){const L=mpPeersHere();if(!L.length&&!MP.bul.length)return;const me=P;
  for(const q of L){if(Math.abs(q.x-me.x)>VW/ZOOM||Math.abs(q.y-me.y)>VH/ZOOM)continue;
   if(ATL.ok){P=q;try{q.sprH=drawPlayerSprite();}catch(e){}P=me;}else{cx.fillStyle=q.col;cx.beginPath();cx.arc(q.x,q.y,q.r,0,7);cx.fill();}}
@@ -4362,8 +4370,9 @@ try{const r=localStorage.getItem('sv_room');if(r)setTimeout(()=>mpConnect(r),120
 // ---------- multiplayer: zombies partilhados (o anfitrião simula, os outros recebem) ----------
 MP.role='';MP.hitBy=null;MP.fx=0;MP.fxMine=false;MP.zsT=0;
 const ZKEYS=Object.keys(ZT);
-// versão do jogo: os amigos têm de ter a mesma (o modo multijogador envia o tipo de zombie pelo nome)
-const GV=20261129.2;
+// versão do jogo: calculada a partir do próprio código, por isso muda sozinha a cada update.
+// Amigos com versões diferentes não partilham o mundo (mapas diferentes = móveis no meio do nada).
+const GV=(()=>{try{const t=[...document.scripts].map(x=>x.text).join('');let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return 1e6+(h>>>0)%9e8;}catch(e){return 1;}})();
 function mpHostId(){let h=MP.id;for(const q of mpPeersHere())if(q.id<h)h=q.id;return h;}
 function mpRoleCalc(){MP.role=(MP.ok&&inRaid()&&mpPeersHere().length)?(mpHostId()===MP.id?'host':'client'):'';}
 function MPH(){return MP.role==='host';}
@@ -4769,8 +4778,11 @@ MP.obq=new Set();MP.giq=[];MP.gpq=[];MP.apply=0;MP.wT=0;MP.here=new Set();
 function mpShared(){return MP.ok&&inRaid()&&mpPeersHere().length>0;}
 function mpObjMark(i){if(!MP.apply&&MP.room&&inRaid())MP.obq.add(i);}
 function mpObjEnc(i){const o=obj[i];return o?(o.max?[i,o.t,Math.ceil(o.hp),o.max]:[i,o.t,Math.ceil(o.hp)]):[i];}
+// móveis de casa só em chão de casa (no Cenário) e nada em cima de rocha
+const HOUSEF={kitch:1,shelf:1,desk:1,ward:1,dresser:1,washer:1,pc:1,medcab:1,cab:1,dfridge:1,cfreez:1,smshelf:1,fridge:1,sofa:1,bed:1,tv:1};
+function objOk(i,t){if(i<W*H&&tiles[i]===T.ROCK)return false;if(ZS&&HOUSEF[t]&&i<W*H&&tiles[i]!==T.FLOOR)return false;return true;}
 function mpObjSet(e){if(!Array.isArray(e))return;const i=e[0];if(!(i>=0&&i<W*HT))return;const cur=obj[i];
- if(e.length>1){if(typeof e[1]!=='string')return;if(cur&&cur.t===e[1]){cur.hp=+e[2];if(e[3])cur.max=+e[3];}else obj[i]=e[3]?{t:e[1],hp:+e[2],max:+e[3]}:{t:e[1],hp:+e[2]};}
+ if(e.length>1){if(typeof e[1]!=='string')return;if(!(cur&&cur.t===e[1])&&!objOk(i,e[1]))return;if(cur&&cur.t===e[1]){cur.hp=+e[2];if(e[3])cur.max=+e[3];}else obj[i]=e[3]?{t:e[1],hp:+e[2],max:+e[3]}:{t:e[1],hp:+e[2]};}
  else{if(!cur)return;obj[i]=null;if(cur.t==='tree'||cur.t==='rock')regrow.push({i,t:cur.t,at:time+900});}
  mmSet(i);}
 function mpGid(g){if(!g.gid)g.gid=1+Math.floor(Math.random()*2e9);return g.gid;}
