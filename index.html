@@ -434,7 +434,7 @@ const IT={
  bota_cam:{n:'Botas de Caminhada',e:'🥾',s:'botas',r:1,m:{fome:-.12,sede:-.12},d:'Confortáveis: gastas menos fome e sede.'},
  bota_sil:{n:'Botas Silenciosas',e:'🥾',s:'botas',r:2,m:{noise:-.2,spd:.02},d:'Borracha macia: fazes menos barulho.'},
  bota_mil:{n:'Botas Militares',e:'🥾',s:'botas',r:3,m:{def:.06,spd:.04},d:'Proteção e velocidade.'},
- bau:{n:'Baú de Extração',e:'📦',s:'use',r:4,st:1,u:{bau:1},d:'Constrói-o no mapa (menu 🔨). Fica no sítio e podes usá-lo as vezes que quiseres, em solo ou com amigos, para enviar até 12 itens de cada vez para o armazém. Podes desmontá-lo para o levares contigo.'},
+ bau:{n:'Baú de Extração',e:'📦',s:'use',r:4,st:1,u:{bau:1},d:'Constrói-o no mapa (menu 🔨). Fica no sítio e podes usá-lo as vezes que quiseres, em solo ou com amigos, para enviar até 12 itens de cada vez para o armazém. Depois de construído fica no sítio: não se pode desmontar.'},
  pist_sil:{n:'Pistola Silenciada',e:'🔫',s:'arma',r:1,w:{uses:900,t:'g',a:'b9',dmg:22,rate:380,sp:.045,bs:950,life:.5,noise:-.6},d:'Silenciador integrado: quase não faz barulho. Dano baixo.'},
  glock:{n:'Glock 18',e:'🔫',s:'arma',r:2,w:{uses:1200,t:'g',a:'b9',dmg:13,rate:90,sp:.12,bs:950,life:.5},d:'Pistola automática: leve e recarrega depressa, mas pouco precisa.'},
  arco_r:{n:'Arco Recurvo',e:'🏹',s:'arma',r:0,w:{uses:400,t:'g',a:'flecha',dmg:38,rate:900,sp:.03,bs:850,life:.68,pierce:1,bow:1},d:'Arco simples de madeira. Silencioso; precisa de 2 flechas para um zombie normal. As flechas recuperam-se do chão.'},
@@ -1019,7 +1019,7 @@ function dropGround(x,y,it,nop,mine){const g={x:x+mr(-12,12),y:y+mr(-12,12),it,n
 let mpJoin=0;
 function newGame(sv){
  if(sv)ZS=sv.md?1:0;
- seed=sv?sv.seed:(mpJoin||(Date.now()%1e9)|0);gen(seed);
+ seed=sv?sv.seed:(mpJoin||(Date.now()%1e9)|0);gen(seed);try{MP.rt=Date.now();}catch(e){}
  base0=obj.map(o=>o?o.t+o.hp:'');
  const s=setts.find(s=>s.k===1)||setts[0]||{x:W/2|0,y:H/2|0,w:4,h:4,cx:W/2|0,cy:H/2|0};
  P={x:s.x*TS+TS*2,y:(s.cy-1)*TS+TS,r:15,hp:100,maxhp:100,fome:100,sede:100,ang:0,act:1,cd:0,swing:0,poison:0,hurt:0,flash:0,
@@ -2947,7 +2947,7 @@ function canPlace(tx,ty){
  if(inT(P))return false;for(const z of zs)if(inT(z))return false;return true;}
 function placeAt(tx,ty,sel){
  const i=ty*W+tx;
- if(sel==='del'){const o=obj[i];if(o&&BLD[o.t]){const c=BLD[o.t].c;if(BLD[o.t].item){if(addItem({id:BLD[o.t].item,q:1}))dropGround(tx*TS+24,ty*TS+24,{id:BLD[o.t].item,q:1});}wood+=(c.w||0)>>1;stone+=(c.s||0)>>1;obj[i]=null;mmSet(i);toast('Desmontado (+50% recursos)');sfx('build',tx*TS+24,ty*TS+24);burst(tx*TS+24,ty*TS+24,'#a89878',8,120,'chip');}else toast('Nada para desmontar aqui');return;}
+ if(sel==='del'){const o=obj[i];if(o&&o.t==='bauc'){toast('📦 O Baú de Extração não se pode desmontar depois de construído');sfx('beep');return;}if(o&&BLD[o.t]){const c=BLD[o.t].c;if(BLD[o.t].item){if(addItem({id:BLD[o.t].item,q:1}))dropGround(tx*TS+24,ty*TS+24,{id:BLD[o.t].item,q:1});}wood+=(c.w||0)>>1;stone+=(c.s||0)>>1;obj[i]=null;mmSet(i);toast('Desmontado (+50% recursos)');sfx('build',tx*TS+24,ty*TS+24);burst(tx*TS+24,ty*TS+24,'#a89878',8,120,'chip');}else toast('Nada para desmontar aqui');return;}
  const b=BLD[sel];
  if(b.item?have(b.item)<1:((b.c.w||0)>wood||(b.c.s||0)>stone)){toast(b.item?'Não tens '+IT[b.item].n:'Recursos insuficientes');return;}
  if(!canPlace(tx,ty)){toast('Não dá para construir aqui');return;}
@@ -2961,7 +2961,7 @@ function bAfford(k,n){const c=bCost(k);if(c.item)return have(c.item)>=n;return c
 function bCan(k){const c=bCost(k);if(c.item)return have(c.item);return Math.min(c.w?Math.floor(wood/c.w):99,c.s?Math.floor(stone/c.s):99);}
 // avalia o plano: que peças cabem, quais estão bloqueadas e quais já não há recursos
 function bEval(){if(!bplan)return null;const r={ok:[],bad:[],poor:[]};
- if(bplan.del){for(const [tx,ty] of bplan.t){const o=obj[ty*W+tx];(o&&BLD[o.t]?r.ok:r.bad).push([tx,ty]);}return r;}
+ if(bplan.del){for(const [tx,ty] of bplan.t){const o=obj[ty*W+tx];(o&&BLD[o.t]&&o.t!=='bauc'?r.ok:r.bad).push([tx,ty]);}return r;}
  const cap=bCan(bplan.k),seen=new Set(bq.map(q=>q[0]+','+q[1]));
  for(const [tx,ty] of bplan.t){if(!canPlace(tx,ty)||seen.has(tx+','+ty))r.bad.push([tx,ty]);else if(r.ok.length+bq.filter(q=>q[2]===bplan.k).length>=cap)r.poor.push([tx,ty]);else r.ok.push([tx,ty]);}return r;}
 function bLine(a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=[];if(Math.abs(dx)>=Math.abs(dy)){const n=Math.min(16,Math.abs(dx)),s=Math.sign(dx);for(let k=0;k<=n;k++)L.push([a[0]+k*s,a[1]]);}
@@ -2969,7 +2969,7 @@ function bLine(a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=[];if(Math.abs(dx)>=Math.a
 function renderBConf(){const el=$('bConf');if(!el)return;const r=bEval();
  if(!bplan||!r){el.classList.add('hide');return;}
  const bt=$('build').offsetHeight+18;el.style.bottom=bt+'px';
- let h;if(bplan.del)h=r.ok.length?`<span>Desmontar ${BLD[obj[r.ok[0][1]*W+r.ok[0][0]].t].n}? (+50% recursos)</span><button class="d" data-bc="ok">🗑️ Desmontar</button>`:'<span>Aqui não há nada teu</span>';
+ let h;if(bplan.del)h=r.ok.length?`<span>Desmontar ${BLD[obj[r.ok[0][1]*W+r.ok[0][0]].t].n}? (+50% recursos)</span><button class="d" data-bc="ok">🗑️ Desmontar</button>`:r.bad.some(([x,y])=>obj[y*W+x]&&obj[y*W+x].t==='bauc')?'<span>📦 O Baú de Extração não se desmonta</span>':'<span>Aqui não há nada teu</span>';
  else{const c=bCost(bplan.k),n=r.ok.length,cost=c.item?`${n} ${IT[c.item].n}`:[c.w?c.w*n+'🪵':'',c.s?c.s*n+'🪨':''].filter(Boolean).join(' ');
   const extra=[r.bad.length?r.bad.length+' bloqueado'+(r.bad.length>1?'s':''):'',r.poor.length?r.poor.length+' sem recursos':''].filter(Boolean).join(' · ');
   h=`<span>${n} × ${BLD[bplan.k].n}${n?' · '+cost:''}${extra?'<br><small style="color:#ff9a8a">'+extra+'</small>':''}</span>`+(n?`<button class="p" data-bc="ok">✔ Construir${n>1?' '+n:''}</button>`:'');}
@@ -3563,7 +3563,7 @@ function tapAt(sx,sy){
  const {x,y}=worldAt(sx,sy);let tx=clamp(x/TS|0,0,W-1),ty=clamp(y/TS|0,0,HT-1),i=ty*W+tx;
  marker={x,y,t:.5,c:'#ffffff'};
  if(buildSel){
-  if(buildSel==='del'){const o=obj[i];if(!(o&&BLD[o.t])){toast('Toca numa construção tua');return;}}
+  if(buildSel==='del'){const o=obj[i];if(!(o&&BLD[o.t])){toast('Toca numa construção tua');return;}if(o.t==='bauc'){toast('📦 O Baú de Extração não se pode desmontar depois de construído');sfx('beep');return;}}
   else{const b=BLD[buildSel];if(b.item?have(b.item)<1:((b.c.w||0)>wood||(b.c.s||0)>stone)){toast(b.item?'Não tens '+IT[b.item].n:'Recursos insuficientes');return;}
    if(!canPlace(tx,ty)){toast('Não dá para construir aqui');return;}}
   marker={x:tx*TS+TS/2,y:ty*TS+TS/2,t:.5,c:'#88ff88'};setTarget({k:'build',tx,ty,b:buildSel});return;}
@@ -4150,7 +4150,7 @@ for(const r of regrow){if(r.t!=='tree'&&r.t!=='rock')continue;const x=(r.i%W)*TS
   const r=bEval();if(r){const dr=(L,f,st)=>{cx.fillStyle=f;cx.strokeStyle=st;cx.lineWidth=2;for(const [tx,ty] of L){cx.fillRect(tx*TS,ty*TS,TS,TS);cx.strokeRect(tx*TS+1,ty*TS+1,TS-2,TS-2);}};
    if(bplan.del)dr(r.ok,'rgba(255,80,80,.45)','#f66');else dr(r.ok,'rgba(120,255,120,.35)','#8f8');dr(r.bad,'rgba(255,80,80,.35)','#f66');dr(r.poor,'rgba(255,200,80,.3)','#fc6');}}
  const gt=buildSel&&!bplan&&!(P.target&&P.target.k==='build')&&mouse.active&&ghostTile();
- if(gt){const {tx,ty}=gt;const ok=buildSel==='del'?!!(obj[ty*W+tx]&&BLD[obj[ty*W+tx].t]):canPlace(tx,ty);
+ if(gt){const {tx,ty}=gt;const ok=buildSel==='del'?!!(obj[ty*W+tx]&&BLD[obj[ty*W+tx].t]&&obj[ty*W+tx].t!=='bauc'):canPlace(tx,ty);
   cx.fillStyle=ok?'rgba(120,255,120,.35)':'rgba(255,80,80,.35)';cx.fillRect(tx*TS,ty*TS,TS,TS);cx.strokeStyle=ok?'#8f8':'#f66';cx.lineWidth=2;cx.strokeRect(tx*TS+1,ty*TS+1,TS-2,TS-2);}
  // partículas e textos
  for(const p of parts){const f=p.l/p.ml;
@@ -4392,7 +4392,7 @@ function mpOn(ev,p){if(ev==='pk'){if(!Array.isArray(p.b))return;for(const e of p
  if(!p.id||p.id===MP.id)return;let q=MP.peers[p.id];
  if(typeof p.id!=='string'||p.id.length>12)return;if(!q){if(Object.keys(MP.peers).length>=3&&ev!=='bye')return;q=MP.peers[p.id]={id:p.id,n:cleanName(p.n)||'?',seen:0,x:0,y:0,tx:0,ty:0,ang:0,hp:100,mh:100,raid:0,col:mpCol(p.id),eq:{},act:1,swing:0,flash:0,hurt:0,aimT:0,mvT:0,r:15,toolT:0};
   if(ev!=='bye')toast('👋 '+(p.n||'Um amigo')+' entrou na sala');}
- q.seen=performance.now();if(p.n)q.n=cleanName(p.n);
+ q.seen=performance.now();if(p.n&&typeof p.n==='string')q.n=cleanName(p.n); // (o 'n' dos tiros nos zombies é o id do zombie, não o nome)
  if(ev==='hi'||ev==='st')mpVer(q,p);
  // com versões diferentes o mapa não é igual: o mundo (objetos, zombies, baús) dessa pessoa é ignorado
  if(!mpSameV(q)&&ev!=='hi'&&ev!=='st'&&ev!=='bye'&&ev!=='chat'&&ev!=='pg')return;
@@ -4406,7 +4406,7 @@ function mpOn(ev,p){if(ev==='pk'){if(!Array.isArray(p.b))return;for(const e of p
  if(ev==='wx'||ev==='wb'){mpOnWx(ev,p);return;}
  if(ev==='hi'){q.raid=p.raid||0;q.hd=p.hd?1:0;q.md=p.md?1:0;if(state==='hub')mpUI();}
  else if(ev==='bye'){delete MP.peers[p.id];toast('👋 '+q.n+' saiu da sala');mpUI();}
- else if(ev==='st'){const nr=p.s;if(!q.raid&&nr&&inRaid()&&nr===seed)toast('🧍 '+q.n+' está contigo no mundo');q.raid=nr;if(p.hd!=null)q.hd=p.hd?1:0;if(p.md!=null)q.md=p.md?1:0;
+ else if(ev==='st'){const nr=p.s;if(!q.raid&&nr&&inRaid()&&nr===seed)toast('🧍 '+q.n+' está contigo no mundo');if(nr!==q.raid||!q.rt){const ra=Math.max(0,+p.ra||0)*1000;q.rt=isFinite(ra)?Date.now()-ra:Date.now();}q.raid=nr;if(p.hd!=null)q.hd=p.hd?1:0;if(p.md!=null)q.md=p.md?1:0;
   if(!isFinite(p.x)||!isFinite(p.y))return;p.a=+p.a||0;if(!q.x||Math.hypot(p.x-q.x,p.y-q.y)>400){q.x=p.x;q.y=p.y;}{const t=performance.now(),d=(t-(q.lt||0))/1000;if(q.lt&&d>.05&&d<.8){const c=v=>Math.max(-420,Math.min(420,v));q.vx=c((p.x-q.rx)/d);q.vy=c((p.y-q.ry)/d);}else{q.vx=q.vy=0;}q.lt=t;q.ex=0;q.rx=p.x;q.ry=p.y;}q.tx=p.x;q.ty=p.y;q.ang=p.a;if(q.hp>0&&p.hp<=0&&nr===seed)toast(p.dn?'🆘 '+q.n+' caiu! Fica ao pé dele para o levantar':'💀 '+q.n+' morreu');q.hp=p.hp;q.dn=Math.max(0,Math.min(60,p.dn|0));q.aimT=p.am?.5:0;if(p.n===undefined)return;q.mh=p.mh||100;
   const okA=p.ar&&IT[p.ar]&&IT[p.ar].s==='armadura',okW=p.w&&IT[p.w]&&IT[p.w].w;let wm=null;if(okW&&p.wm&&typeof p.wm==='object'){wm={};for(const k in p.wm){const m=p.wm[k];if(m&&IT[m.id]&&IT[m.id].s==='mod')wm[k]={id:m.id,r:0};}}
   q.eq={armadura:okA?{id:p.ar}:null,capacete:HGEAR[p.cp]?{id:p.cp}:null,mochila:BPACK[p.mo]?{id:p.mo}:null,arma1:okW?{id:p.w,q:1,dur:100,mods:wm}:null};q.rr=Math.max(-1,Math.min(4,p.rr|0));}
@@ -4423,7 +4423,7 @@ function mpTick(dt){if(!MP.room){MP.role='';return;}const now=performance.now();
    const st={s:seed,x:Math.round(P.x),y:Math.round(P.y),a:+P.ang.toFixed(2),hp:Math.ceil(Math.max(0,P.hp)),dn:P.down?Math.ceil(P.downT):0,am:P.aimT>0?1:0};
    const gear={n:mpName(),mh:P.maxhp,ar:P.eq.armadura&&P.eq.armadura.id,cp:P.eq.capacete&&P.eq.capacete.id,mo:P.eq.mochila&&P.eq.mochila.id,rr:gearRar(P.eq),w:it&&durOf(it)>0?it.id:null,wm:it&&it.mods?Object.fromEntries(Object.entries(it.mods).map(([k,m])=>[k,{id:m.id}])):null},gk=JSON.stringify(gear);
    MP.gT=(MP.gT||0)-.15;if(gk!==MP.gk||MP.gT<=0){MP.gk=gk;MP.gT=3;Object.assign(st,gear);}
-   st.hd=HARD;st.md=ZS;st.v=GV;mpSend('st',st);}}
+   st.hd=HARD;st.md=ZS;st.v=GV;st.ra=Math.round((Date.now()-(MP.rt||Date.now()))/1000);mpSend('st',st);}}
  else{MP.hiT-=dt;if(MP.hiT<=0){MP.hiT=2;mpHi();}}
  for(const k in MP.peers){const q=MP.peers[k];q.ex=(q.ex||0)+dt;if(q.vx&&q.ex<.16){q.tx+=q.vx*dt;q.ty+=q.vy*dt;}const f=Math.min(1,dt*10);q.x+=(q.tx-q.x)*f;q.y+=(q.ty-q.y)*f;q.swing=Math.max(0,q.swing-dt);q.flash=Math.max(0,q.flash-dt);q.aimT=Math.max(0,q.aimT-dt);}
  for(const b of MP.bul){b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt;const tx=b.x/TS|0,ty=b.y/TS|0;if(tx<0||ty<0||tx>=W||ty>=HT||tiles[ty*W+tx]===T.WALL||tiles[ty*W+tx]===T.ROCK)b.l=0;}
@@ -4468,7 +4468,9 @@ const ZKEYS=Object.keys(ZT);
 // versão do jogo: calculada a partir do próprio código, por isso muda sozinha a cada update.
 // Amigos com versões diferentes não partilham o mundo (mapas diferentes = móveis no meio do nada).
 const GV=(()=>{try{const t=[...document.scripts].map(x=>x.text).join('');let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return 1e6+(h>>>0)%9e8;}catch(e){return 1;}})();
-function mpHostId(){let h=MP.id;for(const q of mpPeersHere())if(q.id<h)h=q.id;return h;}
+// o anfitrião é quem está há mais tempo no mundo (empate: id mais baixo). Assim quem entra mais tarde
+// recebe o mundo (hordas, portões, zombies) de quem já lá estava, em vez de o substituir pelo seu.
+function mpHostId(){let h=MP.id,ht=MP.rt||0;for(const q of mpPeersHere()){const t=q.rt||Date.now();if(t<ht-1500||(Math.abs(t-ht)<=1500&&q.id<h)){h=q.id;ht=t;}}return h;}
 function mpRoleCalc(){MP.role=(MP.ok&&inRaid()&&mpPeersHere().length)?(mpHostId()===MP.id?'host':'client'):'';}
 function MPH(){return MP.role==='host';}
 function MPC(){return MP.role==='client';}
