@@ -1994,17 +1994,24 @@ function sellRender(){const L=sellList(),com=L.filter(([w,,x])=>w==='s'&&(IT[x.i
  h+=L.length?`<div class="scg">${L.map(([w,i,x])=>{const k=w+':'+i;return`<button class="scc${mnMulti?(mnPick.has(k)?' pk':''):slSel===k?' on':''}" data-sl="${k}" style="border-color:${RAR[IT[x.id].r||0]}">${iconFit(x.id,34,30)||IT[x.id].e}<small>${(x.q||1)>1?'×'+x.q+' · ':''}${sellVal(x.id)}🪙</small>${w==='i'?'<i>🎒</i>':''}</button>`;}).join('')}</div>`:'<p class="wkm">Não tens comida, bebida nem medicamentos para vender.</p>';
  return h+mnBar();}
 // ---------- Caixas (tipo CS:GO, sem chaves): abrem-se no esconderijo ----------
-// RECOMPENSAS PROVISÓRIAS: cada caixa pode ter um "pool" próprio: [[id, raridade, quantidade, peso], ...].
-// Sem pool, usa a tabela de loot "tbl" com a raridade mínima "rmin" (enquanto as recompensas não estão decididas).
+// Cada caixa tem prémios com peso (= percentagem). A maioria é útil (moedas, munição, curas, materiais) e o raro é mesmo raro.
+const CXSP=['ak_col','m4_tox','mp5_inf','deagle_rei'];
+function cxPick(f,r){const L=Object.keys(IT).filter(id=>{const d=IT[id];return!d.esp&&GEAR[d.s]&&f(d,id);});const id=L[Math.floor(Math.random()*L.length)];if(!id)return{id:'moeda',q:50};const g={id,q:1,r};if(IT[id].w)g.dur=100;return g;}
+const cxW=r=>cxPick(d=>d.s==='arma',r),cxE=r=>cxPick(d=>['capacete','armadura','botas','fones','mochila','rig'].includes(d.s),r),cxM=r=>cxPick(d=>d.s==='mod',r);
+const cxCoin=(a,b)=>({id:'moeda',q:ri(a,b)}),cxOne=L=>{const x=L[Math.floor(Math.random()*L.length)];return Object.assign({},x);};
 const CAIXAS={
- cx_sob:{tbl:'bcofre',rmin:1},
- cx_tox:{tbl:'bcofre',rmin:2},
- cx_cad:{tbl:'bcofre',rmin:2},
- cx_inf:{tbl:'bcofre',rmin:3},
- cx_mut:{tbl:'bcofre',rmin:3}};
-function cxRoll(id){const C=CAIXAS[id];if(!C)return null;
- if(Array.isArray(C.pool)&&C.pool.length){const tot=C.pool.reduce((n,p)=>n+(p[3]||1),0);let r=Math.random()*tot;for(const [pid,pr,pq,pw] of C.pool){r-=pw||1;if(r<=0&&IT[pid]){const g={id:pid,q:pq||1};if(pr!=null&&isGear(pid))g.r=pr;if(IT[pid].w)g.dur=100;return g;}}}
- let g=null;for(let t=0;t<40;t++){g=roll(LOOT[C.tbl],C.tbl);if(isGear(g.id))break;}g=Object.assign({},g);if(isGear(g.id))g.r=Math.max(C.rmin,g.r||0);if(IT[g.id].w)g.dur=100;return g;}
+ cx_sob:{t:[[30,()=>cxCoin(30,60)],[25,()=>cxOne([{id:'b9',q:60},{id:'brif',q:60},{id:'cart',q:24},{id:'b357',q:24},{id:'b762',q:30}])],[20,()=>cxOne([{id:'ligadura',q:3},{id:'penso',q:4},{id:'kit',q:1}])],
+  [15,()=>cxW(2)],[8,()=>cxE(3)],[2,()=>cxW(4)]]},
+ cx_tox:{t:[[30,()=>cxOne([{id:'kit',q:2},{id:'seringa',q:1},{id:'antidoto',q:3},{id:'kit',q:1}])],[25,()=>cxCoin(60,120)],[20,()=>cxE(2)],[15,()=>cxW(3)],[8,()=>cxM(Math.random()<.5?3:4)],[2,()=>({id:'m4_tox',q:1,r:4,dur:100})]]},
+ cx_cad:{t:[[30,()=>cxOne([{id:'b762',q:60},{id:'b50',q:20},{id:'cart',q:48}])],[25,()=>cxOne([{id:'kit_arma',q:2},{id:'kit_lamina',q:2},{id:'arame',q:4},{id:'sacos',q:4}])],
+  [20,()=>cxPick(d=>d.s==='capacete'||d.s==='armadura',3)],[15,()=>cxW(3)],[8,()=>cxPick(d=>d.s==='mochila',4)],[2,()=>({id:'deagle_rei',q:1,r:4,dur:100})]]},
+ cx_inf:{t:[[25,()=>cxCoin(150,300)],[25,()=>cxE(4)],[25,()=>cxW(4)],[15,()=>cxM(4)],[8,()=>({id:'mochila_abom',q:1,r:4})],[2,()=>({id:cxOne(CXSP.map(id=>({id}))).id,q:1,r:4,dur:100})]]},
+ cx_mut:{t:[[30,()=>cxW(4)],[25,()=>cxE(4)],[20,()=>cxCoin(300,500)],[15,()=>({id:'mochila_abom',q:1,r:4})],[10,()=>({id:cxOne(CXSP.map(id=>({id}))).id,q:1,r:4,dur:100})]]}};
+function cxRoll(id){const C=CAIXAS[id];if(!C)return null;const tot=C.t.reduce((n,x)=>n+x[0],0);let r=Math.random()*tot;for(const [w,f] of C.t){r-=w;if(r<=0){const g=f();if(g&&IT[g.id])return g;break;}}return cxCoin(20,40);}
+// onde caem: [caixa, chance] por tipo de inimigo (no Difícil ×1,5)
+const CXDROP={band1:['cx_sob',.03],band3:['cx_sob',.03],band2:['cx_sob',.05],veneno:['cx_tox',.015],rad:['cx_tox',.025],tank:['cx_cad',.03],inch:['cx_cad',.03],blind:['cx_cad',.015],chefe:['cx_inf',.25],band4:['cx_inf',.25],colosso:['cx_mut',.35],brut:['cx_mut',.35]};
+function cxDrop(z){const d=CXDROP[z.k];if(!d||Math.random()>=d[1]*(HARD?1.5:1))return;cxFound(z.x,z.y,d[0]);}
+function cxFound(x,y,id){dropGround(x,y,{id,q:1});sfx('rare');for(let k=0;k<2;k++)rings.push({x,y,r:6,R:60+k*26,t:.5+k*.15,ml:.5+k*.15});setTimeout(()=>toast('🎁 '+IT[id].n+'! Extrai para a abrir'),400);}
 let cxAnim=null;
 function cxOpen(w,i){const L=w==='s'?PROF.stash:PROF.inv,box=L[i];if(!box||!CAIXAS[box.id])return;
  if(stashFree()<1)return toast('📦 O armazém está cheio: liberta 1 espaço para abrir a caixa');
@@ -2055,7 +2062,7 @@ function wkGuide(){const S=(t,b)=>`<div class="wkg"><b>${t}</b><p>${b}</p></div>
  S('💀 Dificuldades','Normal e Difícil em cada modo. O Difícil tem zombies mais fortes e mais numerosos, noites mais escuras e loot melhor. Na Extração desbloqueia com '+HARD_UNLOCK+' extrações; no Cenário, ao vencer o Normal.')+
  S('🍖 Sobrevivência','A fome e a sede descem com o tempo; a zero perdes vida. Com as duas acima de 60 a vida recupera devagar. O veneno tira vida durante uns segundos (o antídoto cura). À noite vês menos e os zombies ouvem melhor. Barulho (tiros, corrida) atrai zombies.')+
  S('🗺️ No mundo','Cidades e aldeias com casas para revistar, acampamento militar com um sargento que vende material, comerciantes nos acampamentos, túneis e metro debaixo do chão, um raro Fortim dos Bandidos, lançamentos aéreos, hordas e pedidos de socorro pelo rádio.')+
- S('🏠 Esconderijo','<b>Armazém</b>: guarda tudo em segurança. <b>Bancada</b>: repara, cozinha e fabrica munições, kits e mods. <b>Rádio</b>: avisa lançamentos aéreos e hordas. <b>Horta</b>: dá comida sempre que voltas. <b>Mercado Negro</b>: desmonta armas, equipamento e mods em moedas e, às vezes, materiais (kits, fita, sacos, arame), e deixa-te vender comida, bebida e medicamentos por moedas. Todas sobem de nível com moedas e materiais.')+
+ S('🏠 Esconderijo','<b>Armazém</b>: guarda tudo em segurança. <b>Bancada</b>: repara, cozinha e fabrica munições, kits e mods. <b>Rádio</b>: avisa lançamentos aéreos e hordas. <b>Horta</b>: dá comida sempre que voltas. <b>Caixas</b>: muito de vez em quando, os bandidos, os zombies tóxicos e pesados, os mini-bosses e os bosses deixam cair uma caixa. Extrai com ela e abre-a no esconderijo (toca nela → 🎁 Abrir caixa).<br><b>Mercado Negro</b>: desmonta armas, equipamento e mods em moedas e, às vezes, materiais (kits, fita, sacos, arame), e deixa-te vender comida, bebida e medicamentos por moedas. Todas sobem de nível com moedas e materiais.')+
  S('✨ Raridade',RARN.map((n,i)=>`<span style="color:${RAR[i]};font-weight:800">${RARE[i]} ${n}</span>`).join(' · ')+'. Equipamento mais raro é melhor: armas com mais dano, armaduras com mais proteção, mochilas com mais espaço. Três mods iguais da mesma raridade fundem-se num de raridade acima.')+
  S('👥 Multijogador','Cria uma sala e partilha o código. Quem entra primeiro escolhe o mundo e o modo; os outros vão ter com ele. Se caíres, um amigo pode levantar-te se ficar ao teu lado antes do tempo acabar.');}
 function wkMods(){const G={};for(const k in IT)if(IT[k].s==='mod'){(G[IT[k].mt]=G[IT[k].mt]||[]).push(k);}
@@ -2917,7 +2924,7 @@ function hitObj(b,dmg,w){
    const n=mri(cd.c[0],cd.c[1])+(Math.random()<(threat()-1)*.07?1:0);for(let k=0;k<n;k++)dropGround(lx,ly,roll(LOOT[cd.loot],cd.loot));
    // esconderijo do contrabandista: uma peça garantida rara ou melhor
    if(o.t==='bcofre'||o.t==='zchest'){let g=null;for(let t=0;t<40;t++){g=roll(LOOT.bcofre,'bcofre');if(isGear(g.id))break;}if(isGear(g.id)){g.r=Math.max(o.t==='zchest'?4:3,g.r||0);dropGround(lx,ly,g);}if(o.t==='zchest'){dropGround(lx,ly,{id:'moeda',q:mri(60,110)*(HARD?2:1)});{const brt=ZSS&&ZSS.bk==='brut';if(Math.random()<(brt?(HARD?.3:.15):(HARD?.6:.3))){const sid=brt?'mp5_inf':Math.random()<.5?'ak_col':'m4_tox';dropGround(lx,ly,{id:sid,q:1,r:4,dur:100});sfx('rare');setTimeout(()=>toast('🌟 ARMA ESPECIAL! '+IT[sid].n),500);for(let k=0;k<3;k++)rings.push({x:lx,y:ly,r:8,R:90+k*30,t:.6+k*.2,ml:.6+k*.2});}}}}
-   if(o.t==='zsup'){let g=null;for(let t=0;t<40;t++){g=roll(LOOT.drop,'zsup');if(isGear(g.id))break;}if(isGear(g.id)){g.r=Math.max(2,g.r||0);dropGround(lx,ly,g);}}
+   if(o.t==='zsup'){let g=null;for(let t=0;t<40;t++){g=roll(LOOT.drop,'zsup');if(isGear(g.id))break;}if(isGear(g.id)){g.r=Math.max(2,g.r||0);dropGround(lx,ly,g);}if(Math.random()<.08*(HARD?1.5:1))cxFound(lx,ly,'cx_sob');}
    if(o.t==='contr'){let g=null;for(let t=0;t<40;t++){g=roll(LOOT.contr,'contr');if(isGear(g.id))break;}if(isGear(g.id)){g.r=Math.max(2,g.r||0);dropGround(lx,ly,g);}ftext(b.x,b.y-40,'Esconderijo aberto!','#ffd25a');}}
  }
 }
@@ -3170,14 +3177,17 @@ function newProf(){
  const st=new Array(STASH).fill(null);
  [{id:'pistola',q:1,r:0},{id:'b9',q:30},{id:'maca',q:3},{id:'agua',q:3},{id:'ligadura',q:2},{id:'mochila_p',q:1,r:0},{id:'bone',q:1,r:0},{id:'moeda',q:20}].forEach((x,i)=>st[i]=x);
  const eq=emptyEq();eq.arma1={id:'faca',q:1,r:0};
- return{stash:st,eq,inv:new Array(BASE_INV).fill(null),stats:{raids:0,extr:0,deaths:0,kills:0},base:{horta:0,banc:0,radio:0,arm:0},ammoV:2};}
+ return{stash:st,eq,inv:new Array(BASE_INV).fill(null),stats:{raids:0,extr:0,deaths:0,kills:0},base:{horta:0,banc:0,radio:0,arm:0},ammoV:2,gcx1:0};}
 function cleanIt(x){if(!x||typeof x!=='object')return null;if(x.id==='balas')x={id:'b9',q:x.q};if(!IT[x.id])return null;if(!(x.q>0))x.q=1;if(x.dur!=null&&!isFinite(x.dur))x.dur=50;return x;}
 function cleanProf(p){p.stash=(p.stash||[]).map(cleanIt);{const sc=stashCap(p);while(p.stash.length<sc)p.stash.push(null);}
  p.eq=Object.assign(emptyEq(),p.eq||{});for(const k in p.eq)p.eq[k]=cleanIt(p.eq[k]);
  p.inv=(p.inv||[]).map(cleanIt);const cap=capEq(p.eq);while(p.inv.length<cap)p.inv.push(null);
  p.stats=Object.assign({raids:0,extr:0,deaths:0,kills:0},p.stats||{});p.base=Object.assign({horta:0,banc:0,radio:0,arm:0},p.base||{});while(p.stash.length<stashCap(p))p.stash.push(null);
  if(!Array.isArray(p.qs)){p.qs=[null,null,null];const pin=Array.isArray(p.qb)?p.qb:[];for(let k=0;k<3;k++){let bi=-1,bv=1e9;p.inv.forEach((x,i)=>{if(!x||x.r||qbRole(x.id)!==k)return;const d=IT[x.id],u=d.u||{},v=x.id===pin[k]?-1e9:(d.r||0)*1000-((u.hp||0)+(u.fome||0)+(u.sede||0));if(v<bv){bv=v;bi=i;}});if(bi>=0){const x=p.inv[bi],t=Math.min(x.q||1,qsMax(x.id));p.qs[k]={id:x.id,q:t};x.q=(x.q||1)-t;if(x.q<=0)p.inv[bi]=null;}}}
- p.qs=qsNorm(p.qs);delete p.qb;return p;}
+ p.qs=qsNorm(p.qs);delete p.qb;
+ // presente para quem já jogava: 4 Caixas Acorrentadas no armazém (se não couberem, ficam para a próxima vez)
+ if(p.gcx1==null)p.gcx1=4;if(p.gcx1>0){const left=addTo(p.stash,{id:'cx_cad',q:p.gcx1})||0,got=p.gcx1-left;p.gcx1=left;if(got>0&&typeof toast==='function')setTimeout(()=>toast(`🎁 Presente: ${got} Caixas Acorrentadas no armazém!`),2200);}
+ return p;}
 function addTo(arr,it){const d=IT[it.id];let q=it.q;
  if(d.st>1){for(const s of arr){if(s&&s.id===it.id&&s.q<d.st){const a=Math.min(q,d.st-s.q);s.q+=a;q-=a;if(!q)return 0;}}}
  while(q>0){const i=arr.indexOf(null);if(i<0)return q;const a=d.st>1?Math.min(q,d.st):1;arr[i]=d.st>1?{id:it.id,q:a}:Object.assign({},it,{q:1});q-=a;}
@@ -4478,7 +4488,7 @@ function mpZApply(list,part){if(!Array.isArray(list))return;const byId=new Map()
   z.tx=x;z.ty=y;z.hp=hp;z.max=mx;z.ang=ang/100;z.atk=fl&1?.2:0;z.fuse=fl&2?.5:null;z.slT=fl&4?.3:null;if(fl&8)z.hitT=Math.max(z.hitT,.1);z.cr=fl&16?1:0;z.chT=fl&32?.3:0;z.thT=fl&64?(fl&128?.2:.5):null;if(e.length>8&&isFinite(e[8]))z.ar=e[8];}
  if(part)return;for(const z of zs)if(!z.nid||!keep.has(z.nid))z.dead=true;zs=zs.filter(z=>!z.dead);}
 function mpZLerp(dt){if(!MPC())return;const f=Math.min(1,dt*10);for(const z of zs){if(z.tx==null)continue;z.ex=(z.ex||0)+dt;if(z.vx&&z.ex<.16){z.tx+=z.vx*dt;z.ty+=z.vy*dt;}if(Math.hypot(z.tx-z.x,z.ty-z.y)>300){z.x=z.tx;z.y=z.ty;}else{z.x+=(z.tx-z.x)*f;z.y+=(z.ty-z.y)*f;}z.hitT-=dt;}}
-function zLoot(z){const hum=ZT[z.k].hum;
+function zLoot(z){cxDrop(z);const hum=ZT[z.k].hum;
  if(z.k==='chefe'){bossDrop(z);return;}
  if(z.k==='band4'){dropGround(z.x,z.y,{id:'chave_bc',q:1});toast('🔑 O Líder deixou cair a chave do cofre!');if(Math.random()<(HARD?.35:.2)){dropGround(z.x,z.y,{id:'deagle_rei',q:1,r:4,dur:100});sfx('rare');setTimeout(()=>toast('🌟 ARMA ESPECIAL! '+IT.deagle_rei.n),1400);for(let k=0;k<3;k++)rings.push({x:z.x,y:z.y,r:8,R:90+k*30,t:.6+k*.2,ml:.6+k*.2});}for(let k=0;k<2;k++)dropGround(z.x,z.y,roll(LOOT.bammo,'bammo'));}
  if(hum){const zt=ZT[z.k],n=mri(2,3);for(let k=0;k<n;k++)dropGround(z.x,z.y,roll(LOOT.band,'gcase'));
@@ -4908,7 +4918,7 @@ function mpOnW(ev,p){if(!inRaid()||p.s!==seed)return;MP.apply=1;
   setTimeout(()=>{if(!dp&&/Android/i.test(navigator.userAgent))$('instTip').classList.remove('hide');},2500);}
  $('instApp').onclick=async()=>{if(!dp)return;dp.prompt();const r=await dp.userChoice;dp=null;$('instApp').classList.add('hide');if(r.outcome==='accepted')toast('📲 App instalada! Procura o ícone no ecrã principal');};
  addEventListener('appinstalled',()=>{$('instApp').classList.add('hide');$('instTip').classList.add('hide');});}
-if(location.hash==='#debug')window.__g={cxOpen,get TL(){return tiles},get BU(){return bullets},get FX(){return fxA},get OB(){return obj},doDeath,qsArr,get ZS(){return ZS},get ZSS(){return ZSS},zsWin,zsStart,zsClear,scrapOpen,scrList,scrVal,sellList,sellVal,invCap,addItem,wikiOpen,WK,wikiRender,MA,get ZL(){return ZL},get MM(){return mm},get zsRocks(){return zsRocks},get ZOOM(){return ZOOM},get UGL(){return UGL},get UGR(){return UGR},ugUse,UGY,HT,get TL(){return tiles},get OB(){return obj},hitObj,tapAt,get BC(){return BC},WSLOT,ATI,wCompX:wComp,get HARD(){return HARD},diffOpen,doExtract,roll,hubAction,invDo,set hubSel(v){hubSel=v},set sel(v){sel=v},capEq,stats,get wood(){return wood},set wood(v){wood=v},get stone(){return stone},set stone(v){stone=v},get bq(){return bq},saveGame,SMP,HELI,AU,get WX(){return WX},get BIO(){return BIO},get pois(){return pois},get jams(){return jams},get poles(){return poles},get PROF(){return PROF},renderHub,MP,wComp,wOf,rlTime,magCap,inv:()=>inv,get P(){return P},get setts(){return setts},get exts(){return exts},get camps(){return camps},get mil(){return mil},get zs(){return zs},get animals(){return animals},get houses(){return houses},obj:()=>obj,tiles:()=>tiles,threat,roll,LOOT,get regrow(){return regrow},spawnBand,placeBau,openBau,buildChunk,ffAt,dmgZ,mmSet,get kills(){return kills},evDrop,evHorde,evRescue,spawnBoss,mkZ,get evs(){return evs},openBase,SMP,magCap,AU,get WX(){return WX},wxNext,setWx:(k)=>{WX.k=k==='clear'?'rain':'clear';WX.t=0;},solidAt,tapAt:(x,y)=>tapAt(x,y),get houses(){return houses},get items(){return items},get baus(){return baus},get ebul(){return ebul},ZT,get state(){return state},setTime:v=>{time=v},spawnA,spawnZ,dmgZ,ATL,openInv,enterHub,startRaid,hitObj,breakWin,setPROF:p=>{PROF=p},newProf,inv:()=>inv,setTarget,explode,dropGround,openTrade};
+if(location.hash==='#debug')window.__g={cxOpen,cxRoll,cxDrop,get IS(){return items},get CXDROP(){return CXDROP},get TL(){return tiles},get BU(){return bullets},get FX(){return fxA},get OB(){return obj},doDeath,qsArr,get ZS(){return ZS},get ZSS(){return ZSS},zsWin,zsStart,zsClear,scrapOpen,scrList,scrVal,sellList,sellVal,invCap,addItem,wikiOpen,WK,wikiRender,MA,get ZL(){return ZL},get MM(){return mm},get zsRocks(){return zsRocks},get ZOOM(){return ZOOM},get UGL(){return UGL},get UGR(){return UGR},ugUse,UGY,HT,get TL(){return tiles},get OB(){return obj},hitObj,tapAt,get BC(){return BC},WSLOT,ATI,wCompX:wComp,get HARD(){return HARD},diffOpen,doExtract,roll,hubAction,invDo,set hubSel(v){hubSel=v},set sel(v){sel=v},capEq,stats,get wood(){return wood},set wood(v){wood=v},get stone(){return stone},set stone(v){stone=v},get bq(){return bq},saveGame,SMP,HELI,AU,get WX(){return WX},get BIO(){return BIO},get pois(){return pois},get jams(){return jams},get poles(){return poles},get PROF(){return PROF},renderHub,MP,wComp,wOf,rlTime,magCap,inv:()=>inv,get P(){return P},get setts(){return setts},get exts(){return exts},get camps(){return camps},get mil(){return mil},get zs(){return zs},get animals(){return animals},get houses(){return houses},obj:()=>obj,tiles:()=>tiles,threat,roll,LOOT,get regrow(){return regrow},spawnBand,placeBau,openBau,buildChunk,ffAt,dmgZ,mmSet,get kills(){return kills},evDrop,evHorde,evRescue,spawnBoss,mkZ,get evs(){return evs},openBase,SMP,magCap,AU,get WX(){return WX},wxNext,setWx:(k)=>{WX.k=k==='clear'?'rain':'clear';WX.t=0;},solidAt,tapAt:(x,y)=>tapAt(x,y),get houses(){return houses},get items(){return items},get baus(){return baus},get ebul(){return ebul},ZT,get state(){return state},setTime:v=>{time=v},spawnA,spawnZ,dmgZ,ATL,openInv,enterHub,startRaid,hitObj,breakWin,setPROF:p=>{PROF=p},newProf,inv:()=>inv,setTarget,explode,dropGround,openTrade};
 }
 </script>
 </body>
