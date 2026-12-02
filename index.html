@@ -2984,7 +2984,8 @@ function fmtMod(k,v){
  return`<div class="${good?'g':'r'}">${MODN[k]} ${v>0?'+':''}${Math.round(v*100)}%</div>`;}
 // ---------- conjuntos de equipamento (esconderijo) ----------
 function kitsList(){PROF.kits=Array.isArray(PROF.kits)?PROF.kits.slice(0,3):[];while(PROF.kits.length<3)PROF.kits.push(null);return PROF.kits;}
-function kitSave(k){const eq={};for(const s of SLOTS){const it=PROF.eq[s];if(it)eq[s]={id:it.id,r:it.r||0};}
+function kitSave(k){const eq={};for(const s of SLOTS){const it=PROF.eq[s];if(!it)continue;eq[s]={id:it.id,r:it.r||0};
+  if(it.mods){const m={};for(const sl in it.mods){const x=it.mods[sl];if(x&&IT[x.id])m[sl]={id:x.id,r:x.r||0};}if(Object.keys(m).length)eq[s].mods=m;}}
  const m=new Map();for(const it of PROF.inv)if(it)m.set(it.id,(m.get(it.id)||0)+(it.q||1));
  if(!Object.keys(eq).length&&!m.size&&!qsArr().some(Boolean)){toast('Equipa-te e enche a mochila primeiro: o conjunto guarda o que levas agora');return;}
  kitsList()[k]={eq,inv:[...m.entries()],qb:qbList().slice(),qbq:qsArr().map(x=>x?x.q:0)};sfx('equip');toast('💾 Conjunto '+(k+1)+' guardado');}
@@ -2997,10 +2998,16 @@ function kitApply(k){const K=kitsList()[k];if(!K)return;
  for(const s of BAGS)if(PROF.eq[s]){const b=PROF.eq[s];PROF.eq[s]=null;hubSetBag();addTo(PROF.stash,b);}
  {const S=qsArr();for(let q=0;q<3;q++)if(S[q]&&!addTo(PROF.stash,Object.assign({},S[q])))S[q]=null;}
  // 2) o melhor que houver no armazém para cada peça (mesma raridade primeiro, depois a mais alta)
- const best=(id,r)=>{let bi=-1,bs=-1e9;PROF.stash.forEach((x,i)=>{if(!x||x.id!==id)return;const sc=(x.r||0)===r?1000:0+(x.r||0)*10+(x.dur!=null?x.dur/20:0)+(x.mods?Object.keys(x.mods).length*3:0);if(sc>bs){bs=sc;bi=i;}});return bi;};
+ const modHit=(x,km)=>{let n=0;if(km&&x.mods)for(const sl in km){const a=x.mods[sl];if(a&&a.id===km[sl].id)n+=(a.r||0)===km[sl].r?2:1;}return n;};
+ const best=(id,r,km)=>{let bi=-1,bs=-1e9;PROF.stash.forEach((x,i)=>{if(!x||x.id!==id)return;const sc=((x.r||0)===r?1000:0)+modHit(x,km)*40+(x.r||0)*10+(x.dur!=null?x.dur/20:0)+(x.mods?Object.keys(x.mods).length*3:0);if(sc>bs){bs=sc;bi=i;}});return bi;};
+ // mods guardados no conjunto: primeiro os soltos no armazém (mesma raridade, senão a mais alta), depois os de outras armas guardadas
+ const modFind=(id,r,skip)=>{let bi=-1,bs=-1e9,bw=null;PROF.stash.forEach((x,i)=>{if(!x||x.id!==id)return;const sc=((x.r||0)===r?100:0)+(x.r||0);if(sc>bs){bs=sc;bi=i;}});if(bi>=0){const x=PROF.stash[bi];if((x.q||1)>1){x.q--;return{id,r:x.r||0};}PROF.stash[bi]=null;return{id,r:x.r||0};}
+  PROF.stash.forEach((x,i)=>{if(!x||x===skip||!x.mods)return;for(const sl in x.mods){const m=x.mods[sl];if(m&&m.id===id){const sc=((m.r||0)===r?100:0)+(m.r||0);if(sc>bs){bs=sc;bw=[x,sl];}}}});if(bw){const m=bw[0].mods[bw[1]];delete bw[0].mods[bw[1]];return{id,r:m.r||0};}return null;};
  const miss=[];
  const order=[...BAGS,...SLOTS.filter(s=>!isBag(s))];
- for(const s of order){const e=K.eq[s];if(!e)continue;const i=best(e.id,e.r);if(i<0){miss.push(IT[e.id]?IT[e.id].n:e.id);continue;}const it=PROF.stash[i];PROF.stash[i]=null;PROF.eq[s]=it;if(isBag(s))hubSetBag();}
+ for(const s of order){const e=K.eq[s];if(!e)continue;const i=best(e.id,e.r,e.mods);if(i<0){miss.push(IT[e.id]?IT[e.id].n:e.id);continue;}const it=PROF.stash[i];PROF.stash[i]=null;PROF.eq[s]=it;if(isBag(s))hubSetBag();
+  if(e.mods&&IT[it.id].w){it.mods=it.mods||{};for(const sl in e.mods){const want=e.mods[sl],cur=it.mods[sl];if(!IT[want.id])continue;if(cur&&cur.id===want.id&&(cur.r||0)>=want.r)continue;
+   const got=modFind(want.id,want.r,it);if(!got){if(!(cur&&cur.id===want.id))miss.push('mod '+IT[want.id].n);continue;}if(cur&&IT[cur.id]&&addTo(PROF.stash,{id:cur.id,q:1,r:cur.r||0})){addTo(PROF.stash,{id:got.id,q:1,r:got.r});miss.push('mod '+IT[want.id].n);continue;}it.mods[sl]=got;}}}
  for(const [id,q] of K.inv){if(!IT[id])continue;let need=q;
   if(IT[id].st>1){for(let i=0;i<PROF.stash.length&&need>0;i++){const x=PROF.stash[i];if(!x||x.id!==id)continue;const t=Math.min(need,x.q);const left=addTo(PROF.inv,{id,q:t});const got=t-left;x.q-=got;need-=got;if(!x.q)PROF.stash[i]=null;if(left)break;}}
   else{while(need>0){const i=best(id,0);if(i<0)break;const it=PROF.stash[i];if(addTo(PROF.inv,it))break;PROF.stash[i]=null;need--;}}
@@ -3009,7 +3016,7 @@ function kitApply(k){const K=kitsList()[k];if(!K)return;
  sfx('equip');toast(miss.length?'▶ Conjunto '+(k+1)+' preparado. Faltam: '+miss.slice(0,4).join(', ')+(miss.length>4?'…':''):'▶ Conjunto '+(k+1)+' pronto!');}
 function kitsHTML(){const L=kitsList();return '<div class="ktit">🎒 Conjuntos <small>guarda o que levas e prepara-o num toque</small></div><div class="kits">'+L.map((K,k)=>{
  const w=K&&(K.eq.arma1||K.eq.arma2),n=K?K.inv.reduce((a,[,q])=>a+q,0):0;
- return`<div class="kit"><div class="kn">${K?(w?(wIcon(w.id,26)||IT[w.id].e):'🎒'):'—'} <b>${k+1}</b>${K?`<small>${Object.keys(K.eq).length} peças · ${n} itens</small>`:'<small>vazio</small>'}</div><div class="kb"><button class="mini" data-kit="s${k}">💾 Guardar</button>${K?`<button class="mini go" data-kit="a${k}">▶ Preparar</button>`:''}</div></div>`;}).join('')+'</div>';}
+ return`<div class="kit"><div class="kn">${K?(w?(wIcon(w.id,26)||IT[w.id].e):'🎒'):'—'} <b>${k+1}</b>${K?`<small>${Object.keys(K.eq).length} peças${(()=>{const m=Object.values(K.eq).reduce((a,e)=>a+(e&&e.mods?Object.keys(e.mods).length:0),0);return m?' · '+m+' mods':'';})()} · ${n} itens</small>`:'<small>vazio</small>'}</div><div class="kb"><button class="mini" data-kit="s${k}">💾 Guardar</button>${K?`<button class="mini go" data-kit="a${k}">▶ Preparar</button>`:''}</div></div>`;}).join('')+'</div>';}
 // ---------- separadores do inventário ----------
 const ICAT=[['all','🎒','Tudo'],['arma','⚔️','Armas'],['mun','🔸','Munição'],['com','🍎','Comida'],['med','🩹','Médico'],['eq','🛡️','Equipamento'],['mod','🔧','Mods'],['out','📦','Outros']];
 let invF='all';
