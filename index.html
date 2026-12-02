@@ -2330,14 +2330,36 @@ function openSpot(t0,t1){for(let k=0;k<60;k++){const a=Math.random()*6.28,d=mr(t
   for(let yy=ty-1;yy<=ty+1&&ok;yy++)for(let xx=tx-1;xx<=tx+1;xx++)if(solidAt(xx,yy,false)){ok=false;break;}if(!ok)continue;return{tx,ty,x:tx*TS+24,y:ty*TS+24};}return null;}
 const DIRN=a=>{const d=((a*180/Math.PI)+360+22.5)%360;return['Este','Sudeste','Sul','Sudoeste','Oeste','Noroeste','Norte','Nordeste'][Math.floor(d/45)];};
 function evDrop(){const s=openSpot(16,38);if(!s)return;const a=Math.random()<.5?0:Math.PI;
- const e={k:'drop',x:s.x,y:s.y,tx:s.tx,ty:s.ty,ph:'plane',px:s.x-Math.cos(a)*1500,py:s.y-160,dir:Math.cos(a),fh:0,t:0,seen:radioLv()>=1};evs.push(e);
+ const e={k:'drop',x:s.x,y:s.y,tx:s.tx,ty:s.ty,ph:'plane',px:s.x-Math.cos(a)*1500,py:s.y-160,dir:Math.cos(a),fh:0,t:0,seen:radioLv()>=1};evs.push(e);evShare(e);
  if(!playSmp('plane',.6,0,1))sfx('plane',e.px,e.py);toast(radioLv()>=1?'📦 Rádio: lançamento aéreo a caminho! Está marcado no mapa':'✈️ Ouves um avião ao longe… procura fumo vermelho');}
 function evHorde(){const L=threat(),a=Math.random()*6.28,warn=radioLv()>=2?25:7;
- evs.push({k:'horde',a,t:0,warn,n:Math.round((12+L*2+Math.floor(Math.random()*5))*hm1('cnt')),zz:null});
+ {const e={k:'horde',a,t:0,warn,n:Math.round((12+L*2+Math.floor(Math.random()*5))*hm1('cnt')),zz:null};evs.push(e);evShare(e);}
  toast(radioLv()>=2?`📻 Rádio: horda vinda de ${DIRN(a)} daqui a ${warn} s!`:`🧟 Uma horda aproxima-se de ${DIRN(a)}!`);sfx('beep');}
-function evRescue(){const s=openSpot(14,30);if(!s)return;const e={k:'resc',x:s.x,y:s.y,hp:100,t:0,lim:240,bar:45,c:Math.floor(Math.random()*4)};evs.push(e);
+function evRescue(){const s=openSpot(14,30);if(!s)return;const e={k:'resc',x:s.x,y:s.y,hp:100,t:0,lim:240,bar:45,c:Math.floor(Math.random()*4)};evs.push(e);evShare(e);
  const n=5+Math.floor(threat()/2);for(let k=0;k<n;k++){const a=Math.random()*6.28,r=mr(110,220);const z=mkZ(Math.random()<.2?'rapido':'normal',s.x+Math.cos(a)*r,s.y+Math.sin(a)*r);z.tg=e;}
  toast('📻 "Socorro! Estou barricado, mas não aguento muito!" — um sobrevivente pede ajuda (marcado no mapa)');sfx('beep');}
+// ---------- multiplayer: eventos partilhados (lançamentos, hordas, pedidos de socorro) ----------
+// O anfitrião cria e decide; os outros veem o mesmo (avião, fumo, marcas no mapa, avisos) e recebem a recompensa da horda.
+function evEnc(e){const o={};for(const k of ['k','x','y','tx','ty','ph','px','py','dir','fh','t','a','warn','n','hp','lim','bar','c','rel'])if(e[k]!=null)o[k]=typeof e[k]==='number'?Math.round(e[k]*100)/100:e[k];o.id=e.id;return o;}
+function evShare(e){if(!e.id)e.id=1+Math.floor(Math.random()*2e9);if(MP.room&&inRaid()&&MPH())mpSend('ev',{s:seed,e:evEnc(e)});}
+function evEnd(e,r,m){if(e.id&&MPH())mpSend('evd',{s:seed,ei:e.id,r,m:m||0});}
+function evHordeWin(m){addItem({id:'moeda',q:m});sfx('rare');toast(`🏆 Horda derrotada! +${m} moedas`);ftext(P.x,P.y-40,'+'+m+' moedas','#ffd25a');}
+function evAdd(x,quiet){if(!x||!['drop','horde','resc'].includes(x.k)||!x.id||evs.some(e=>e.id===x.id))return;
+ const n=v=>isFinite(+v)?+v:0,e={k:x.k,id:x.id,t:n(x.t),rem:1};
+ if(x.k==='drop'){Object.assign(e,{x:n(x.x),y:n(x.y),tx:clamp(n(x.tx)|0,0,W-1),ty:clamp(n(x.ty)|0,0,H-1),ph:['plane','fall','land'].includes(x.ph)?x.ph:'plane',px:n(x.px),py:n(x.py),dir:n(x.dir)||1,fh:n(x.fh),rel:x.rel?1:0,seen:radioLv()>=1});
+  if(!quiet){if(!playSmp('plane',.6,0,1))sfx('plane',e.px,e.py);toast(radioLv()>=1?'📦 Rádio: lançamento aéreo a caminho! Está marcado no mapa':'✈️ Ouves um avião ao longe… procura fumo vermelho');}}
+ else if(x.k==='horde'){Object.assign(e,{a:n(x.a),warn:n(x.warn),n:n(x.n),zz:e.t>=n(x.warn)?[]:null});if(!quiet){toast(radioLv()>=2?`📻 Rádio: horda vinda de ${DIRN(e.a)} daqui a ${Math.max(0,Math.round(e.warn-e.t))} s!`:`🧟 Uma horda aproxima-se de ${DIRN(e.a)}!`);sfx('beep');}}
+ else{Object.assign(e,{x:n(x.x),y:n(x.y),hp:clamp(n(x.hp),0,100),lim:n(x.lim)||240,bar:n(x.bar)||45,c:n(x.c)|0,brk:n(x.t)>=(n(x.bar)||45)?1:0});if(!quiet){toast('📻 "Socorro! Estou barricado, mas não aguento muito!" — um sobrevivente pede ajuda (marcado no mapa)');sfx('beep');}}
+ evs.push(e);}
+function mpOnEv(ev,p){if(!inRaid()||p.s!==seed||p.id!==mpHostId()||MPH())return;
+ if(ev==='ev')evAdd(p.e);
+ else if(ev==='evl'){for(const x of (p.a||[]).slice(0,20))evAdd(x,1);}
+ else if(ev==='evh'){for(const [id,hp,t] of (p.a||[])){const e=evs.find(e=>e.id===id);if(e){if(isFinite(+hp))e.hp=clamp(+hp,0,100);if(isFinite(+t)&&Math.abs(e.t-t)>2)e.t=+t;}}}
+ else if(ev==='evd'){const e=evs.find(e=>e.id===p.ei);if(!e||e.done)return;e.done=1;
+  if(p.r==='hw')evHordeWin(clamp(p.m|0,0,500));
+  else if(p.r==='rs'){sfx('rare');toast('🙏 O sobrevivente foi salvo! Apanha a recompensa no chão');ftext(e.x,e.y-40,'Salvo!','#7ee08a');}
+  else if(p.r==='rf'){toast('💀 O sobrevivente não aguentou…');decal(e.x,e.y,20,'blood');}
+  else if(p.r==='rt')toast('📻 O pedido de socorro calou-se…');}}
 function updEvents(dt){
  if(!MPC()&&!inUG()&&!ZS)evT-=dt;if(evT<=0){evT=mr(360,600)*(radioLv()>=3?.75:1)*(HARD?.8:1);const r=Math.random();if(r<(HARD?.36:.42))evDrop();else if(r<(HARD?.78:.72)||radioLv()<1)evHorde();else evRescue();}
  if(!MPC()&&!inUG()&&!ZS)bossT-=dt;if(bossT<=0){bossT=75;const L=threat();if(L>=4&&!zs.some(z=>z.k==='chefe')&&Math.random()<.16+L*.02)spawnBoss();}
@@ -2346,29 +2368,33 @@ function updEvents(dt){
   if(e.k==='drop'){
    if(e.ph==='plane'){e.px+=e.dir*420*dt;if(Math.abs(e.px-e.x)<20&&!e.rel){e.rel=1;e.ph='fall';e.fh=260;}
     if(!SMP.plane&&Math.random()<dt*2)sfx('plane',e.px,e.py,.6);}
-   else if(e.ph==='fall'){e.px+=e.dir*420*dt;e.fh-=70*dt;if(e.fh<=0){e.ph='land';const i=e.ty*W+e.tx;obj[i]={t:'drop',hp:40};mmSet(i);sfx('thud',e.x,e.y);burst(e.x,e.y,'#a08060',14,180);shake=Math.min(8,shake+(d<600?4:0));
-     const L=threat(),n=4+L;for(let k=0;k<n;k++){const a=Math.random()*6.28,r=mr(160,320);mkZ(Math.random()<.25?'rapido':Math.random()<.1?'tank':'normal',e.x+Math.cos(a)*r,e.y+Math.sin(a)*r);}
-     if(Math.random()<.3+L*.04){const a=Math.random()*6.28;spawnBandAt(e.x+Math.cos(a)*380,e.y+Math.sin(a)*380);}}}
+   else if(e.ph==='fall'){e.px+=e.dir*420*dt;e.fh-=70*dt;if(e.fh<=0){e.ph='land';const i=e.ty*W+e.tx;if(!MPC()||!obj[i])obj[i]={t:'drop',hp:40};mmSet(i);sfx('thud',e.x,e.y);burst(e.x,e.y,'#a08060',14,180);shake=Math.min(8,shake+(d<600?4:0));
+     if(!MPC()){const L=threat(),n=4+L;for(let k=0;k<n;k++){const a=Math.random()*6.28,r=mr(160,320);mkZ(Math.random()<.25?'rapido':Math.random()<.1?'tank':'normal',e.x+Math.cos(a)*r,e.y+Math.sin(a)*r);}
+     if(Math.random()<.3+L*.04){const a=Math.random()*6.28;spawnBandAt(e.x+Math.cos(a)*380,e.y+Math.sin(a)*380);}}}}
    else{const o=obj[e.ty*W+e.tx];if(!o||o.t!=='drop'){e.done=1;continue;}
     if(Math.random()<dt*9)addP({x:e.x+18+mr(-2,2),y:e.y-4,vx:mr(-6,6)+WX.r*30+8,vy:mr(-60,-35),l:2.2,ml:2.2,s:mr(3,6),t:'smoke',c:'#e05a4a'});
     if(d<34*TS)e.seen=true;if(e.t>420)e.done=1;}}
   else if(e.k==='horde'){
+   if(!e.zz&&e.t>=e.warn&&MPC()){e.zz=[];sfx('roar',P.x+Math.cos(e.a)*500,P.y+Math.sin(e.a)*500);toast('🧟 A horda chegou!');}
    if(!e.zz&&e.t>=e.warn){e.zz=[];const L=threat();for(let k=0;k<e.n;k++){const r=mr(880,1000),sp=mr(-.35,.35),x=P.x+Math.cos(e.a+sp)*r,y=P.y+Math.sin(e.a+sp)*r;if(solidAt(x/TS|0,y/TS|0,true))continue;
      const z=mkZ(k===0&&L>=3?'tank':Math.random()<.25?'rapido':Math.random()<.08&&L>=3?'bomba':'normal',x,y);z.alert=40;e.zz.push(z);}
     if(L>=6&&Math.random()<.35)e.zz.push(spawnBoss(P.x+Math.cos(e.a)*1000,P.y+Math.sin(e.a)*1000));
     sfx('roar',P.x+Math.cos(e.a)*500,P.y+Math.sin(e.a)*500);toast('🧟 A horda chegou!');}
-   if(e.zz){const alive=e.zz.filter(z=>!z.dead&&zs.includes(z)).length;
-    if(!alive){e.done=1;const m=Math.round((8+e.n*2)*hm1('coin'));addItem({id:'moeda',q:m});sfx('rare');toast(`🏆 Horda derrotada! +${m} moedas`);ftext(P.x,P.y-40,'+'+m+' moedas','#ffd25a');}
-    else if(e.t>e.warn+200)e.done=1;}}
+   if((MPC()||e.rem)&&e.t>e.warn+260)e.done=1; // horda de outro anfitrião: acaba por tempo, sem prémio duplicado
+   if(e.zz&&!MPC()&&!e.rem){const alive=e.zz.filter(z=>!z.dead&&zs.includes(z)).length;
+    if(!alive){e.done=1;const m=Math.round((8+e.n*2)*hm1('coin'));evHordeWin(m);evEnd(e,'hw',m);}
+    else if(e.t>e.warn+200){e.done=1;evEnd(e,'x');}}}
   else if(e.k==='resc'){
    // primeiro aguenta-se barricado (~45 s); depois os zombies entram, mas o dano tem limite por segundo
    const brk=e.t>=e.bar;if(brk&&!e.brk){e.brk=1;if(d<1800)toast('📻 "Eles entraram! Despacha-te!"');sfx('beep');}
    let near=0,hurt=0;for(const z of zs)if(!z.dead&&!ZT[z.k].hum){const dz=Math.hypot(z.x-e.x,z.y-e.y);if(dz<38&&brk){hurt+=z.k==='tank'?6:2.5;if(Math.random()<dt*2)blood(e.x,e.y,null,2);}if(dz<230)near++;}
+   if(MPC()){if(e.t>e.lim+30)e.done=1;continue;}
    e.hp-=Math.min(hurt,8)*dt;
-   if(e.hp<=0){e.done=1;toast('💀 O sobrevivente não aguentou…');decal(e.x,e.y,20,'blood');continue;}
-   if(d<75&&!near){e.done=1;const m=mri(25,55);dropGround(e.x,e.y,{id:'moeda',q:m});for(let k=0;k<2;k++)dropGround(e.x,e.y,roll(LOOT.mcrate,'mcrate'));
+   if(e.hp<=0){e.done=1;evEnd(e,'rf');toast('💀 O sobrevivente não aguentou…');decal(e.x,e.y,20,'blood');continue;}
+   const dn=Math.min(d,...mpPeersHere().filter(q=>q.hp>0).map(q=>Math.hypot(q.x-e.x,q.y-e.y)));
+   if(dn<75&&!near){e.done=1;evEnd(e,'rs');const m=mri(25,55);dropGround(e.x,e.y,{id:'moeda',q:m});for(let k=0;k<2;k++)dropGround(e.x,e.y,roll(LOOT.mcrate,'mcrate'));
     if(Math.random()<.15)dropGround(e.x,e.y,{id:'bau',q:1});sfx('rare');toast('🙏 "Obrigado! Toma isto, e boa sorte."');ftext(e.x,e.y-40,'Salvo!','#7ee08a');continue;}
-   if(e.t>e.lim){e.done=1;toast('📻 O pedido de socorro calou-se…');}}}
+   if(e.t>e.lim){e.done=1;evEnd(e,'rt');toast('📻 O pedido de socorro calou-se…');}}}
  evs=evs.filter(e=>!e.done);}
 function spawnBandAt(x,y){const k=Math.random()<.4?'band2':'band1',zt=ZT[k];{const q=zFree(x,y);x=q.x;y=q.y;}
  zs.push({k,x,y,r:zt.r,hp:zt.hp,max:zt.hp,pw:1,sm:1,cd:1,alert:0,wt:0,wx:0,wy:0,side:0,stuck:0,ang:0,hitT:0,atk:0,gx:x,gy:y,gt:12,st:0,sd:1});}
@@ -2493,13 +2519,16 @@ function genCamps(){
    npcs.push(n);c.npc=n;}
   camps.push(c);break;}
 }
+const ATK=['coelho','veado','javali'];
 function spawnA(){
- if(animals.length>=9||inUG())return;const a=Math.random()*6.28,d=mr(650,1100),x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d,tx=x/TS|0,ty=y/TS|0;
+ if(MPC()||animals.length>=9+3*mpPeersHere().length||inUG())return;const C=mpSpawnCenter(),a=Math.random()*6.28,d=mr(650,1100),x=C.x+Math.cos(a)*d,y=C.y+Math.sin(a)*d,tx=x/TS|0,ty=y/TS|0;
  if(tx<1||ty<1||tx>=W-1||ty>=H-1)return;const i=ty*W+tx;if(tiles[i]!==T.GRASS||zone[i]||obj[i])return;
  const r=Math.random()*100,k=r<45?'coelho':r<80?'veado':'javali',at=AT[k],n=k==='coelho'?mri(1,2):1;
- for(let j=0;j<n;j++)animals.push({k,x:x+j*20,y,r:at.r,hp:at.hp,max:at.hp,ang:Math.random()*6,wt:0,wx:0,wy:0,flee:0,angry:0,cd:0,hitT:0,isA:1});}
+ for(let j=0;j<n;j++)animals.push({k,x:x+j*20,y,r:at.r,hp:at.hp,max:at.hp,ang:Math.random()*6,wt:0,wx:0,wy:0,flee:0,angry:0,cd:0,hitT:0,isA:1,aid:1+Math.floor(Math.random()*2e9)});}
 function dmgA(a,dmg,ang,kb){
- if(a.dead)return;a.hp-=dmg;a.hitT=.2;a.flee=6;
+ if(a.dead)return;
+ if(MPC()&&!MP.apply){a.hitT=.2;blood(a.x,a.y,ang,5);sfx('flesh',a.x,a.y);if(texts.length<60)texts.push({x:a.x,y:a.y-a.r-6,t:String(Math.round(dmg)),c:'#fff',l:.6,sm:1});if(a.aid)mpSend('ah',{s:seed,n:a.aid,d:Math.round(dmg*10)/10,a:+(ang||0).toFixed(2),kb:Math.round(kb||0)});return;} /* multiplayer: o anfitrião decide */
+ a.hp-=dmg;a.hitT=.2;a.flee=6;
  if(AT[a.k].agg){if(!(a.angry>0))toast('🐗 O javali está furioso!');a.angry=10;}
  blood(a.x,a.y,ang,5);sfx('flesh',a.x,a.y);
  if(texts.length<60)texts.push({x:a.x,y:a.y-a.r-6,t:String(Math.round(dmg)),c:'#fff',l:.6,sm:1});
@@ -2507,7 +2536,9 @@ function dmgA(a,dmg,ang,kb){
  if(a.hp<=0){a.dead=true;sfx('splat',a.x,a.y);blood(a.x,a.y,ang,12,true);corpses.push({k:a.k,x:a.x,y:a.y,r:a.r,c:AT[a.k].c,ang:ang||0,t:30});
   const m=AT[a.k].meat;dropGround(a.x,a.y,{id:'carne_crua',q:mri(m[0],m[1])});toast('🍖 '+AT[a.k].n+' caçado!');}}
 function updAnimals(dt,S){
- for(const a of animals){if(a.dead)continue;const at=AT[a.k];a.flee-=dt;a.angry-=dt;a.cd-=dt;a.hitT-=dt;a.atk=(a.atk||0)-dt;
+ if(MPC()){const f=Math.min(1,dt*10);for(const a of animals){a.hitT-=dt;a.atk=(a.atk||0)-dt;if(a.tx!=null){a.x+=(a.tx-a.x)*f;a.y+=(a.ty-a.y)*f;}}return;} // os outros só mostram os animais do anfitrião
+ const me=P;for(const a of animals){if(a.dead)continue;const at=AT[a.k];a.flee-=dt;a.angry-=dt;a.cd-=dt;a.hitT-=dt;a.atk=(a.atk||0)-dt;
+  const tg=mpTargetFor(a);if(tg)P=tg;try{
   const dx=a.x-P.x,dy=a.y-P.y,d=Math.hypot(dx,dy)||1;
   if(d<200*Math.max(.4,1+S.noise)&&!(a.angry>0))a.flee=Math.max(a.flee,2);
   let vx=0,vy=0,sp=at.sp;
@@ -2516,7 +2547,7 @@ function updAnimals(dt,S){
   else{a.wt-=dt;if(a.wt<=0){a.wt=mr(1.5,4);const g=Math.random()*6.28;a.wx=Math.cos(g);a.wy=Math.sin(g);if(Math.random()<.5)a.wx=a.wy=0;}vx=a.wx;vy=a.wy;sp*=.25;}
   if(vx||vy){a.ang=Math.atan2(vy,vx);const b=move(a,vx*sp*dt,vy*sp*dt,true);
    if(b){const g=a.ang+(Math.random()<.5?1.3:-1.3);move(a,Math.cos(g)*sp*dt,Math.sin(g)*sp*dt,true);}}
-  if(d>2200)a.dead=true;}
+  if(d>2200)a.dead=true;}finally{P=me;}}
  animals=animals.filter(a=>!a.dead);}
 function drawAnimal(a){
  if(ATL.ok){const h=drawCreature(a,a.k,a.ang);if(a.hp<a.max)qBar(a.x,a.y+a.r*.8-h-6,Math.max(24,a.r*2+8),a.hp/a.max);if(a.angry>0){cx.font='bold 16px sans-serif';cx.fillStyle='#ff4040';cx.fillText('!',a.x,a.y+a.r*.8-h-16);}return;}
@@ -4397,6 +4428,9 @@ function mpOn(ev,p){if(ev==='pk'){if(!Array.isArray(p.b))return;for(const e of p
  // com versões diferentes o mapa não é igual: o mundo (objetos, zombies, baús) dessa pessoa é ignorado
  if(!mpSameV(q)&&ev!=='hi'&&ev!=='st'&&ev!=='bye'&&ev!=='chat'&&ev!=='pg')return;
  if(ev==='zw'){zsOnW(p);return;}
+ if(ev==='ev'||ev==='evd'||ev==='evh'||ev==='evl'){mpOnEv(ev,p);return;}
+ if(ev==='an'){if(inRaid()&&p.s===seed&&MPC()&&p.id===mpHostId())mpAApply(p.a);return;}
+ if(ev==='ah'){if(inRaid()&&p.s===seed&&MPH()){const a=animals.find(a=>a.aid===p.n&&!a.dead);if(a)dmgA(a,clamp(+p.d||0,0,400),+p.a||0,clamp(+p.kb||0,0,60));}return;}
  if(ev==='zs'||ev==='zu'||ev==='hit'||ev==='zd'||ev==='bite'||ev==='fx'||ev==='bs'){mpOnZ(ev,p);return;}
  if(ev==='ob'||ev==='ws'||ev==='gi'||ev==='gp'){mpOnW(ev,p);return;}
  if(ev==='rv'){if(p.to===MP.id&&p.s===seed&&P&&P.down)getUp(cleanName(p.n||'')||null);return;}
@@ -4415,7 +4449,7 @@ function mpOn(ev,p){if(ev==='pk'){if(!Array.isArray(p.b))return;for(const e of p
  else if(ev==='sw'&&inRaid()&&p.s===seed){q.swing=.2;sfx(p.saw?'saw':'swing',q.x,q.y);}
  else if(ev==='ex'&&p.s===seed){toast('🚁 '+q.n+' extraiu com sucesso!');q.raid=0;}}
 function mpTick(dt){if(!MP.room){MP.role='';return;}const now=performance.now();mpRoleCalc();
- if(MPH()){MP.zsT-=dt;if(MP.zsT<=0){MP.zsT=.15;mpZSnap();}MP.wxT=(MP.wxT||0)-dt;if(MP.wxT<=0){MP.wxT=2;mpSend('wx',{s:seed,k:WX.k,t:Math.round(WX.t),r:+WX.rT.toFixed(2),f:+WX.fT.toFixed(2),tm:+time.toFixed(1)});}}mpZLerp(dt);mpWTick(dt);
+ if(MPH()){MP.zsT-=dt;if(MP.zsT<=0){MP.zsT=.15;mpZSnap();}MP.anT=(MP.anT||0)-dt;if(MP.anT<=0){MP.anT=.25;mpASnap();}MP.evT=(MP.evT||0)-dt;if(MP.evT<=0){MP.evT=2;const h=evs.filter(e=>e.id&&e.k==='resc'&&!e.done).map(e=>[e.id,Math.round(e.hp),Math.round(e.t)]);if(h.length)mpSend('evh',{s:seed,a:h});}MP.wxT=(MP.wxT||0)-dt;if(MP.wxT<=0){MP.wxT=2;mpSend('wx',{s:seed,k:WX.k,t:Math.round(WX.t),r:+WX.rT.toFixed(2),f:+WX.fT.toFixed(2),tm:+time.toFixed(1)});}}mpZLerp(dt);mpWTick(dt);
  MP.flT=(MP.flT||0)-dt;if(MP.flT<=0){MP.flT=mpPeersHere().length>2?.16:.12;mpFlush();}
  for(const k in MP.peers)if(now-MP.peers[k].seen>9000){toast('📶 '+MP.peers[k].n+' perdeu a ligação');delete MP.peers[k];mpUI();}
  if(!MP.ok)return;
@@ -4506,6 +4540,13 @@ function mpOnZ(ev,p){if(!inRaid()||p.s!==seed)return;
  else if(ev==='bite'){if(p.to===MP.id&&P&&P.hp>0){const S=stats();if(p.g)P.grabHit=1;P.pushA=p.k!=null?+p.k:null;hurtP(Math.min(+p.d||0,200),S);if(p.t)stunP(+p.t);P.grabHit=0;P.pushA=null;if(p.p&&!(P.buffs&&P.buffs.immune)&&!S.gas){P.poison=5;burst(P.x,P.y,'#9a5fc4',6,80);}}}
  else if(ev==='fx'){if(!MPC()&&!p.v)return;if(p.s&&p.s!==seed)return;if(p.k==='mb'){if(isFinite(+p.x)&&isFinite(+p.y))miniBoom(+p.x,+p.y,0);return;}if(p.k==='bw'){if(warns.length<10&&isFinite(+p.x))warns.push({x:+p.x,y:+p.y,R:clamp(+p.r||150,40,260),t0:time,d:clamp(+p.d||.9,.2,2)});return;}if(p.k==='zr'){if(zsRocks.length<20)zsRocks.push({x0:+p.x0,y0:+p.y0,x1:+p.x1,y1:+p.y1,t:0,d:clamp(+p.d||1,.3,3),cl:1});return;}if(p.k==='boom'){MP.fx=2;try{explode(+p.x,+p.y,+p.r||95,+p.d||70);if(p.c)clouds.push({x:+p.x,y:+p.y,r:85,t:5});}finally{MP.fx=0;}}}
  else if(ev==='bs'){if(!MPC())return;for(let i=0;i<Math.min(+p.pel||1,8);i++){const a=+p.a+(Math.random()-.5)*(+p.sp||0)*2;ebul.push({x:+p.x,y:+p.y,vx:Math.cos(a)*900,vy:Math.sin(a)*900,l:(+p.rg||260)/900*1.4,dmg:Math.min(+p.d||10,60)});}sfx(p.w||'pistola',+p.x,+p.y);}}
+function mpASnap(){const a=animals.filter(a=>!a.dead).slice(0,24).map(a=>{if(!a.aid)a.aid=1+Math.floor(Math.random()*2e9);return[a.aid,ATK.indexOf(a.k),Math.round(a.x),Math.round(a.y),Math.ceil(a.hp),Math.round((a.ang||0)*10)/10,(a.angry>0?1:0)|(a.flee>0?2:0)|(a.atk>0?4:0)];});mpSend('an',{s:seed,a});}
+function mpAApply(L){if(!Array.isArray(L))return;const seen=new Set();
+ for(const e of L.slice(0,24)){if(!Array.isArray(e))continue;const k=ATK[e[1]|0];if(!k)continue;seen.add(e[0]);let a=animals.find(a=>a.aid===e[0]);
+  if(!a){const at=AT[k];a={k,x:+e[2],y:+e[3],r:at.r,hp:at.hp,max:at.hp,ang:0,wt:0,wx:0,wy:0,flee:0,angry:0,cd:0,hitT:0,isA:1,aid:e[0]};animals.push(a);}
+  a.tx=+e[2];a.ty=+e[3];if(Math.hypot(a.tx-a.x,a.ty-a.y)>400){a.x=a.tx;a.y=a.ty;}const hp=+e[4];if(isFinite(hp))a.hp=hp;a.ang=+e[5]||0;const f=e[6]|0;a.angry=f&1?1:0;a.flee=f&2?1:0;if(f&4)a.atk=.25;}
+ for(const a of animals)if(!seen.has(a.aid)){if(a.hp<=0||a.hp<a.max*.5){sfx('splat',a.x,a.y);blood(a.x,a.y,0,12,true);corpses.push({k:a.k,x:a.x,y:a.y,r:a.r,c:AT[a.k].c,ang:0,t:30});}a.dead=true;}
+ animals=animals.filter(a=>!a.dead);}
 function mpSpawnCenter(){const L=mpPeersHere().filter(q=>q.hp>0);if(!MPH()||!L.length||Math.random()<1/(L.length+1))return P;const q=L[Math.floor(Math.random()*L.length)];return{x:q.x,y:q.y};}
 // ---------- acampamento militar (1 por mapa, pequeno ou médio) ----------
 let mil=null,milBul=[];
@@ -4890,7 +4931,8 @@ function mpGAdd(e){if(!Array.isArray(e)||!e[3]||!IT[e[3].id])return;if(items.som
  if(x.mods&&typeof x.mods==='object'){it.mods={};for(const k in x.mods){const m=x.mods[k];if(m&&IT[m.id]&&IT[m.id].s==='mod')it.mods[k]={id:m.id,q:1,r:Math.max(0,Math.min(4,m.r|0))};}}items.push({x:+e[1],y:+e[2],it,nop:.6,gid:e[0]});}
 function mpWorldSync(){const d=[];for(let i=0;i<W*HT;i++){const o=obj[i],k=o?o.t+o.hp:'';if(k!==base0[i])d.push(mpObjEnc(i));}
  const w=[];for(let i=0;i<W*H;i++)if(tiles[i]===T.WINB)w.push(i);
- const g=items.filter(g=>!g.take).map(mpGEnc);for(let k=0;k<Math.max(d.length,g.length,1);k+=1500)mpSend('ws',{s:seed,d:d.slice(k,k+1500),w:k?[]:w,g:g.slice(k,k+1500)});}
+ const g=items.filter(g=>!g.take).map(mpGEnc);for(let k=0;k<Math.max(d.length,g.length,1);k+=1500)mpSend('ws',{s:seed,d:d.slice(k,k+1500),w:k?[]:w,g:g.slice(k,k+1500)});
+ if(MPH()){const L=evs.filter(e=>e.id&&!e.done).map(evEnc);if(L.length)mpSend('evl',{s:seed,a:L});}}
 function mpWTick(dt){if(!inRaid()){MP.here.clear();MP.obq.clear();MP.giq=[];MP.gpq=[];return;}
  // alguém novo chegou ao meu mundo: envia o estado do mundo
  const now=new Set(mpPeersHere().map(q=>q.id));let fresh=false;for(const id of now)if(!MP.here.has(id))fresh=true;MP.here=now;
