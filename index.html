@@ -135,7 +135,19 @@ body.zsm .zsoff{display:none}
 @keyframes hurtF{from{opacity:1}to{opacity:0}}
 .htabs{display:flex;gap:4px;background:var(--cell);border:1px solid var(--ln);border-radius:14px;padding:4px;margin:10px 0 6px;position:sticky;top:0;z-index:3;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .htabs button{flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;color:var(--tx);font:600 12px Inter,sans-serif;padding:0 4px}.htabs button.on{background:#e8e8e8;color:#111}
-.hubw .tp{display:none}.hubw[data-tab=bag] .tp-bag,.hubw[data-tab=base] .tp-base{display:block}
+.hubw .tp{display:none}.hubw[data-tab=sala] .tp-sala,.hubw[data-tab=eq] .tp-eq,.hubw[data-tab=arm] .tp-arm,.hubw[data-tab=base] .tp-base,.hubw[data-tab=mkt] .tp-mkt{display:block}
+#hub:not([data-tab=sala]) #hRoom{display:none}#hub:not([data-tab=sala]) .hubw{padding-top:max(14px,env(safe-area-inset-top))}
+#hNav{display:flex;gap:4px;margin-top:8px}#hNav button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:50px;border:0;border-radius:12px;background:transparent;color:var(--mut);font:600 10.5px Inter,sans-serif;padding:4px 0}
+#hNav button i{font-style:normal;font-size:20px;line-height:1.1;filter:grayscale(.6);opacity:.8}#hNav button.on{background:var(--cell2);color:var(--tx)}#hNav button.on i{filter:none;opacity:1}
+#hNav b{position:absolute;top:2px;right:calc(50% - 22px);min-width:17px;height:17px;border-radius:9px;background:#e5484d;color:#fff;font:800 10.5px Inter,sans-serif;display:flex;align-items:center;justify-content:center;padding:0 4px}#hNav b.w{background:#ffb02e;color:#1a1a1a}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.duoc{min-width:0}.duoc .sec{margin:12px 0 6px;font-size:13px}
+.duo .gr{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;max-height:min(52vh,430px);overflow:auto;align-content:start;padding:2px;border-radius:12px}
+#duoS .srch{min-height:36px;font-size:13px;padding:0 10px;margin:0 0 6px}#duoS .tabs{margin-bottom:6px}#duoS .tabs button{font-size:11px;padding:5px 8px}
+.duoh{font-size:11.5px;color:var(--mut);text-align:center;margin:8px 0 2px}.kq{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px}
+.hcard{display:flex;align-items:center;gap:10px;background:var(--cell);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin:8px 0}.hcard .he{font-size:24px;width:32px;text-align:center}.hcard div{flex:1;min-width:0}.hcard b{display:block;font-size:14px}.hcard small{display:block;font-size:12px;color:var(--mut)}
+.hcard.w{border-color:#ffb02e66;background:rgba(255,176,46,.08)}.hcard.ok{border-color:#7ee08a55}
+.chk{background:var(--cell);border:1px solid var(--ln);border-radius:14px;padding:10px;margin-bottom:12px}.chk .cc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chk .cc span{background:var(--cell2);border-radius:9px;padding:4px 8px;font-size:12px;font-weight:600}
+.chk .cw{margin-top:8px;font-size:12.5px;color:#ffc060;line-height:1.45}.chk .cw div::before{content:'⚠️ '}.chk .cg{margin-top:8px;font-size:12.5px;color:#7ee08a}
 .srch{width:100%;min-height:40px;border-radius:12px;border:1px solid var(--ln);background:var(--cell);color:var(--tx);font:500 14px Inter,sans-serif;padding:0 12px;margin:2px 0 2px}
 .bcard{display:flex;align-items:center;gap:12px;background:var(--cell);border:1px solid var(--ln);border-radius:16px;padding:12px;margin-top:8px}.bcard .be{font-size:30px}.bcard div{flex:1;min-width:0}.bcard b{font-size:14px}.bcard small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
 .bcard .lv{display:flex;gap:3px;margin-top:6px}.bcard .lv i{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.12)}.bcard .lv i.on{background:#7fe07f}
@@ -331,23 +343,27 @@ h1{font:800 clamp(30px,8vw,44px)/1.05 Inter,sans-serif;letter-spacing:-.03em;mar
  <div class="hubw">
   <div class="ph"><b>🏚️ Esconderijo</b><span style="display:flex;gap:6px"><button class="sbtn" id="mpB">👥 Amigos</button><button class="sbtn" id="hOpt" aria-label="Opções">⚙️</button><button class="sbtn" id="hName">👤 <span id="hNameT"></span> ✏️</button></span></div>
   <div id="hStats" style="font-size:12px;opacity:.75;margin-top:-6px"></div>
-  <div class="htabs" id="hTabs"><button data-ht="bag">🎒 Personagem e inventário</button><button data-ht="base">🔧 Bancada</button></div>
-  <div class="tp tp-bag">
+  <div class="tp tp-sala" id="hHome"></div>
+  <div class="tp tp-eq">
    <div id="hEq"></div>
    <div id="hTot"></div>
-   <div class="sec"><span>Levas contigo <span id="hInvN" style="opacity:.7"></span></span><span style="display:flex;gap:6px" id="hKq"></span></div>
-   <div id="hInv" class="gr"></div>
+   <div class="kq" id="hKq"></div>
+   <div class="duo">
+    <div class="duoc"><div class="sec"><span>🎒 Mochila <span id="hInvN" style="opacity:.7"></span></span></div><div id="hInv" class="gr"></div></div>
+    <div class="duoc" id="duoS"><div class="sec"><span>📦 Armazém <span id="hStN2" style="opacity:.7"></span></span></div></div>
+   </div>
+   <div class="duoh">Toca num item para o gerir · toque duplo passa-o de um lado para o outro</div>
    <div class="qbrow" id="qbH"></div>
    <div id="hKits"></div>
-   <div class="hint2">Carrega num item e arrasta para o arrumar onde quiseres · toque duplo passa-o entre a mochila e o armazém</div>
-   <div class="sec"><span>Armazém <span id="hStN" style="opacity:.7"></span></span><span style="display:flex;gap:6px"><button class="mini" id="hArm">⬆️ Ampliar</button><button class="mini" id="hTrash">🗑️ Lixo</button><button class="mini" id="hFuse">⬆️ Fundir</button><button class="mini" id="hSort">Arrumar</button></span></div>
-   <input id="hQ" class="srch" placeholder="Procurar no armazém" autocomplete="off" spellcheck="false">
-   <div class="tabs" id="tabH"></div>
-   <div id="hSt" class="gr"></div>
+  </div>
+  <div class="tp tp-arm">
+   <div class="sec"><span>📦 Armazém <span id="hStN" style="opacity:.7"></span></span><span style="display:flex;gap:6px"><button class="mini" id="hArm">⬆️ Ampliar</button><button class="mini" id="hTrash">🗑️ Lixo</button><button class="mini" id="hSort">Arrumar</button></span></div>
+   <div id="armS"><div id="hStWrap"><input id="hQ" class="srch" placeholder="Procurar no armazém" autocomplete="off" spellcheck="false"><div class="tabs" id="tabH"></div><div id="hSt" class="gr"></div></div></div>
   </div>
   <div class="tp tp-base" id="hBase"></div>
+  <div class="tp tp-mkt" id="hMkt"></div>
  </div>
- <div id="hBar"><div id="hTip">Toca num item para o gerir. O equipamento, a mochila e a barra rápida arriscam-se no mundo; o armazém fica sempre seguro.</div><div id="hDet" class="hide"></div><div class="hb"><button id="hKit">Kit grátis</button><button id="hGo">JOGAR ▶</button></div></div>
+ <div id="hBar"><div id="hTip">Toca num item para o gerir. O equipamento, a mochila e a barra rápida arriscam-se no mundo; o armazém fica sempre seguro.</div><div id="hDet" class="hide"></div><div class="hb"><button id="hKit">Kit grátis</button><button id="hGo">JOGAR ▶</button></div><nav id="hNav"></nav></div>
 </div>
 
 <script>
@@ -1916,10 +1932,10 @@ function renderRoom(){const el=$('hRoom');if(!el)return;const W0=el.clientWidth|
  el.innerHTML=h;}
 function roomAct(a){const go=id=>{const e=$(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'});};sfx('ui');
  if(a==='go')diffOpen();
- else if(a==='stash'||a==='inv'||a==='eq'){hubTab='bag';hubSel=null;renderHub();go(a==='eq'?'hTabs':'hInv');}
- else if(a==='bench')openBase('banc');else if(a==='radio')openBase('radio');else if(a==='plant'){if(harvCount())harvCollect();else openBase('horta');}
+ else if(a==='stash'||a==='inv'||a==='eq'){hubGo(a==='stash'?'arm':'eq');}
+ else if(a==='bench'){hubGo('base');openBase('banc');}else if(a==='radio')openBase('radio');else if(a==='plant'){if(harvCount())harvCollect();else openBase('horta');}
  else if(a==='wiki')wikiOpen();
- else if(a==='scrap')scrapOpen();
+ else if(a==='scrap'){hubGo('mkt');scrapOpen();}
  else if(a==='board')toast('📌 Quadro de encomendas: em breve');
  else if(a==='trophy')toast('🏆 Vitrine da coleção: em breve');
  else if(a==='bed')toast('🛏️ Descansa um pouco. O mundo lá fora não espera.');}
@@ -3105,7 +3121,7 @@ function slotHTML(it,label,attrs,isSel,bag){
  const d=it&&IT[it.id],r=d?rOf(it):-1,c=d?rc(it):'#333',nm=d&&it.mods?Object.keys(it.mods).length:0;
  return`<div class="sl${isSel?' sel':''}${bag?' bag':''}" ${attrs} style="border-color:${c};${r>0?`background:${c}22`:''}">${label&&!d?`<em>${label}</em>`:''}${d?(d.s==='arma'&&wCompIcon(it,40))||wIcon(it.id,d.s==='arma'?40:34)||d.e:''}${r>=0?`<i>${RARE[r]}</i>`:''}${nm?`<b class="mdn">🔧${nm}</b>`:''}${d&&d.w?`<u style="width:${Math.max(4,durOf(it)*.8)}%;background:${durCol(durOf(it))}"></u>`:''}${it&&it.q>1?`<small>${it.q}</small>`:''}</div>`;}
 // ---------- menu: boneco com o equipamento, números principais, barra de espaço ----------
-let statsOpen=false,lastTap={k:null,t:0},hubTab='bag',invQ='';
+let statsOpen=false,lastTap={k:null,t:0},hubTab='sala',invQ='';
 function wbHTML(it,k,attr,isSel){const d=it&&IT[it.id];let sub='vazio',bar='';
  if(d){const w=wOf(it),dd=durOf(it);sub=`${w.dmg}${w.pel?'×'+w.pel:''} dano · ${shotsPS(it,w)}/s`;if(d.w)bar=`<u style="width:${Math.max(4,dd*.9)}%;background:${durCol(dd)}"></u>`;}
  return`<div class="sl wb${isSel?' sel':''}" data-${attr}="${k}" style="${d?`border-color:${rc(it)}`:''}"><span class="wi">${d?(wCompIcon(it,44)||wIcon(it.id,40)||d.e):'<span style="opacity:.35">'+(k==='arma1'?'🔫':'🔪')+'</span>'}</span><span class="wt"><b>${d?d.n:SLOTN[k]}</b><small>${d?sub:SLOTN[k]+' · vazio'}</small></span>${bar}${it&&it.mods&&Object.keys(it.mods).length?`<b class="mdn">🔧${Object.keys(it.mods).length}</b>`:''}</div>`;}
@@ -3351,8 +3367,50 @@ function hubSetBag(){ // ajusta o espaço do perfil à mochila + rig equipados; 
 function hubQn(it){return Math.max(1,Math.min(it.q||1,hubSel&&hubSel.n?hubSel.n:it.q||1));}
 function hubArr(w){return w==='s'?PROF.stash:PROF.inv;}
 function hubItem(){if(!hubSel)return null;return hubSel.w==='e'?PROF.eq[hubSel.k]:hubArr(hubSel.w)[hubSel.i];}
+// ---------- esconderijo: separadores, avisos e verificação antes de sair ----------
+const HNAV=[['sala','🏠','Sala'],['eq','🎒','Equipar'],['arm','📦','Armazém'],['base','🔧','Bancada'],['mkt','💰','Mercado']];
+function hubGo(t){if(!HNAV.some(x=>x[0]===t))t='sala';hubTab=t;hubSel=null;trashMode=false;sfx('ui');renderHub();const h=$('hub');if(h)h.scrollTop=0;}
+// a pesquisa, os filtros e a grelha do armazém mudam de sítio: ao lado da mochila (Equipar) ou em ecrã inteiro (Armazém)
+function hubPlace(){const w=$('hStWrap'),to=hubTab==='eq'?$('duoS'):$('armS');if(w&&to&&w.parentNode!==to)to.appendChild(w);}
+function boxList(){const L=[];for(const [w,arr] of [['s',PROF.stash],['i',PROF.inv]])arr.forEach((x,i)=>{if(x&&CAIXAS[x.id])L.push([w,i,x]);});return L;}
+function baseUps(){return['banc','radio','horta','arm'].filter(k=>{const B=BASE[k];if(!B)return false;const lv=PROF.base[k]||0;return lv<B.cost.length&&canPay(B.cost[lv]);});}
+function fuseN(){try{return Object.keys(fusePlan().steps).length;}catch(e){return 0;}}
+function useCount(key){let n=0;for(const x of [...PROF.inv,...(Array.isArray(PROF.qs)?PROF.qs:[])])if(x&&IT[x.id]&&IT[x.id].u&&IT[x.id].u[key])n+=x.q||1;return n;}
+function loadoutCheck(){const E=PROF.eq,ch=[],w=[];let guns=0;
+ for(const k of ['arma1','arma2']){const it=E[k];if(!it||!IT[it.id])continue;const d=IT[it.id],wd=d.w;if(!wd)continue;guns++;
+  if(wd.t==='g'&&!wd.bow){const have=ammo(wd.a,PROF.inv),mag=it.mag||0,st=ammo(wd.a,PROF.stash);ch.push(`${d.e} ${d.n}: ${mag}+${have} 🔸`);
+   if(have+mag<=0)w.push(`Não levas ${IT[wd.a].n} para a ${d.n}`+(st?` (tens ${st} no armazém)`:''));else if(have<magCap(it))w.push(`Poucas balas para a ${d.n}: só ${have} de reserva`+(st?` (tens ${st} no armazém)`:''));}
+  else ch.push(`${d.e} ${d.n}`);
+  if(it.dur!=null&&it.dur<25)w.push(`${d.n} quase partida (${Math.round(it.dur)}%): repara-a na Bancada`);}
+ if(!guns)w.push('Não levas nenhuma arma equipada');
+ const hp=useCount('hp'),fo=useCount('fome'),wa=useCount('sede'),free=PROF.inv.filter(x=>!x).length;
+ ch.push(`🩹 ${hp}`,`🍎 ${fo}`,`💧 ${wa}`,`🎒 ${free} livres`);
+ if(!hp)w.push('Não levas nada para curar (ligaduras, pensos, kits)');
+ if(!fo||!wa)w.push(`Não levas ${!fo&&!wa?'comida nem água':!fo?'comida':'água'} (no Cenário Zombie não faz falta)`);
+ if(free<3)w.push(`A mochila está quase cheia (${free} espaços livres) e não vais ter onde pôr o loot`);
+ return{ch,w};}
+function hubNav(){const nv=$('hNav');if(!nv)return;const lc=loadoutCheck(),bx=boxList().reduce((a,x)=>a+(x[2].q||1),0),ups=baseUps().length,fu=fuseN(),hv=harvCount(),full=PROF.stash.filter(Boolean).length>=stashCap()*.95;
+ const bd={sala:hv?[hv,'']:null,eq:lc.w.length?['!','w']:null,arm:full?['!','w']:null,base:ups?[ups,'']:null,mkt:bx+fu?[bx+fu,'']:null};
+ nv.innerHTML=HNAV.map(([k,ic,n])=>`<button data-nav="${k}" class="${hubTab===k?'on':''}"><i>${ic}</i>${n}${bd[k]?`<b class="${bd[k][1]}">${bd[k][0]}</b>`:''}</button>`).join('');}
+function homeHTML(){const c=(e,t,s,go,btn,cls)=>`<div class="hcard ${cls||''}"><span class="he">${e}</span><div><b>${t}</b><small>${s}</small></div>${go?`<button class="mini go" data-hgo="${go}">${btn}</button>`:''}</div>`;
+ let h='';const lc=loadoutCheck(),bx=boxList(),ups=baseUps(),fu=fuseN(),hv=harvCount();
+ if(hv)h+=c('🌱','A horta está pronta',`${hv} alimento(s) para colher`,'harv','Colher');
+ if(bx.length)h+=c('🎁',`${bx.reduce((a,x)=>a+(x[2].q||1),0)} caixa(s) por abrir`,'Abre-as no Mercado','mkt','Ver');
+ if(ups.length)h+=c('⬆️','Podes melhorar o esconderijo',ups.map(k=>BASE[k].n).join(', '),'base','Ver');
+ if(fu)h+=c('✨',`${fu} fusão(ões) possível(eis)`,'3 itens iguais da mesma raridade → 1 melhor','fuse','Fundir');
+ if(lc.w.length)h+=c('⚠️','Antes de saíres',lc.w.slice(0,2).join(' · ')+(lc.w.length>2?` · +${lc.w.length-2}`:''),'eq','Equipar','w');
+ if(!h)h=c('✅','Tudo pronto','Equipamento verificado. Boa sorte lá fora!','play','Jogar','ok');
+ return h;}
+function mktHTML(){const bx=boxList(),fu=fuseN();
+ let h=`<div class="hcard"><span class="he">💰</span><div><b>Mercado Negro</b><small>Desmonta ou vende armas, equipamento e mods por moedas e materiais</small></div><button class="mini go" data-hgo="scrap">Abrir</button></div>`;
+ h+=`<div class="sec"><span>🎁 Caixas por abrir <span style="opacity:.7">${bx.reduce((a,x)=>a+(x[2].q||1),0)}</span></span></div>`;
+ h+=bx.length?bx.map(([w,i,x])=>`<div class="hcard"><span class="he">${iconFit(x.id,30,30)||IT[x.id].e}</span><div><b>${IT[x.id].n}${x.q>1?' ×'+x.q:''}</b><small style="color:${RAR[IT[x.id].r||0]}">${RARE[IT[x.id].r||0]} ${RARN[IT[x.id].r||0]} · ${w==='s'?'no armazém':'na mochila'}</small></div><button class="mini go" data-cxo="${w}:${i}">🎁 Abrir</button></div>`).join(''):'<div class="hcard"><span class="he">📭</span><div><b>Sem caixas</b><small>Alguns inimigos deixam cair caixas: vê quais na Wiki</small></div><button class="mini" data-hgo="wiki">📖 Wiki</button></div>';
+ h+=`<div class="sec"><span>✨ Fundir</span></div><div class="hcard"><span class="he">⬆️</span><div><b>${fu?fu+' fusão(ões) possível(eis)':'Nada para fundir'}</b><small>3 itens iguais da mesma raridade dão 1 da raridade acima</small></div><button class="mini${fu?' go':''}" data-hgo="fuse">Fundir</button></div>`;
+ h+=`<div class="hcard"><span class="he">📖</span><div><b>Wiki dos Sobreviventes</b><small>Armas, equipamento, mods, caixas e zombies</small></div><button class="mini" data-hgo="wiki">Abrir</button></div>`;
+ return h;}
+function chkHTML(){const {ch,w}=loadoutCheck();return`<div class="chk"><b>🎒 O que levas</b><div class="cc">${ch.map(x=>`<span>${x}</span>`).join('')}</div>${w.length?`<div class="cw">${w.map(x=>`<div>${x}</div>`).join('')}</div>`:'<div class="cg">✅ Tudo em ordem</div>'}</div>`;}
 function enterHub(){
- if(!CLOUD.cfg&&PROF&&PROF.name){let n=0;try{n=+localStorage.getItem('sv_cloud_tip')||0;localStorage.setItem('sv_cloud_tip',n+1);}catch(e){}if(n<3)setTimeout(()=>{if(!CLOUD.cfg)toast('☁️ Ativa a cópia na nuvem nas Opções ⚙️ para nunca perderes o jogo');},4500);}hubTab='bag';hubSel=null;
+ if(!CLOUD.cfg&&PROF&&PROF.name){let n=0;try{n=+localStorage.getItem('sv_cloud_tip')||0;localStorage.setItem('sv_cloud_tip',n+1);}catch(e){}if(n<3)setTimeout(()=>{if(!CLOUD.cfg)toast('☁️ Ativa a cópia na nuvem nas Opções ⚙️ para nunca perderes o jogo');},4500);}hubTab='sala';hubSel=null;PROF.tipN=(PROF.tipN||0)+1;
  P=null;state='hub';$('hub').scrollTop=0;hubSel=null;hubTrash=false;trashMode=false;trashSel.clear();$('exBox').classList.add('hide');
  for(const id of['over','extr','start','inv','fullmap'])$(id).classList.add('hide');
  $('hub').classList.remove('hide');renderHub();hortaHarvest();saveGame();}
@@ -3370,25 +3428,25 @@ function trashToggleGroup(pred){const keys=trashList().filter(a=>pred(a[2])).map
 function renderHub(){
  const st=PROF.stats;renderRoom();updName();if(!PROF.name&&!nameCb&&!askName.open)setTimeout(()=>{if(state==='hub'&&!PROF.name)askName();},400);
  $('hStats').innerHTML=`${ie('moeda',18)} ${ammo('moeda',[...PROF.inv,...PROF.stash])} moedas · ${st.extr} extrações${st.hextr?` (💀 ${st.hextr})`:''} · ${st.deaths} mortes · ${st.kills} zombies`;
- {const hw=document.querySelector('.hubw');if(hw&&hw.dataset)hw.dataset.tab=hubTab;const tb=$('hTabs');if(tb&&tb.querySelectorAll)tb.querySelectorAll('[data-ht]').forEach(b=>b.classList.toggle('on',b.dataset.ht===hubTab));}
+ {const hw=document.querySelector('.hubw');if(hw&&hw.dataset)hw.dataset.tab=hubTab;const hb=$('hub');if(hb&&hb.dataset)hb.dataset.tab=hubTab;hubNav();hubPlace();$('hHome').innerHTML=homeHTML();$('hMkt').innerHTML=mktHTML();}
  $('hEq').innerHTML=dollHTML(PROF.eq,'he',hubSel&&hubSel.w==='e'&&hubSel.k);
  $('hInv').innerHTML=PROF.inv.map((it,i)=>slotHTML(it,'',`data-hi="${i}"`,hubSel&&hubSel.w==='i'&&hubSel.i===i,i>=BASE_INV)).join('');
  // armazém compacto: só as filas ocupadas e mais uma livre (com pesquisa/filtro mostra tudo o que encaixa)
  {let last=-1;PROF.stash.forEach((x,i)=>{if(x)last=i;});const n=Math.min(PROF.stash.length,(Math.floor((last+1)/6)+1)*6);
   $('hSt').innerHTML=PROF.stash.slice(0,n).map((it,i)=>slotHTML(it,'',`data-hs="${i}"`,hubSel&&hubSel.w==='s'&&hubSel.i===i)).join('');}
  $('hKits').innerHTML=kitsHTML();$('hKit').classList.toggle('hide',!needKit());$('qbH').innerHTML=qbRowHTML([PROF.inv]);$('tabH').innerHTML=tabsHTML([PROF.stash]);tabsShow('tabH');applyF($('hSt'),PROF.stash,invQ);
- $('hKq').innerHTML=kitsList().map((K,k)=>K?`<button class="mini go" data-kit="a${k}">▶ Conjunto ${k+1}</button>`:'').join('')+'<button class="mini" id="hISort">Arrumar</button><button class="mini" id="hAll">Tudo para o armazém</button>';
+ $('hKq').innerHTML=kitsList().map((K,k)=>K?`<button class="mini go" data-kit="a${k}">▶ Conjunto ${k+1}</button>`:'').join('')+'<button class="mini" id="hISort">Arrumar mochila</button><button class="mini" id="hAll">Tudo para o armazém</button>';
  $('hTot').innerHTML=chipsHTML(PROF.eq,false);
  $('hBase').innerHTML=baseTabHTML();
  $('hInvN').textContent=`${PROF.inv.filter(Boolean).length}/${PROF.inv.length}`;
- $('hStN').textContent=`${PROF.stash.filter(Boolean).length}/${stashCap()}`;{const b=$('hArm');if(b){const lv=PROF.base.arm||0;b.textContent=lv<2?'⬆️ Ampliar':'📦 Máx.';}}
+ $('hStN').textContent=$('hStN2').textContent=`${PROF.stash.filter(Boolean).length}/${stashCap()}`;{const b=$('hArm');if(b){const lv=PROF.base.arm||0;b.textContent=lv<2?'⬆️ Ampliar':'📦 Máx.';}}
  const it=hubItem(),det=$('hDet');
- const fitPad=()=>{document.querySelector('.hubw').style.paddingBottom=($('hBar').offsetHeight+16)+'px';};
+ const fitPad=()=>{document.querySelector('.hubw').style.paddingBottom=($('hBar').offsetHeight+16)+'px';const sl=document.querySelector('.hubw .sl.sel');if(sl){const bt=$('hBar').getBoundingClientRect().top,r=sl.getBoundingClientRect();if(r.bottom>bt-6)$('hub').scrollTop+=r.bottom-bt+12;}};
  $('hTrash').classList.toggle('on',trashMode);
  if(trashMode){for(const k of [...trashSel]){const [w,i]=k.split(':');const arr=w==='s'?PROF.stash:PROF.inv;if(!arr[+i]){trashSel.delete(k);continue;}
    const el=document.querySelector(`[data-h${w}="${i}"]`);if(el)el.classList.add('tr');}
   det.innerHTML=trashHTML();det.classList.remove('hide');$('hTip').classList.add('hide');fitPad();return;}
- if(!it){det.innerHTML='';det.classList.add('hide');$('hTip').classList.remove('hide');fitPad();return;}
+ if(!it){det.innerHTML='';det.classList.add('hide');$('hTip').classList.toggle('hide',(PROF.tipN||0)>3||hubTab==='sala');fitPad();return;}
  det.classList.remove('hide');$('hTip').classList.add('hide');
  const d=IT[it.id];let h=itemInfo(it,[...PROF.inv,...PROF.stash])+repHTML(it,[PROF.inv,PROF.stash])+modHTML(it,[PROF.inv,PROF.stash]);
  const qn=hubQn(it);if(hubSel.w!=='e'&&it.q>1)h+=`<div class="qrow"><span>Quantidade</span><button class="mini" data-hq="-1">−</button><input type="range" id="hQn" min="1" max="${it.q}" value="${qn}"><button class="mini" data-hq="+1">＋</button><b id="hQv">${qn}</b></div>
@@ -3398,10 +3456,10 @@ function renderHub(){
  else{
   const mq=it.q>1?` <span class="mvq">×${qn}</span>`:'';
   const mv=hubSel.w==='s'?`<button class="p" data-h="toI">🎒 Levar${mq}</button>`:`<button class="p" data-h="toS">📦 Guardar${mq}</button>`;
-  if(hubTab==='bag')h+=mv;
+  if(hubTab==='eq'||hubTab==='arm')h+=mv;
   if(d.s==='arma')h+='<button data-h="e1">Primária</button><button data-h="e2">Secundária</button>';
   else if(['capacete','armadura','botas','fones','mochila','rig'].includes(d.s))h+='<button data-h="eq">Equipar</button>';
-  if(hubTab!=='bag')h+=mv;
+  if(hubTab!=='eq'&&hubTab!=='arm')h+=mv;
   if(CAIXAS[it.id]&&hubSel.w!=='e')h+=`<button class="p" data-h="cx">🎁 Abrir caixa</button>`;
   if(qbRole(it.id)>=0&&hubSel.w!=='e')h+=`<button data-h="qb">⚡ Pôr na barra ${QBR[qbRole(it.id)].e}</button>`;
  }
@@ -3511,7 +3569,9 @@ $('hub').addEventListener('click',e=>{
   // toque duplo: na mochila/armazém passa de um lado para o outro; no equipamento desequipa para o armazém
   if(hubSel&&dblTap('h'+(ds.he||'')+(ds.hi!=null?'i'+ds.hi:'')+(ds.hs!=null?'s'+ds.hs:''))){hubAction(hubSel.w==='i'?'toS':hubSel.w==='s'?'toI':'toS');renderHub();saveGame();return;}
   sfx('ui');renderHub();return;}
- const tb=e.target.closest('[data-ht]');if(tb){hubTab=tb.dataset.ht==='per'?'bag':tb.dataset.ht;hubSel=null;sfx('ui');renderHub();return;}
+ const tb=e.target.closest('[data-nav]');if(tb){hubGo(tb.dataset.nav);return;}
+ const hg=e.target.closest('[data-hgo]');if(hg){const v=hg.dataset.hgo;if(v==='scrap'){hubGo('mkt');scrapOpen();}else if(v==='fuse')fuseOpen();else if(v==='wiki')wikiOpen();else if(v==='harv')harvCollect();else if(v==='play')diffOpen();else hubGo(v);return;}
+ const cxb=e.target.closest('[data-cxo]');if(cxb){const [w,i]=cxb.dataset.cxo.split(':');cxOpen(w,+i);return;}
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.hb){openBase(b.dataset.hb);return;}
  if(b.dataset.hcol){harvCollect();return;}
@@ -3529,7 +3589,6 @@ $('hub').addEventListener('click',e=>{
   toast(n?`${n} item(s) guardados`:'Nada para guardar');hubSel=null;renderHub();saveGame();}
  else if(b.id==='hArm'){openBase('arm');}
  else if(b.id==='hISort'){sortBag(PROF.inv);hubSel=null;toast('Mochila arrumada');renderHub();saveGame();}
- else if(b.id==='hFuse'){fuseOpen();}
  else if(b.id==='hOpt'){audioInit();renderOpt();$('optP').classList.remove('hide');}
  else if(b.id==='hSort'){sortStash();hubSel=null;toast('Armazém arrumado');renderHub();saveGame();}
  else if(b.id==='hKit'){
@@ -3547,7 +3606,7 @@ function diffOpen(){const js=MP.room?mpRaidSeed():0;
  if(js){const q=Object.values(MP.peers).find(q=>q.raid===js);startRaid(q&&q.hd?1:0,q&&q.md?1:0);return;}
  const ok=hardOk(),zok=zsHardOk(),lm=PROF.mode?1:0,ld=PROF.diff===1?1:0,n=PROF.stats.hextr||0,zw=PROF.stats.zsw||0;
  const card=(m,d,t,ico,lines,dis)=>`<button class="dcard${d?' dhard':''}${lm===m&&ld===d&&!dis?' dsel':''}" data-m="${m}" data-d="${d}"${dis?' disabled':''}><div class="dct">${ico} ${t}</div>${lines.map(l=>`<div class="dcl">${l}</div>`).join('')}</button>`;
- $('diffL').innerHTML='<div class="dsec">🚁 Extração</div><div class="dsub">Mundo aberto: apanha loot e sai por uma zona de extração.</div><div class="dpair">'+
+ $('diffL').innerHTML=chkHTML()+'<div class="dsec">🚁 Extração</div><div class="dsub">Mundo aberto: apanha loot e sai por uma zona de extração.</div><div class="dpair">'+
   card(0,0,'Normal','🧟',['Zombies, loot e hordas normais.'])+
   card(0,1,'Difícil','💀',ok?['Zombies mais fortes, loot melhor','Caixa de bónus ao extrair',n?`Extraíste ${n}× no difícil`:'']:[`🔒 ${PROF.stats.extr||0} de ${HARD_UNLOCK} extrações`],!ok)+'</div>'+
   '<div class="dsec">☣️ Cenário Zombie</div><div class="dsub">4 zonas em linha com hordas e portões, e um boss no fim. Sem fome nem sede. Se morreres perdes o que levaste, mas o loot é muito bom.</div><div class="dpair">'+
