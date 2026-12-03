@@ -116,7 +116,7 @@ body.zsm .zsoff{display:none}
 .bup{width:100%;margin-top:8px}.bup:disabled,.brc button:disabled{opacity:.4}
 .brc{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--ln)}.brc.lk{opacity:.45}.brc .bo{display:flex;align-items:center;gap:6px;flex:1;font-size:13px}.brc .bcs{margin:0;flex:none;max-width:45%}
 .brc button{min-height:36px;padding:0 14px;border-radius:10px;border:0;background:#f3f4f6;color:#111;font-weight:700}
-.mpl{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px;font-weight:700}.mpl small{opacity:.6;font-weight:500}#mpB.on{border-color:#7ee08a;color:#bff0c0}
+.mpl{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px;font-weight:700}.mpl small{opacity:.6;font-weight:500}#mpB.on{border-color:#7ee08a;color:#bff0c0}.mpjb{display:block;width:100%;text-align:left;padding:10px 12px;margin:0 0 10px;font-size:15px;font-weight:800}.mpjb small{display:block;font-size:11.5px;font-weight:600;opacity:.7;margin-top:2px}
 .xb{width:38px;height:38px;border-radius:12px;border:1px solid var(--ln);background:var(--cell);font-size:16px}
 #eq,#hEq{margin-bottom:4px}
 .doll{display:grid;grid-template-columns:1fr 108px 1fr;gap:8px;align-items:center}
@@ -325,7 +325,7 @@ h1{font:800 clamp(30px,8vw,44px)/1.05 Inter,sans-serif;letter-spacing:-.03em;mar
 <div id="diffP" class="ov hide" style="z-index:44"><div class="panel" style="width:min(420px,100%)"><div class="ph"><b>🎮 Jogar</b><button class="xb" id="diffX">✕</button></div><div id="diffL"></div></div></div>
 <div id="fuseP" class="ov hide" style="z-index:44"><div class="panel" style="width:min(440px,100%);max-height:86vh;display:flex;flex-direction:column"><div class="ph"><b>⬆️ Fundir tudo</b><button class="xb" id="fuseX">✕</button></div><div id="fuseL" style="overflow:auto;flex:1"></div><div id="fuseB" style="display:flex;gap:8px;margin-top:10px"></div></div></div>
 <div id="optP" class="ov hide" style="z-index:42"><div class="panel" style="width:min(380px,100%)"><div class="ph"><b>⚙️ Opções</b><button class="xb" id="optX">✕</button></div><div id="optL"></div></div></div>
-<div id="mpP" class="ov hide" style="z-index:30"><div class="panel" style="width:min(440px,100%)"></div></div>
+<div id="mpP" class="ov hide" style="z-index:48"><div class="panel" style="width:min(440px,100%)"></div></div>
 <div id="over" class="ov hide"><div class="panel">
   <h1>Morreste</h1>
   <div id="ovT"></div>
@@ -341,7 +341,7 @@ h1{font:800 clamp(30px,8vw,44px)/1.05 Inter,sans-serif;letter-spacing:-.03em;mar
 <div id="hub" class="ov hide">
  <div id="hRoom"></div>
  <div class="hubw">
-  <div class="ph"><b>🏚️ Esconderijo</b><span style="display:flex;gap:6px"><button class="sbtn" id="mpB">🌐 Servidores</button><button class="sbtn" id="hOpt" aria-label="Opções">⚙️</button><button class="sbtn" id="hName">👤 <span id="hNameT"></span> ✏️</button></span></div>
+  <div class="ph"><b>🏚️ Esconderijo</b><span style="display:flex;gap:6px"><button class="sbtn" id="hOpt" aria-label="Opções">⚙️</button><button class="sbtn" id="hName">👤 <span id="hNameT"></span> ✏️</button></span></div>
   <div id="hStats" style="font-size:12px;opacity:.75;margin-top:-6px"></div>
   <div class="tp tp-sala" id="hHome"></div>
   <div class="tp tp-eq">
@@ -3825,7 +3825,7 @@ function diffOpen(){const js=MP.room?mpRaidSeed():0;
  if(js){const q=Object.values(MP.peers).find(q=>q.raid===js);startRaid(q&&q.hd?1:0,q&&q.md?(q.md===2?2:1):0);return;}
  const ok=hardOk(),zok=zsHardOk(),bok=bsHardOk(),bw=PROF.stats.bsw||0,lm=PROF.mode|0,ld=PROF.diff===1?1:0,n=PROF.stats.hextr||0,zw=PROF.stats.zsw||0;
  const card=(m,d,t,ico,lines,dis)=>`<button class="dcard${d?' dhard':''}${lm===m&&ld===d&&!dis?' dsel':''}" data-m="${m}" data-d="${d}"${dis?' disabled':''}><div class="dct">${ico} ${t}</div>${lines.map(l=>`<div class="dcl">${l}</div>`).join('')}</button>`;
- $('diffL').innerHTML=chkHTML()+'<div class="dsec">🚁 Extração</div><div class="dsub">Mundo aberto: apanha loot e sai por uma zona de extração.</div><div class="dpair">'+
+ $('diffL').innerHTML=`<button class="sbtn mpjb${MP.room?' on':''}" id="mpB">${mpBtnTxt()}<small>${MP.room?'Toca para ver a sala':'Joga com amigos: entra numa sala ou cria a tua'}</small></button>`+chkHTML()+'<div class="dsec">🚁 Extração</div><div class="dsub">Mundo aberto: apanha loot e sai por uma zona de extração.</div><div class="dpair">'+
   card(0,0,'Normal','🧟',['Zombies, loot e hordas normais.'])+
   card(0,1,'Difícil','💀',ok?['Zombies mais fortes, loot melhor','Caixa de bónus ao extrair',n?`Extraíste ${n}× no difícil`:'']:[`🔒 ${PROF.stats.extr||0} de ${HARD_UNLOCK} extrações`],!ok)+'</div>'+
   '<div class="dsec">☣️ Cenário Zombie</div><div class="dsub">4 zonas em linha com hordas e portões, e um boss no fim. Sem fome nem sede. Se morreres perdes o que levaste, mas o loot é muito bom.</div><div class="dpair">'+
@@ -3972,7 +3972,7 @@ $('optP').onclick=e=>{if(e.target.id==='optP'){$('optP').classList.add('hide');r
  if(b.dataset.scx){scrSel=null;scrConf=0;scrRender();return;}
  if(b.dataset.scgo){const it=L.find(([w,i])=>w+':'+i===scrSel);if(!it){scrSel=null;scrRender();return;}const need=IT[it[2].id].esp?2:1;if(scrConf<need){scrConf++;scrRender();return;}if(scrDo([it])){scrSel=null;}scrConf=0;scrRender();return;}
  if(b.dataset.scall){const com=L.filter(([,,x])=>(x.r||0)===0&&!IT[x.id].esp);if(!com.length)return;if(!scrAll){scrAll=1;scrRender();return;}scrDo(com);scrAll=0;scrSel=null;scrRender();return;}};
-$('wikiX').onclick=()=>$('wikiP').classList.add('hide');$('wikiP').onclick=e=>{if(e.target.id==='wikiP'){$('wikiP').classList.add('hide');return;}const t=e.target.closest('[data-wt]');if(t){WK.tab=t.dataset.wt;WK.open=null;wikiRender();$('wkC').scrollTop=0;return;}const c=e.target.closest('[data-wc]');if(c){WK.cat=c.dataset.wc;WK.open=null;wikiRender();$('wkC').scrollTop=0;return;}const w=e.target.closest('[data-wk]');if(w){WK.open=WK.open===w.dataset.wk?null:w.dataset.wk;const y=$('wkC').scrollTop;wikiRender();$('wkC').scrollTop=y;}};$('diffL').onclick=e=>{const k=e.target.closest('[data-bk]');if(k){PROF.zsBoss=k.dataset.bk;sfx('ui');saveGame();diffOpen();return;}const kb=e.target.closest('[data-bb]');if(kb){PROF.bsBoss=kb.dataset.bb==='vibora'?'vibora':'rei';sfx('ui');saveGame();diffOpen();return;}const b=e.target.closest('.dcard');if(!b||b.disabled)return;startRaid(+b.dataset.d,+b.dataset.m);};$('fuseP').onclick=e=>{if(e.target.id==='fuseP'||e.target.id==='fuseNo')$('fuseP').classList.add('hide');else if(e.target.id==='fuseGo')fuseAll();};$('cloudX').onclick=()=>$('cloudP').classList.add('hide');$('cloudOk').onclick=cloudConfirm;$('cloudR').onclick=()=>{audioInit();cloudOpen('rec');};
+$('wikiX').onclick=()=>$('wikiP').classList.add('hide');$('wikiP').onclick=e=>{if(e.target.id==='wikiP'){$('wikiP').classList.add('hide');return;}const t=e.target.closest('[data-wt]');if(t){WK.tab=t.dataset.wt;WK.open=null;wikiRender();$('wkC').scrollTop=0;return;}const c=e.target.closest('[data-wc]');if(c){WK.cat=c.dataset.wc;WK.open=null;wikiRender();$('wkC').scrollTop=0;return;}const w=e.target.closest('[data-wk]');if(w){WK.open=WK.open===w.dataset.wk?null:w.dataset.wk;const y=$('wkC').scrollTop;wikiRender();$('wkC').scrollTop=y;}};$('diffL').onclick=e=>{if(e.target.closest('#mpB')){sfx('ui');mpOpen();return;}const k=e.target.closest('[data-bk]');if(k){PROF.zsBoss=k.dataset.bk;sfx('ui');saveGame();diffOpen();return;}const kb=e.target.closest('[data-bb]');if(kb){PROF.bsBoss=kb.dataset.bb==='vibora'?'vibora':'rei';sfx('ui');saveGame();diffOpen();return;}const b=e.target.closest('.dcard');if(!b||b.disabled)return;startRaid(+b.dataset.d,+b.dataset.m);};$('fuseP').onclick=e=>{if(e.target.id==='fuseP'||e.target.id==='fuseNo')$('fuseP').classList.add('hide');else if(e.target.id==='fuseGo')fuseAll();};$('cloudX').onclick=()=>$('cloudP').classList.add('hide');$('cloudOk').onclick=cloudConfirm;$('cloudR').onclick=()=>{audioInit();cloudOpen('rec');};
 ['cloudPin','cloudPin2'].forEach(k=>$(k).addEventListener('keydown',e=>{if(e.key==='Enter')cloudConfirm();}));
 if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden&&CLOUD.cfg&&bestSave)cloudPush(true,true);});
 setSound(AU.on);$('bSave').onclick=()=>saveGame(true);
@@ -4799,7 +4799,8 @@ function mpMini(c,k,ox,oy,full){for(const q of mpPeersHere()){c.fillStyle=q.col;
   else{const x=clamp((q.x/TS-ox)*k,4,106),y=clamp((q.y/TS-oy)*k,4,106);c.beginPath();c.arc(x,y,3.2,0,7);c.fill();c.strokeStyle='#000';c.lineWidth=1;c.stroke();}}}
 function mpRaidSeed(){const L=Object.values(MP.peers).filter(q=>q.raid);return L.length?L[0].raid:0;}
 function mpNewCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=A[Math.floor(Math.random()*A.length)];return s;}
-function mpUI(){const b=$('mpB');if(b)b.innerHTML=MP.room?`🌐 ${MP.cfg?MP.cfg.n:MP.room} · ${1+Object.keys(MP.peers).length}/${mpMax()}`:'🌐 Servidores';if(b)b.classList.toggle('on',!!MP.room);
+function mpBtnTxt(){return MP.room?`🌐 ${MP.cfg?MP.cfg.n:MP.room} · ${1+Object.keys(MP.peers).length}/${mpMax()}`:'🌐 Servidores';}
+function mpUI(){const b=$('mpB');if(b){b.firstChild.nodeValue=mpBtnTxt();if(b.lastChild&&b.lastChild.tagName==='SMALL')b.lastChild.textContent=MP.room?'Toca para ver a sala':'Joga com amigos: entra numa sala ou cria a tua';b.classList.toggle('on',!!MP.room);}
  const p=$('mpP');if(!p||p.classList.contains('hide'))return;let h=`<div class="ph"><b>🌐 Servidores</b><button class="xb" data-mx="1">✕</button></div>`;
  if(!MP.room&&MP.ui==='create'){const nm=MP.dn||('Sala do '+mpName()),pub=MP.dp!==0,mx=MP.dm||4;
   h+=`<div class="bsec">Nome da sala</div><input id="mpN" maxlength="22" value="${cleanRoomName(nm)}" autocomplete="off" class="mpin">
@@ -4859,7 +4860,7 @@ $('mpP').addEventListener('click',e=>{const t=e.target;if(t.id==='mpP'||t.closes
  if(t.closest('[data-mc]')){const cf={n:cleanRoomName(($('mpN')&&$('mpN').value)||'')||('Sala do '+mpName()),max:MP.dm||4,pub:MP.dp===0?0:1};const go=()=>mpConnect(mpNewCode(),cf);if(!PROF.name){askName(go);return;}go();}
  else if(t.closest('[data-mj]')){const c=($('mpI').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Escreve o código da sala');return;}if(!PROF.name){askName(()=>mpConnect(c,null));return;}mpConnect(c,null);}
  else if(t.closest('[data-ml]'))mpLeave();});
-$('mpB').onclick=()=>{sfx('ui');mpOpen();};
+
 if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&MP.room&&(!MP.ws||MP.ws.readyState>1)){MP.retry=0;mpConnect(MP.room);}});
 try{const r=localStorage.getItem('sv_room');let c=null;try{c=mpCfgClean(JSON.parse(localStorage.getItem('sv_rcfg')||'null'));}catch(e){}if(r)setTimeout(()=>mpConnect(r,c),1200);}catch(e){}
 
