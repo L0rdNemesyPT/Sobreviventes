@@ -454,7 +454,7 @@ const IT={
  bota_cam:{n:'Botas de Caminhada',e:'🥾',s:'botas',r:1,m:{fome:-.12,sede:-.12},d:'Confortáveis: gastas menos fome e sede.'},
  bota_sil:{n:'Botas Silenciosas',e:'🥾',s:'botas',r:2,m:{noise:-.2,spd:.02},d:'Borracha macia: fazes menos barulho.'},
  bota_mil:{n:'Botas Militares',e:'🥾',s:'botas',r:3,m:{def:.06,spd:.04},d:'Proteção e velocidade.'},
- bau:{n:'Baú de Extração',e:'📦',s:'use',r:4,st:1,u:{bau:1},d:'Constrói-o no mapa (menu 🔨). Fica no sítio e podes usá-lo as vezes que quiseres, em solo ou com amigos, para enviar até 12 itens de cada vez para o armazém. Depois de construído fica no sítio: não se pode desmontar.'},
+ bau:{n:'Baú de Extração',e:'📦',s:'use',r:4,st:1,u:{bau:1},d:'Constrói-o no mapa (menu 🔨). Se ficar mal posto, destrói-o com 🗑️ no menu 🔨 (não volta para a mochila). Fica no sítio e podes usá-lo as vezes que quiseres, em solo ou com amigos, para enviar até 12 itens de cada vez para o armazém. Depois de construído fica no sítio: não se pode desmontar.'},
  pist_sil:{n:'Pistola Silenciada',e:'🔫',s:'arma',r:1,w:{uses:900,t:'g',a:'b9',dmg:22,rate:380,sp:.045,bs:950,life:.5,noise:-.6},d:'Silenciador integrado: quase não faz barulho. Dano baixo.'},
  glock:{n:'Glock 18',e:'🔫',s:'arma',r:2,w:{uses:1200,t:'g',a:'b9',dmg:13,rate:90,sp:.12,bs:950,life:.5},d:'Pistola automática: leve e recarrega depressa, mas pouco precisa.'},
  arco_r:{n:'Arco Recurvo',e:'🏹',s:'arma',r:0,w:{uses:400,t:'g',a:'flecha',dmg:38,rate:900,sp:.03,bs:850,life:.68,pierce:1,bow:1},d:'Arco simples de madeira. Silencioso; precisa de 2 flechas para um zombie normal. As flechas recuperam-se do chão.'},
@@ -3241,7 +3241,9 @@ function canPlace(tx,ty){
  if(inT(P))return false;for(const z of zs)if(inT(z))return false;return true;}
 function placeAt(tx,ty,sel){
  const i=ty*W+tx;
- if(sel==='del'){const o=obj[i];if(o&&o.t==='bauc'){toast('📦 O Baú de Extração não se pode desmontar depois de construído');sfx('beep');return;}if(o&&BLD[o.t]){const c=BLD[o.t].c;if(BLD[o.t].item){if(addItem({id:BLD[o.t].item,q:1}))dropGround(tx*TS+24,ty*TS+24,{id:BLD[o.t].item,q:1});}wood+=(c.w||0)>>1;stone+=(c.s||0)>>1;obj[i]=null;mmSet(i);toast('Desmontado (+50% recursos)');sfx('build',tx*TS+24,ty*TS+24);burst(tx*TS+24,ty*TS+24,'#a89878',8,120,'chip');}else toast('Nada para desmontar aqui');return;}
+ if(sel==='del'){const o=obj[i];if(o&&o.t==='bauc'){if(o.zb){toast('📦 Este baú é do Cenário e não se pode destruir');sfx('beep');return;}
+   // destruir o baú: não devolve nada (nem o baú nem materiais), por isso não dá para duplicar; em multijogador desaparece para todos
+   obj[i]=null;mmSet(i);toast('🗑️ Baú de Extração destruído');sfx('build',tx*TS+24,ty*TS+24);burst(tx*TS+24,ty*TS+24,'#a8742c',14,160,'chip');return;}if(o&&BLD[o.t]){const c=BLD[o.t].c;if(BLD[o.t].item){if(addItem({id:BLD[o.t].item,q:1}))dropGround(tx*TS+24,ty*TS+24,{id:BLD[o.t].item,q:1});}wood+=(c.w||0)>>1;stone+=(c.s||0)>>1;obj[i]=null;mmSet(i);toast('Desmontado (+50% recursos)');sfx('build',tx*TS+24,ty*TS+24);burst(tx*TS+24,ty*TS+24,'#a89878',8,120,'chip');}else toast('Nada para desmontar aqui');return;}
  const b=BLD[sel];
  if(b.item?have(b.item)<1:((b.c.w||0)>wood||(b.c.s||0)>stone)){toast(b.item?'Não tens '+IT[b.item].n:'Recursos insuficientes');return;}
  if(!canPlace(tx,ty)){toast('Não dá para construir aqui');return;}
@@ -3255,7 +3257,7 @@ function bAfford(k,n){const c=bCost(k);if(c.item)return have(c.item)>=n;return c
 function bCan(k){const c=bCost(k);if(c.item)return have(c.item);return Math.min(c.w?Math.floor(wood/c.w):99,c.s?Math.floor(stone/c.s):99);}
 // avalia o plano: que peças cabem, quais estão bloqueadas e quais já não há recursos
 function bEval(){if(!bplan)return null;const r={ok:[],bad:[],poor:[]};
- if(bplan.del){for(const [tx,ty] of bplan.t){const o=obj[ty*W+tx];(o&&BLD[o.t]&&o.t!=='bauc'?r.ok:r.bad).push([tx,ty]);}return r;}
+ if(bplan.del){for(const [tx,ty] of bplan.t){const o=obj[ty*W+tx];(o&&BLD[o.t]&&!(o.t==='bauc'&&o.zb)?r.ok:r.bad).push([tx,ty]);}return r;}
  const cap=bCan(bplan.k),seen=new Set(bq.map(q=>q[0]+','+q[1]));
  for(const [tx,ty] of bplan.t){if(!canPlace(tx,ty)||seen.has(tx+','+ty))r.bad.push([tx,ty]);else if(r.ok.length+bq.filter(q=>q[2]===bplan.k).length>=cap)r.poor.push([tx,ty]);else r.ok.push([tx,ty]);}return r;}
 function bLine(a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=[];if(Math.abs(dx)>=Math.abs(dy)){const n=Math.min(16,Math.abs(dx)),s=Math.sign(dx);for(let k=0;k<=n;k++)L.push([a[0]+k*s,a[1]]);}
@@ -3263,7 +3265,7 @@ function bLine(a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=[];if(Math.abs(dx)>=Math.a
 function renderBConf(){const el=$('bConf');if(!el)return;const r=bEval();
  if(!bplan||!r){el.classList.add('hide');return;}
  const bt=$('build').offsetHeight+18;el.style.bottom=bt+'px';
- let h;if(bplan.del)h=r.ok.length?`<span>Desmontar ${BLD[obj[r.ok[0][1]*W+r.ok[0][0]].t].n}? (+50% recursos)</span><button class="d" data-bc="ok">🗑️ Desmontar</button>`:r.bad.some(([x,y])=>obj[y*W+x]&&obj[y*W+x].t==='bauc')?'<span>📦 O Baú de Extração não se desmonta</span>':'<span>Aqui não há nada teu</span>';
+ let h;if(bplan.del)h=r.ok.length?(obj[r.ok[0][1]*W+r.ok[0][0]].t==='bauc'?`<span>Destruir o Baú de Extração? Não volta para a mochila</span><button class="d" data-bc="ok">🗑️ Destruir</button>`:`<span>Desmontar ${BLD[obj[r.ok[0][1]*W+r.ok[0][0]].t].n}? (+50% recursos)</span><button class="d" data-bc="ok">🗑️ Desmontar</button>`):r.bad.some(([x,y])=>obj[y*W+x]&&obj[y*W+x].t==='bauc')?'<span>📦 Este baú é do Cenário e não se destrói</span>':'<span>Aqui não há nada teu</span>';
  else{const c=bCost(bplan.k),n=r.ok.length,cost=c.item?`${n} ${IT[c.item].n}`:[c.w?c.w*n+'🪵':'',c.s?c.s*n+'🪨':''].filter(Boolean).join(' ');
   const extra=[r.bad.length?r.bad.length+' bloqueado'+(r.bad.length>1?'s':''):'',r.poor.length?r.poor.length+' sem recursos':''].filter(Boolean).join(' · ');
   h=`<span>${n} × ${BLD[bplan.k].n}${n?' · '+cost:''}${extra?'<br><small style="color:#ff9a8a">'+extra+'</small>':''}</span>`+(n?`<button class="p" data-bc="ok">✔ Construir${n>1?' '+n:''}</button>`:'');}
@@ -3904,7 +3906,7 @@ function tapAt(sx,sy){
  const {x,y}=worldAt(sx,sy);let tx=clamp(x/TS|0,0,W-1),ty=clamp(y/TS|0,0,HT-1),i=ty*W+tx;
  marker={x,y,t:.5,c:'#ffffff'};
  if(buildSel){
-  if(buildSel==='del'){const o=obj[i];if(!(o&&BLD[o.t])){toast('Toca numa construção tua');return;}if(o.t==='bauc'){toast('📦 O Baú de Extração não se pode desmontar depois de construído');sfx('beep');return;}}
+  if(buildSel==='del'){const o=obj[i];if(!(o&&BLD[o.t])){toast('Toca numa construção tua');return;}if(o.t==='bauc'&&o.zb){toast('📦 Este baú é do Cenário e não se pode destruir');sfx('beep');return;}}
   else{const b=BLD[buildSel];if(b.item?have(b.item)<1:((b.c.w||0)>wood||(b.c.s||0)>stone)){toast(b.item?'Não tens '+IT[b.item].n:'Recursos insuficientes');return;}
    if(!canPlace(tx,ty)){toast('Não dá para construir aqui');return;}}
   marker={x:tx*TS+TS/2,y:ty*TS+TS/2,t:.5,c:'#88ff88'};setTarget({k:'build',tx,ty,b:buildSel});return;}
@@ -4501,7 +4503,7 @@ for(const r of regrow){if(r.t!=='tree'&&r.t!=='rock')continue;const x=(r.i%W)*TS
   const r=bEval();if(r){const dr=(L,f,st)=>{cx.fillStyle=f;cx.strokeStyle=st;cx.lineWidth=2;for(const [tx,ty] of L){cx.fillRect(tx*TS,ty*TS,TS,TS);cx.strokeRect(tx*TS+1,ty*TS+1,TS-2,TS-2);}};
    if(bplan.del)dr(r.ok,'rgba(255,80,80,.45)','#f66');else dr(r.ok,'rgba(120,255,120,.35)','#8f8');dr(r.bad,'rgba(255,80,80,.35)','#f66');dr(r.poor,'rgba(255,200,80,.3)','#fc6');}}
  const gt=buildSel&&!bplan&&!(P.target&&P.target.k==='build')&&mouse.active&&ghostTile();
- if(gt){const {tx,ty}=gt;const ok=buildSel==='del'?!!(obj[ty*W+tx]&&BLD[obj[ty*W+tx].t]&&obj[ty*W+tx].t!=='bauc'):canPlace(tx,ty);
+ if(gt){const {tx,ty}=gt;const ok=buildSel==='del'?!!(obj[ty*W+tx]&&BLD[obj[ty*W+tx].t]&&!(obj[ty*W+tx].t==='bauc'&&obj[ty*W+tx].zb)):canPlace(tx,ty);
   cx.fillStyle=ok?'rgba(120,255,120,.35)':'rgba(255,80,80,.35)';cx.fillRect(tx*TS,ty*TS,TS,TS);cx.strokeStyle=ok?'#8f8':'#f66';cx.lineWidth=2;cx.strokeRect(tx*TS+1,ty*TS+1,TS-2,TS-2);}
  // partículas e textos
  for(const p of parts){const f=p.l/p.ml;
@@ -5328,7 +5330,7 @@ function mpOnW(ev,p){if(!inRaid()||p.s!==seed)return;MP.apply=1;
   setTimeout(()=>{if(!dp&&/Android/i.test(navigator.userAgent))$('instTip').classList.remove('hide');},2500);}
  $('instApp').onclick=async()=>{if(!dp)return;dp.prompt();const r=await dp.userChoice;dp=null;$('instApp').classList.add('hide');if(r.outcome==='accepted')toast('📲 App instalada! Procura o ícone no ecrã principal');};
  addEventListener('appinstalled',()=>{$('instApp').classList.add('hide');$('instTip').classList.add('hide');});}
-if(location.hash==='#debug')window.__g={cxOpen,cxRoll,cxDrop,get IS(){return items},get CXDROP(){return CXDROP},get TL(){return tiles},get BU(){return bullets},get FX(){return fxA},get OB(){return obj},doDeath,qsArr,get ZS(){return ZS},get ZSS(){return ZSS},zsWin,zsStart,zsClear,scrapOpen,scrList,scrVal,sellList,sellVal,invCap,addItem,wikiOpen,WK,wikiRender,MA,get ZL(){return ZL},get MM(){return mm},get zsRocks(){return zsRocks},get ZOOM(){return ZOOM},get UGL(){return UGL},get UGR(){return UGR},ugUse,UGY,HT,get TL(){return tiles},get OB(){return obj},hitObj,tapAt,get BC(){return BC},WSLOT,ATI,wCompX:wComp,get HARD(){return HARD},diffOpen,doExtract,roll,hubAction,invDo,set hubSel(v){hubSel=v},set sel(v){sel=v},capEq,stats,get wood(){return wood},set wood(v){wood=v},get stone(){return stone},set stone(v){stone=v},get bq(){return bq},saveGame,SMP,HELI,AU,get WX(){return WX},get BIO(){return BIO},get pois(){return pois},get jams(){return jams},get poles(){return poles},get PROF(){return PROF},renderHub,MP,wComp,wOf,rlTime,magCap,inv:()=>inv,get P(){return P},get setts(){return setts},get exts(){return exts},get camps(){return camps},get mil(){return mil},get zs(){return zs},get animals(){return animals},get houses(){return houses},obj:()=>obj,tiles:()=>tiles,threat,roll,LOOT,get regrow(){return regrow},spawnBand,placeBau,openBau,buildChunk,ffAt,dmgZ,mmSet,get kills(){return kills},evDrop,evHorde,evRescue,spawnBoss,mkZ,get evs(){return evs},openBase,SMP,magCap,AU,get WX(){return WX},wxNext,setWx:(k)=>{WX.k=k==='clear'?'rain':'clear';WX.t=0;},solidAt,tapAt:(x,y)=>tapAt(x,y),get houses(){return houses},get items(){return items},get baus(){return baus},get ebul(){return ebul},ZT,get state(){return state},setTime:v=>{time=v},spawnA,spawnZ,dmgZ,ATL,openInv,enterHub,startRaid,hitObj,breakWin,setPROF:p=>{PROF=p},newProf,inv:()=>inv,setTarget,explode,dropGround,openTrade,get BD(){return{proj:bdProj,fires:bdFires,traps:bdTraps,smoke:bdSmoke}},bdThrow,bdTrap,bdFree,bdRing,bdStart,get ZRP(){return ZRP}};
+if(location.hash==='#debug')window.__g={placeAt,cxOpen,cxRoll,cxDrop,get IS(){return items},get CXDROP(){return CXDROP},get TL(){return tiles},get BU(){return bullets},get FX(){return fxA},get OB(){return obj},doDeath,qsArr,get ZS(){return ZS},get ZSS(){return ZSS},zsWin,zsStart,zsClear,scrapOpen,scrList,scrVal,sellList,sellVal,invCap,addItem,wikiOpen,WK,wikiRender,MA,get ZL(){return ZL},get MM(){return mm},get zsRocks(){return zsRocks},get ZOOM(){return ZOOM},get UGL(){return UGL},get UGR(){return UGR},ugUse,UGY,HT,get TL(){return tiles},get OB(){return obj},hitObj,tapAt,get BC(){return BC},WSLOT,ATI,wCompX:wComp,get HARD(){return HARD},diffOpen,doExtract,roll,hubAction,invDo,set hubSel(v){hubSel=v},set sel(v){sel=v},capEq,stats,get wood(){return wood},set wood(v){wood=v},get stone(){return stone},set stone(v){stone=v},get bq(){return bq},saveGame,SMP,HELI,AU,get WX(){return WX},get BIO(){return BIO},get pois(){return pois},get jams(){return jams},get poles(){return poles},get PROF(){return PROF},renderHub,MP,wComp,wOf,rlTime,magCap,inv:()=>inv,get P(){return P},get setts(){return setts},get exts(){return exts},get camps(){return camps},get mil(){return mil},get zs(){return zs},get animals(){return animals},get houses(){return houses},obj:()=>obj,tiles:()=>tiles,threat,roll,LOOT,get regrow(){return regrow},spawnBand,placeBau,openBau,buildChunk,ffAt,dmgZ,mmSet,get kills(){return kills},evDrop,evHorde,evRescue,spawnBoss,mkZ,get evs(){return evs},openBase,SMP,magCap,AU,get WX(){return WX},wxNext,setWx:(k)=>{WX.k=k==='clear'?'rain':'clear';WX.t=0;},solidAt,tapAt:(x,y)=>tapAt(x,y),get houses(){return houses},get items(){return items},get baus(){return baus},get ebul(){return ebul},ZT,get state(){return state},setTime:v=>{time=v},spawnA,spawnZ,dmgZ,ATL,openInv,enterHub,startRaid,hitObj,breakWin,setPROF:p=>{PROF=p},newProf,inv:()=>inv,setTarget,explode,dropGround,openTrade,get BD(){return{proj:bdProj,fires:bdFires,traps:bdTraps,smoke:bdSmoke}},bdThrow,bdTrap,bdFree,bdRing,bdStart,get ZRP(){return ZRP}};
 }
 </script>
 </body>
