@@ -2043,7 +2043,7 @@ const CAIXAS={
  cx_mut:{t:[[55,()=>cxW(4)],[20,()=>cxCoin(300,500)],[15,()=>({id:'mochila_abom',q:1,r:4})],[10,()=>({id:cxOne(CXSP.map(id=>({id}))).id,q:1,r:4,dur:100})],[4,()=>({id:'jano',q:1,r:4,dur:100})]]}};
 function cxRoll(id){const C=CAIXAS[id];if(!C)return null;const tot=C.t.reduce((n,x)=>n+x[0],0);let r=Math.random()*tot;for(const [w,f] of C.t){r-=w;if(r<=0){const g=f();if(g&&IT[g.id])return g;break;}}return cxCoin(20,40);}
 // onde caem: [caixa, chance] por tipo de inimigo (no Difícil ×1,5)
-const CXDROP={band1:['cx_sob',.03],band3:['cx_sob',.03],band2:['cx_sob',.05],veneno:['cx_tox',.015],rad:['cx_tox',.025],tank:['cx_cad',.03],inch:['cx_cad',.03],blind:['cx_cad',.015],chefe:['cx_inf',.25],band4:['cx_inf',.25],colosso:['cx_mut',.35],brut:['cx_mut',.35]};
+const CXDROP={band1:['cx_sob',.03],band3:['cx_sob',.03],band2:['cx_sob',.05],veneno:['cx_tox',.015],rad:['cx_tox',.025],tank:['cx_cad',.03],inch:['cx_cad',.03],blind:['cx_cad',.015],chefe:['cx_inf',.25],band4:['cx_inf',.25],colosso:['cx_mut',.35],brut:['cx_mut',.35],escudo:['cx_sob',.05],metral:['cx_sob',.05],incend:['cx_sob',.04],rei:['cx_mut',.35],vibora:['cx_mut',.35]};
 function cxDrop(z){const d=CXDROP[z.k];if(!d||Math.random()>=d[1]*(HARD?1.5:1))return;cxFound(z.x,z.y,d[0]);}
 function cxFound(x,y,id){dropGround(x,y,{id,q:1});sfx('rare');for(let k=0;k<2;k++)rings.push({x,y,r:6,R:60+k*26,t:.5+k*.15,ml:.5+k*.15});setTimeout(()=>toast('🎁 '+IT[id].n+'! Extrai para a abrir'),400);}
 let cxAnim=null;
