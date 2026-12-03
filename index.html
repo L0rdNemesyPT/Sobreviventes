@@ -38,7 +38,7 @@ canvas#g{position:fixed;inset:0;width:100%;height:100%;display:block}
 .dcard.dsel{box-shadow:0 0 0 2px #fff6}
 .dcard:disabled{opacity:.55;cursor:default}
 .dsec{font-size:15px;font-weight:800;margin:12px 2px 0}.dsec:first-child{margin-top:2px}.dsub{font-size:12px;color:var(--mut);margin:2px 2px 0;line-height:1.4}
-.cxw{position:relative;overflow:hidden;height:96px;margin:6px 0 10px;border-radius:12px;background:#111317;border:1px solid var(--ln)}.cxs{display:flex;height:100%;will-change:transform}.cxc{flex:0 0 80px;margin:6px 2px;border:2px solid;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden}.cxc small{font-size:9px;line-height:1.05;text-align:center;opacity:.85;max-height:20px;overflow:hidden;padding:0 3px}.cxm{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#ffd25a;box-shadow:0 0 10px #ffd25a}.cxwin{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px;border:2px solid;border-radius:14px;background:rgba(255,255,255,.04);animation:cxpop .4s ease-out}.cxwin b{font-size:17px}.cxwin small{opacity:.8}@keyframes cxpop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}.cxok{width:100%;margin-top:10px;padding:12px;border-radius:12px;border:0;background:#ffd25a;color:#222;font-weight:900;font-size:15px}.dboss{display:flex;gap:6px;align-items:stretch;margin:2px 0 6px}.dboss>span{font-size:12px;font-weight:800;opacity:.8;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center}.dboss button{flex:1;padding:8px 6px;border-radius:12px;border:2px solid var(--ln);background:var(--cell);color:var(--tx);font:inherit;font-weight:800;font-size:14px}.dboss button small{display:block;font-weight:600;font-size:11px;opacity:.75;margin-top:2px}.dboss button.on{border-color:#ff8a3a;background:#3a2418}.dpair{display:flex;gap:8px}.dpair .dcard{flex:1;margin:6px 0;padding:10px 11px}.dpair .dct{font-size:15px}
+.cxw{position:relative;overflow:hidden;height:96px;margin:6px 0 10px;border-radius:12px;background:#111317;border:1px solid var(--ln)}.cxs{display:flex;height:100%;will-change:transform}.cxc{flex:0 0 80px;margin:6px 2px;border:2px solid;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden}.cxc small{font-size:9px;line-height:1.05;text-align:center;opacity:.85;max-height:20px;overflow:hidden;padding:0 3px}.cxm{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#ffd25a;box-shadow:0 0 10px #ffd25a}.cxwin{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px;border:2px solid;border-radius:14px;background:rgba(255,255,255,.04);animation:cxpop .4s ease-out}.cxwin b{font-size:17px}.cxwin small{opacity:.8}@keyframes cxpop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}.cxok{width:100%;margin-top:10px;padding:12px;border-radius:12px;border:0;background:#ffd25a;color:#222;font-weight:900;font-size:15px}.mpin{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--ln);background:#0d0e10;color:#fff;font:700 16px Inter,sans-serif;padding:0 12px;box-sizing:border-box}.mpop{display:flex;gap:8px}.mpop button{flex:1;padding:10px 6px;border-radius:12px;border:2px solid var(--ln);background:var(--cell);color:var(--tx);font:inherit;font-weight:800;font-size:14px}.mpop button small{display:block;font-weight:600;font-size:11px;opacity:.75}.mpop button.on{border-color:#7ad7ff;background:#1c2b34}.mpsv{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}.mpsr{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--ln);background:var(--cell);color:var(--tx);font:inherit}.mpsr b{display:block;font-size:15px}.mpsr small{font-size:12px;opacity:.75}.mpsr i{font-style:normal;font-weight:800;font-size:13px;opacity:.7;white-space:nowrap}.mpsr i.ok{color:#7ee08a;opacity:1}.mpsr.off{opacity:.45}.dboss{display:flex;gap:6px;align-items:stretch;margin:2px 0 6px}.dboss>span{font-size:12px;font-weight:800;opacity:.8;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center}.dboss button{flex:1;padding:8px 6px;border-radius:12px;border:2px solid var(--ln);background:var(--cell);color:var(--tx);font:inherit;font-weight:800;font-size:14px}.dboss button small{display:block;font-weight:600;font-size:11px;opacity:.75;margin-top:2px}.dboss button.on{border-color:#ff8a3a;background:#3a2418}.dpair{display:flex;gap:8px}.dpair .dcard{flex:1;margin:6px 0;padding:10px 11px}.dpair .dct{font-size:15px}
 #zsHud{display:inline-block;margin-top:4px;font-size:11px;font-weight:800;color:#fff;background:rgba(20,20,20,.72);border:1px solid #c8a040;border-radius:6px;padding:2px 7px}
 #zsHud.hide{display:none}
 .wkp{display:flex;flex-direction:column;height:min(760px,100%);overflow:hidden}.wkp .ph{flex:none}
@@ -341,7 +341,7 @@ h1{font:800 clamp(30px,8vw,44px)/1.05 Inter,sans-serif;letter-spacing:-.03em;mar
 <div id="hub" class="ov hide">
  <div id="hRoom"></div>
  <div class="hubw">
-  <div class="ph"><b>🏚️ Esconderijo</b><span style="display:flex;gap:6px"><button class="sbtn" id="mpB">👥 Amigos</button><button class="sbtn" id="hOpt" aria-label="Opções">⚙️</button><button class="sbtn" id="hName">👤 <span id="hNameT"></span> ✏️</button></span></div>
+  <div class="ph"><b>🏚️ Esconderijo</b><span style="display:flex;gap:6px"><button class="sbtn" id="mpB">🌐 Servidores</button><button class="sbtn" id="hOpt" aria-label="Opções">⚙️</button><button class="sbtn" id="hName">👤 <span id="hNameT"></span> ✏️</button></span></div>
   <div id="hStats" style="font-size:12px;opacity:.75;margin-top:-6px"></div>
   <div class="tp tp-sala" id="hHome"></div>
   <div class="tp tp-eq">
@@ -4711,7 +4711,7 @@ function drawName(x,y,n,col){if(!n)return;cx.font='800 12px Inter,sans-serif';cx
 
 // ---------- multiplayer (salas com amigos, Supabase Realtime) ----------
 const MPURL=location.hostname==='localhost'&&location.hash==='#debug'?'ws://localhost:8766/x':'wss://jufptrlmwkietilgiexh.supabase.co/realtime/v1/websocket',MPKEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp1ZnB0cmxtd2tpZXRpbGdpZXhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA4ODA2OTMsImV4cCI6MjEwNjQ1NjY5M30.aRw6tHMJ4S6ePOj5zKFxGB1WjOwEIpN2PR4d-KegoU8';
-const MP={ws:null,room:null,id:Math.random().toString(36).slice(2,10),ok:false,ref:1,hb:null,peers:{},sendT:0,hiT:0,bul:[],retry:0,want:false};
+const MP={ui:'list',cfg:null,ws:null,room:null,id:Math.random().toString(36).slice(2,10),ok:false,ref:1,hb:null,peers:{},sendT:0,hiT:0,bul:[],retry:0,want:false};
 const MPCOL=['#7ad7ff','#ffb35a','#d68bff','#ff7a9a'];
 function mpTopic(){return'realtime:svio-'+MP.room;}
 function mpRaw(o){if(MP.ws&&MP.ws.readyState===1){o.ref=String(MP.ref++);MP.ws.send(JSON.stringify(o));}}
@@ -4722,7 +4722,7 @@ function mpFlush(){const Q=MP.q;if(!Q||!Q.length||!MP.ok)return;MP.q=[];
  // divide em pacotes para não passar o limite de tamanho
  let b=[],n=0;const out=()=>{if(b.length)mpRaw({topic:mpTopic(),event:'broadcast',payload:{type:'broadcast',event:'pk',payload:{id:MP.id,b}}});b=[];n=0;};
  for(const e of Q){const l=JSON.stringify(e[1]).length;if(n+l>90000)out();b.push(e);n+=l;}out();}
-function mpConnect(room){mpLeave(true);MP.room=room;MP.want=true;MP.peers={};try{localStorage.setItem('sv_room',room);}catch(e){}
+function mpConnect(room,cfg){mpLeave(true);MP.jt=performance.now();if(cfg!==undefined)MP.cfg=cfg;MP.room=room;MP.want=true;MP.peers={};try{localStorage.setItem('sv_room',room);localStorage.setItem('sv_rcfg',JSON.stringify(MP.cfg||null));}catch(e){}
  let ws;try{ws=new WebSocket(MPURL+'?apikey='+MPKEY+'&vsn=1.0.0');}catch(e){toast('❌ Não foi possível ligar');return;}
  MP.ws=ws;mpUI();
  ws.onopen=()=>{if(MP.ws!==ws)return;MP.retry=0;mpRaw({topic:mpTopic(),event:'phx_join',payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},private:false},access_token:MPKEY}});
@@ -4733,18 +4733,19 @@ function mpConnect(room){mpLeave(true);MP.room=room;MP.want=true;MP.peers={};try
  ws.onclose=()=>{if(MP.ws!==ws)return;MP.ok=false;clearInterval(MP.hb);mpUI();if(MP.want&&MP.room&&MP.retry<6){MP.retry++;setTimeout(()=>{if(MP.want&&MP.room)mpConnect(MP.room);},1500*MP.retry);}};
  ws.onerror=()=>{};}
 function mpLeave(quiet){MP.want=false;if(MP.ok&&!quiet){mpSend('bye',{n:mpName()});mpFlush();}MP.q=[];const ow=MP.ws;MP.ws=null;if(ow){try{ow.close();}catch(e){}}MP.ok=false;clearInterval(MP.hb);
- if(!quiet){MP.room=null;MP.peers={};try{localStorage.removeItem('sv_room');}catch(e){}mpUI();}}
+ if(!quiet){MP.room=null;MP.cfg=null;MP.ui='list';MP.peers={};try{localStorage.removeItem('sv_room');localStorage.removeItem('sv_rcfg');}catch(e){}mpUI();}}
 function mpName(){return(PROF&&PROF.name)||'Sobrevivente';}
 function mpVer(q,p){const pv=+p.v||0;q.v=pv;if(pv===GV||q.vw===pv)return;q.vw=pv;const nm=q.n||'O teu amigo';toast(`⚠️ Tu e ${nm} têm versões diferentes do jogo: fechem os dois a app e voltem a abrir para jogarem juntos`);sfx('beep');if(state==='hub')mpUI();}
 function mpSameV(q){return q&&q.v===GV;}
-function mpHi(){mpSend('hi',{v:GV,n:mpName(),raid:inRaid()?seed:0,hd:inRaid()?HARD:0,md:inRaid()?ZS:0});}
+function mpHi(){mpSend('hi',{cf:MP.cfg,v:GV,n:mpName(),raid:inRaid()?seed:0,hd:inRaid()?HARD:0,md:inRaid()?ZS:0});}
 function mpCol(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))|0;return MPCOL[Math.abs(h)%MPCOL.length];}
 function mpOn(ev,p){if(ev==='pk'){if(!Array.isArray(p.b))return;for(const e of p.b.slice(0,160)){if(Array.isArray(e)&&typeof e[0]==='string'&&e[1]&&typeof e[1]==='object'){e[1].id=p.id;try{mpOn(e[0],e[1]);}catch(er){}}}return;}
  if(!p.id||p.id===MP.id)return;let q=MP.peers[p.id];
- if(typeof p.id!=='string'||p.id.length>12)return;if(!q){if(Object.keys(MP.peers).length>=3&&ev!=='bye')return;q=MP.peers[p.id]={id:p.id,n:cleanName(p.n)||'?',seen:0,x:0,y:0,tx:0,ty:0,ang:0,hp:100,mh:100,raid:0,col:mpCol(p.id),eq:{},act:1,swing:0,flash:0,hurt:0,aimT:0,mvT:0,r:15,toolT:0};
+ if(typeof p.id!=='string'||p.id.length>12)return;if(!q){if(Object.keys(MP.peers).length>=mpMax()-1&&ev!=='bye'){if(MP.jt&&MP.cfg&&performance.now()-MP.jt<8000){MP.jt=0;toast('🚫 Essa sala está cheia ('+mpMax()+'/'+mpMax()+')');setTimeout(()=>mpLeave(),0);}return;}q=MP.peers[p.id]={id:p.id,n:cleanName(p.n)||'?',seen:0,x:0,y:0,tx:0,ty:0,ang:0,hp:100,mh:100,raid:0,col:mpCol(p.id),eq:{},act:1,swing:0,flash:0,hurt:0,aimT:0,mvT:0,r:15,toolT:0};
   if(ev!=='bye')toast('👋 '+(p.n||'Um amigo')+' entrou na sala');}
  q.seen=performance.now();if(p.n&&typeof p.n==='string')q.n=cleanName(p.n); // (o 'n' dos tiros nos zombies é o id do zombie, não o nome)
- if(ev==='hi'||ev==='st')mpVer(q,p);
+ if(ev==='hi'||ev==='st'){mpVer(q,p);const cf=p.cf&&mpCfgClean(p.cf);if(cf&&!MP.cfg)MP.cfg=cf;
+  if(cf&&MP.jt&&performance.now()-MP.jt<8000&&Object.keys(MP.peers).length>=cf.max){MP.jt=0;toast('🚫 Essa sala está cheia ('+cf.max+'/'+cf.max+')');mpLeave();return;}}
  // com versões diferentes o mapa não é igual: o mundo (objetos, zombies, baús) dessa pessoa é ignorado
  if(!mpSameV(q)&&ev!=='hi'&&ev!=='st'&&ev!=='bye'&&ev!=='chat'&&ev!=='pg')return;
  if(ev==='zw'){zsOnW(p);return;}
@@ -4777,7 +4778,7 @@ function mpTick(dt){if(!MP.room){MP.role='';return;}const now=performance.now();
    const st={s:seed,x:Math.round(P.x),y:Math.round(P.y),a:+P.ang.toFixed(2),hp:Math.ceil(Math.max(0,P.hp)),dn:P.down?Math.ceil(P.downT):0,am:P.aimT>0?1:0};
    const gear={n:mpName(),mh:P.maxhp,ar:P.eq.armadura&&P.eq.armadura.id,cp:P.eq.capacete&&P.eq.capacete.id,mo:P.eq.mochila&&P.eq.mochila.id,rr:gearRar(P.eq),w:it&&durOf(it)>0?it.id:null,wm:it&&it.mods?Object.fromEntries(Object.entries(it.mods).map(([k,m])=>[k,{id:m.id}])):null},gk=JSON.stringify(gear);
    MP.gT=(MP.gT||0)-.15;if(gk!==MP.gk||MP.gT<=0){MP.gk=gk;MP.gT=3;Object.assign(st,gear);}
-   st.hd=HARD;st.md=ZS;st.v=GV;st.ra=Math.round((Date.now()-(MP.rt||Date.now()))/1000);mpSend('st',st);}}
+   st.hd=HARD;st.md=ZS;st.v=GV;st.cf=MP.cfg;st.ra=Math.round((Date.now()-(MP.rt||Date.now()))/1000);mpSend('st',st);}}
  else{MP.hiT-=dt;if(MP.hiT<=0){MP.hiT=2;mpHi();}}
  for(const k in MP.peers){const q=MP.peers[k];q.ex=(q.ex||0)+dt;if(q.vx&&q.ex<.16){q.tx+=q.vx*dt;q.ty+=q.vy*dt;}const f=Math.min(1,dt*10);q.x+=(q.tx-q.x)*f;q.y+=(q.ty-q.y)*f;q.swing=Math.max(0,q.swing-dt);q.flash=Math.max(0,q.flash-dt);q.aimT=Math.max(0,q.aimT-dt);}
  for(const b of MP.bul){b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt;const tx=b.x/TS|0,ty=b.y/TS|0;if(tx<0||ty<0||tx>=W||ty>=HT||tiles[ty*W+tx]===T.WALL||tiles[ty*W+tx]===T.ROCK)b.l=0;}
@@ -4796,25 +4797,69 @@ function mpMini(c,k,ox,oy,full){for(const q of mpPeersHere()){c.fillStyle=q.col;
   else{const x=clamp((q.x/TS-ox)*k,4,106),y=clamp((q.y/TS-oy)*k,4,106);c.beginPath();c.arc(x,y,3.2,0,7);c.fill();c.strokeStyle='#000';c.lineWidth=1;c.stroke();}}}
 function mpRaidSeed(){const L=Object.values(MP.peers).filter(q=>q.raid);return L.length?L[0].raid:0;}
 function mpNewCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=A[Math.floor(Math.random()*A.length)];return s;}
-function mpUI(){const b=$('mpB');if(b)b.innerHTML=MP.room?`👥 ${MP.room} · ${1+Object.keys(MP.peers).length}`:'👥 Amigos';if(b)b.classList.toggle('on',!!MP.room);
- const p=$('mpP');if(!p||p.classList.contains('hide'))return;let h=`<div class="ph"><b>👥 Jogar com amigos</b><button class="xb" data-mx="1">✕</button></div>`;
- if(!MP.room){h+=`<div class="bd">Cria uma sala e partilha o código, ou entra na sala de um amigo. Até 4 jogadores.</div>
-  <button class="big" data-mc="1" style="width:100%">➕ Criar sala</button><div class="bsec">Entrar numa sala</div>
-  <div style="display:flex;gap:8px"><input id="mpI" maxlength="5" placeholder="CÓDIGO" autocomplete="off" style="flex:1;min-height:50px;border-radius:12px;border:1px solid var(--ln);background:#0d0e10;color:#fff;font:800 20px Inter,sans-serif;text-align:center;letter-spacing:.15em;text-transform:uppercase"><button class="big" data-mj="1" style="margin:0">Entrar</button></div>`;}
- else{const L=Object.values(MP.peers);h+=`<div class="bd" style="text-align:center">Código da sala<div style="font:900 34px Inter,sans-serif;letter-spacing:.2em;margin:4px 0">${MP.room}</div>${MP.ok?'<span style="color:#7ee08a">● Ligado</span>':'<span style="color:#ffb35a">● A ligar…</span>'}</div>
-  <div class="bsec">Jogadores (${1+L.length}/4)</div>
+function mpUI(){const b=$('mpB');if(b)b.innerHTML=MP.room?`🌐 ${MP.cfg?MP.cfg.n:MP.room} · ${1+Object.keys(MP.peers).length}/${mpMax()}`:'🌐 Servidores';if(b)b.classList.toggle('on',!!MP.room);
+ const p=$('mpP');if(!p||p.classList.contains('hide'))return;let h=`<div class="ph"><b>🌐 Servidores</b><button class="xb" data-mx="1">✕</button></div>`;
+ if(!MP.room&&MP.ui==='create'){const nm=MP.dn||('Sala do '+mpName()),pub=MP.dp!==0,mx=MP.dm||4;
+  h+=`<div class="bsec">Nome da sala</div><input id="mpN" maxlength="22" value="${cleanRoomName(nm)}" autocomplete="off" class="mpin">
+  <div class="bsec">Quem pode entrar</div><div class="mpop"><button data-mpub="1" class="${pub?'on':''}">🌐 Pública<small>Aparece na lista</small></button><button data-mpub="0" class="${pub?'':'on'}">🔒 Privada<small>Só com código</small></button></div>
+  <div class="bsec">Máximo de jogadores</div><div class="mpop">${[2,3,4].map(n=>`<button data-mmax="${n}" class="${mx===n?'on':''}">${n}</button>`).join('')}</div>
+  <button class="big" data-mc="1" style="width:100%;margin-top:12px">➕ Criar sala</button><button class="big" data-mback="1" style="width:100%;background:#2a2c31;color:#e8e8e8">Voltar</button>`;}
+ else if(!MP.room&&MP.ui==='code'){h+=`<div class="bd">Escreve o código da sala (para salas privadas ou para combinares com um amigo).</div>
+  <div style="display:flex;gap:8px"><input id="mpI" maxlength="5" placeholder="CÓDIGO" autocomplete="off" class="mpin" style="flex:1;font:800 20px Inter,sans-serif;text-align:center;letter-spacing:.15em;text-transform:uppercase"><button class="big" data-mj="1" style="margin:0">Entrar</button></div>
+  <button class="big" data-mback="1" style="width:100%;background:#2a2c31;color:#e8e8e8;margin-top:10px">Voltar</button>`;}
+ else if(!MP.room){const R=Object.values(LOB.list).sort((x,y)=>(y.v===GV)-(x.v===GV)||(x.n>=x.cf.max)-(y.n>=y.cf.max)||y.n-x.n);
+  h+=`<div class="bsec">Salas públicas ${LOB.ok?`<small style="opacity:.7">· ${R.length}</small>`:'<small style="opacity:.7">· a procurar…</small>'}</div><div class="mpsv">`+
+  (R.length?R.map(r=>{const full=r.n>=r.cf.max,bad=r.v!==GV,dis=full||bad;const what=r.w?(r.md?'☣️ Cenário'+(r.bk?' · '+(r.bk==='brut'?'Brutamontes':'Colosso'):''):'🌍 Mundo')+(r.hd?' · Difícil':'')+' · no mundo':'🏚️ no esconderijo';
+   return`<button class="mpsr${dis?' off':''}" data-mjr="${r.c}"${dis?' disabled':''}><span><b>${r.cf.n}</b><small>${what}${bad?' · ⚠️ versão diferente':''}</small></span><i class="${full?'':'ok'}">${r.n}/${r.cf.max}${full?' cheia':''}</i></button>`;}).join(''):`<div class="bd" style="text-align:center;opacity:.75">${LOB.ok?'Ainda não há salas públicas. Cria uma!':'A procurar salas…'}</div>`)+`</div>
+  <div class="mpop" style="margin-top:10px"><button data-mnew="1">➕ Criar sala</button><button data-mcode="1">🔒 Entrar com código</button></div>`;}
+ else{const L=Object.values(MP.peers);h+=`<div class="bd" style="text-align:center"><b style="font-size:17px">${MP.cfg?MP.cfg.n:'Sala'}</b> ${MP.cfg?(MP.cfg.pub?'<small>· 🌐 Pública</small>':'<small>· 🔒 Privada</small>'):''}<br>Código<div style="font:900 34px Inter,sans-serif;letter-spacing:.2em;margin:4px 0">${MP.room}</div>${MP.ok?'<span style="color:#7ee08a">● Ligado</span>':'<span style="color:#ffb35a">● A ligar…</span>'}</div>
+  <div class="bsec">Jogadores (${1+L.length}/${mpMax()})</div>
   <div class="mpl"><span style="color:#bff0c0">● ${mpName()} (tu)</span>${L.map(q=>`<span style="color:${q.col}">● ${q.n}<small>${q.raid?' · no mundo':' · no esconderijo'}${q.v!=null&&q.v!==GV?' · ⚠️ versão diferente':''}</small></span>`).join('')}</div>
-  <div class="bd" style="opacity:.75">${mpRaidSeed()?'Um amigo já está no mundo: ao tocar em <b>Jogar</b> vais ter com ele (no mesmo modo).':'Quem entrar primeiro no mundo escolhe o mapa; os outros vão ter ao mesmo mundo.'}</div>
+  <div class="bd" style="opacity:.75">${mpRaidSeed()?'Alguém da sala já está no mundo: ao tocar em <b>Jogar</b> vais ter com ele (no mesmo modo).':'Quem entrar primeiro no mundo escolhe o mapa; os outros vão ter ao mesmo mundo.'}</div>
   <button class="big" data-ml="1" style="width:100%;background:#3a2a2a;color:#ffb0a8">Sair da sala</button>`;}
  p.firstElementChild.innerHTML=h;}
-function mpOpen(){$('mpP').classList.remove('hide');mpUI();}
+// ---------- Servidores: lista de salas públicas (canal de lobby na mesma ligação Supabase) ----------
+// Cada sala pública anuncia-se a cada 4 s (só um membro: o de id mais baixo). Salas privadas nunca aparecem.
+const LOB={ws:null,ok:false,list:{},hb:null,adT:0,key:''};
+function cleanRoomName(n){return String(n||'').replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,22);}
+function mpCfgClean(c){if(!c||typeof c!=='object')return null;return{n:cleanRoomName(c.n)||'Sala',max:clamp(Math.round(+c.max||4),2,4),pub:c.pub?1:0};}
+function mpMax(){return(MP.cfg&&MP.cfg.max)||4;}
+function mpOwner(){const ids=[MP.id,...Object.values(MP.peers).filter(mpSameV).map(q=>q.id)];return ids.sort()[0]===MP.id;}
+function lobRaw(o){if(LOB.ws&&LOB.ws.readyState===1){o.ref=String(MP.ref++);try{LOB.ws.send(JSON.stringify(o));}catch(e){}}}
+function lobSend(ev,pl){if(LOB.ok)lobRaw({topic:'realtime:svio-lobby',event:'broadcast',payload:{type:'broadcast',event:ev,payload:pl}});}
+function lobOpen(){if(LOB.ws&&LOB.ws.readyState<2)return;let ws;try{ws=new WebSocket(MPURL+'?apikey='+MPKEY+'&vsn=1.0.0');}catch(e){return;}LOB.ws=ws;LOB.ok=false;
+ ws.onopen=()=>{if(LOB.ws!==ws)return;lobRaw({topic:'realtime:svio-lobby',event:'phx_join',payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},private:false},access_token:MPKEY}});
+  clearInterval(LOB.hb);LOB.hb=setInterval(()=>lobRaw({topic:'phoenix',event:'heartbeat',payload:{}}),25000);};
+ ws.onmessage=ev=>{if(LOB.ws!==ws)return;let m;try{m=JSON.parse(ev.data);}catch(e){return;}
+  if(m.event==='phx_reply'&&m.topic==='realtime:svio-lobby'&&!LOB.ok){if(m.payload&&m.payload.status==='ok'){LOB.ok=true;LOB.adT=0;if(!MP.room)lobSend('q',{});}return;}
+  if(m.event!=='broadcast'||!m.payload)return;const e=m.payload.event,p=m.payload.payload||{};
+  if(e==='q'){LOB.adT=0;return;}
+  if(e==='ad'){const c=String(p.c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(c.length<4||c===MP.room)return;const cf=mpCfgClean(p.cf);if(!cf||!cf.pub)return;
+   LOB.list[c]={c,cf,n:clamp(+p.n||1,1,4),w:p.w?1:0,md:p.md?1:0,bk:p.bk==='brut'?'brut':p.bk==='colosso'?'colosso':'',hd:p.hd?1:0,v:+p.v||0,t:performance.now()};}};
+ ws.onclose=()=>{if(LOB.ws===ws){LOB.ws=null;LOB.ok=false;clearInterval(LOB.hb);}};ws.onerror=()=>{};}
+function lobClose(){const w=LOB.ws;LOB.ws=null;LOB.ok=false;clearInterval(LOB.hb);if(w){try{w.close();}catch(e){}}}
+function lobAdvertising(){return!!(MP.room&&MP.ok&&MP.cfg&&MP.cfg.pub&&mpOwner());}
+function lobBrowsing(){const p=$('mpP');return!!(p&&!p.classList.contains('hide')&&!MP.room);}
+function lobAd(){const L=Object.values(MP.peers).filter(mpSameV),rq=L.find(q=>q.raid);const me=inRaid();
+ lobSend('ad',{c:MP.room,cf:MP.cfg,n:1+L.length,w:me||rq?1:0,md:me?ZS:rq?rq.md||0:0,hd:me?HARD:rq?rq.hd||0:0,bk:me&&ZS&&ZSS?ZSS.bk:'',v:GV});}
+setInterval(()=>{try{const need=lobBrowsing()||lobAdvertising();if(need)lobOpen();else if(LOB.ws)lobClose();
+ if(lobAdvertising()&&LOB.ok&&performance.now()-LOB.adT>4000){LOB.adT=performance.now();lobAd();}
+ const now=performance.now();for(const c in LOB.list)if(now-LOB.list[c].t>12000)delete LOB.list[c];
+ if(lobBrowsing()&&MP.ui==='list'){const k=Object.values(LOB.list).map(r=>r.c+r.n+r.w+r.md+r.hd+r.bk).sort().join('|')+LOB.ok;if(k!==LOB.key){LOB.key=k;mpUI();}}}catch(e){}},1000);
+function mpOpen(){if(!MP.room)MP.ui='list';$('mpP').classList.remove('hide');LOB.key='';mpUI();if(!MP.room){lobOpen();if(LOB.ok)lobSend('q',{});}}
 $('mpP').addEventListener('click',e=>{const t=e.target;if(t.id==='mpP'||t.closest('[data-mx]')){$('mpP').classList.add('hide');return;}
- if(t.closest('[data-mc]')){if(!PROF.name){askName(()=>mpConnect(mpNewCode()));return;}mpConnect(mpNewCode());}
- else if(t.closest('[data-mj]')){const c=($('mpI').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Escreve o código da sala');return;}if(!PROF.name){askName(()=>mpConnect(c));return;}mpConnect(c);}
+ if(t.closest('[data-mnew]')){MP.ui='create';MP.dn=null;sfx('ui');mpUI();return;}
+ if(t.closest('[data-mcode]')){MP.ui='code';sfx('ui');mpUI();return;}
+ if(t.closest('[data-mback]')){MP.ui='list';sfx('ui');mpUI();return;}
+ {const x=t.closest('[data-mpub]');if(x){MP.dn=$('mpN')?$('mpN').value:MP.dn;MP.dp=+x.dataset.mpub;mpUI();return;}}
+ {const x=t.closest('[data-mmax]');if(x){MP.dn=$('mpN')?$('mpN').value:MP.dn;MP.dm=+x.dataset.mmax;mpUI();return;}}
+ {const x=t.closest('[data-mjr]');if(x&&!x.disabled){const r=LOB.list[x.dataset.mjr];if(!r)return;if(r.n>=r.cf.max){toast('A sala está cheia');return;}const go=()=>mpConnect(r.c,r.cf);if(!PROF.name){askName(go);return;}go();return;}}
+ if(t.closest('[data-mc]')){const cf={n:cleanRoomName(($('mpN')&&$('mpN').value)||'')||('Sala do '+mpName()),max:MP.dm||4,pub:MP.dp===0?0:1};const go=()=>mpConnect(mpNewCode(),cf);if(!PROF.name){askName(go);return;}go();}
+ else if(t.closest('[data-mj]')){const c=($('mpI').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Escreve o código da sala');return;}if(!PROF.name){askName(()=>mpConnect(c,null));return;}mpConnect(c,null);}
  else if(t.closest('[data-ml]'))mpLeave();});
 $('mpB').onclick=()=>{sfx('ui');mpOpen();};
 if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&MP.room&&(!MP.ws||MP.ws.readyState>1)){MP.retry=0;mpConnect(MP.room);}});
-try{const r=localStorage.getItem('sv_room');if(r)setTimeout(()=>mpConnect(r),1200);}catch(e){}
+try{const r=localStorage.getItem('sv_room');let c=null;try{c=mpCfgClean(JSON.parse(localStorage.getItem('sv_rcfg')||'null'));}catch(e){}if(r)setTimeout(()=>mpConnect(r,c),1200);}catch(e){}
 
 // ---------- multiplayer: zombies partilhados (o anfitrião simula, os outros recebem) ----------
 MP.role='';MP.hitBy=null;MP.fx=0;MP.fxMine=false;MP.zsT=0;
