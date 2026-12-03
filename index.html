@@ -3825,7 +3825,7 @@ function diffOpen(){const js=MP.room?mpRaidSeed():0;
  if(js){const q=Object.values(MP.peers).find(q=>q.raid===js);startRaid(q&&q.hd?1:0,q&&q.md?(q.md===2?2:1):0);return;}
  const ok=hardOk(),zok=zsHardOk(),bok=bsHardOk(),bw=PROF.stats.bsw||0,lm=PROF.mode|0,ld=PROF.diff===1?1:0,n=PROF.stats.hextr||0,zw=PROF.stats.zsw||0;
  const card=(m,d,t,ico,lines,dis)=>`<button class="dcard${d?' dhard':''}${lm===m&&ld===d&&!dis?' dsel':''}" data-m="${m}" data-d="${d}"${dis?' disabled':''}><div class="dct">${ico} ${t}</div>${lines.map(l=>`<div class="dcl">${l}</div>`).join('')}</button>`;
- $('diffL').innerHTML=`<button class="sbtn mpjb${MP.room?' on':''}" id="mpB">${mpBtnTxt()}<small>${MP.room?'Toca para ver a sala':'Joga com amigos: entra numa sala ou cria a tua'}</small></button>`+chkHTML()+'<div class="dsec">🚁 Extração</div><div class="dsub">Mundo aberto: apanha loot e sai por uma zona de extração.</div><div class="dpair">'+
+ $('diffL').innerHTML=`<button class="sbtn mpjb${MP.room?' on':''}" id="mpB">${mpBtnTxt()}<small>${MP.room?'Toca para ver a sala':'Joga com amigos: entra numa sala ou cria a tua'}</small></button>`+'<div class="dsec">🚁 Extração</div><div class="dsub">Mundo aberto: apanha loot e sai por uma zona de extração.</div><div class="dpair">'+
   card(0,0,'Normal','🧟',['Zombies, loot e hordas normais.'])+
   card(0,1,'Difícil','💀',ok?['Zombies mais fortes, loot melhor','Caixa de bónus ao extrair',n?`Extraíste ${n}× no difícil`:'']:[`🔒 ${PROF.stats.extr||0} de ${HARD_UNLOCK} extrações`],!ok)+'</div>'+
   '<div class="dsec">☣️ Cenário Zombie</div><div class="dsub">4 zonas em linha com hordas e portões, e um boss no fim. Sem fome nem sede. Se morreres perdes o que levaste, mas o loot é muito bom.</div><div class="dpair">'+
