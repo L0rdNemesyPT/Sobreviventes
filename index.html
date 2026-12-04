@@ -259,6 +259,37 @@ h1{font:800 clamp(30px,8vw,44px)/1.05 Inter,sans-serif;letter-spacing:-.03em;mar
 #exBox i{display:block;height:5px;background:#9fe8a8;border-radius:3px;margin-top:7px}
 #fullmap canvas{width:min(92vw,92vh);height:min(92vw,92vh);image-rendering:pixelated;border:1px solid var(--ln2);border-radius:18px}
 .ie{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin:-3px 1px 0}.ie>span{display:block}
+
+/* ===== TEMA "ARSENAL": metal escuro + dourado (estilo do menu Aprimorar) — só aparência, nada de lógica ===== */
+:root{--gold:#e8b74a;--gold2:#ffe07a;--gln:rgba(232,183,74,.28);--ln:rgba(232,183,74,.16);--cell:rgba(255,255,255,.05)}
+.panel,#hBar{background:repeating-linear-gradient(135deg,#ffffff05 0 6px,transparent 6px 12px),radial-gradient(130% 55% at 50% 0%,rgba(74,58,28,.55),transparent 70%),rgba(20,20,23,.94);border:1px solid var(--gln);box-shadow:0 20px 60px rgba(0,0,0,.55),inset 0 1px 0 #ffffff12}
+#hBar{border-width:1px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.5),inset 0 1px 0 #ffe07a33}
+.hubw{background:repeating-linear-gradient(135deg,#ffffff04 0 6px,transparent 6px 12px),radial-gradient(130% 40% at 50% 0%,rgba(74,58,28,.45),transparent 70%)}
+.ph b{color:#ffe9b8;text-shadow:0 0 14px #e8a52044}
+.sec>span:first-child,.dsec,.wkst{border-left:3px solid var(--gold);padding-left:8px;line-height:1.25}
+.bsec{color:var(--gold2);opacity:.9}
+.hcard,.dcard,.wkw,.wkg,.scd,.mpjb{background:linear-gradient(180deg,#26231e,#1a1a1d);border:1px solid var(--gln);box-shadow:inset 0 1px 0 #ffffff0d,0 2px 8px #0006}
+.dcard{border-width:2px}.dcard.dsel,.wkw.on{box-shadow:0 0 0 2px var(--gold),0 0 16px #e8a52044;border-color:var(--gold)}
+.dcard.dhard{background:linear-gradient(160deg,#3a1512,#1c0f0f);border-color:#7a2a22}
+.hcard .he{width:42px;height:42px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#0007;border:1px solid var(--gln);box-shadow:inset 0 0 10px #000a}
+.hcard.w{border-color:#ffb02e88;background:linear-gradient(180deg,#33270f,#1d1a14)}
+.mini,.acts button,.mp button,.xb,.chip,.scb button,#hKit,#build .bhd button,#bConf button{background:linear-gradient(#34353b,#232429);border:1px solid #ffffff1c;box-shadow:0 2px 0 #0009,inset 0 1px 0 #ffffff14;color:var(--tx)}
+.mini:active,.acts button:active,.xb:active{transform:translateY(1px);box-shadow:0 1px 0 #0009}
+.mini.go,.mini[data-hb],.big,#hGo,.brc button,.bup,.acts button.p,#bConf button.p,.scgo,.scall{background:linear-gradient(#ffe48a,#e8a520)!important;color:#1a1200!important;border:0!important;font-weight:800;box-shadow:0 3px 0 #8a5a10,0 0 14px #ffb84033,inset 0 1px 0 #fff6!important}
+.mini.go:active,.big:active,#hGo:active,.brc button:active,.bup:active,.acts button.p:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5a10!important}
+.brc button:disabled,.bup:disabled,.scall:disabled,.big:disabled{filter:grayscale(1) brightness(.6);box-shadow:none!important}
+#hGo{font-weight:900;letter-spacing:.06em;font-size:17px}
+.scgo.warn,.scall.warn{background:linear-gradient(#ffcf7a,#e8892a)!important}
+.tabs button,.wkt button,.wkc button,.htabs{background:linear-gradient(#2c2d32,#202125);border-color:#ffffff1a}
+.tabs button.on,.htabs button.on,.wkt button.on,.wkc button.on{background:linear-gradient(#ffe48a,#e8a520)!important;color:#1a1200!important;border-color:transparent!important;box-shadow:0 0 10px #ffb84044}
+#hNav button.on{color:var(--gold2);background:linear-gradient(180deg,#e8a52026,#e8a52008);box-shadow:inset 0 -2px 0 var(--gold)}
+.sl{background:linear-gradient(#27272c,#1b1b1f);box-shadow:inset 0 0 8px #0008}
+.sl.sel{box-shadow:0 0 0 2px var(--gold2),0 0 12px #ffd45a66}
+.srch{background:#0006;border-color:var(--gln);box-shadow:inset 0 1px 4px #000a}
+.blv span{background:#0006;box-shadow:inset 0 0 3px #000}.blv span.on{background:linear-gradient(#ffe07a,#e8a520);box-shadow:0 0 6px #ffb84066}
+.bc{background:#0005;border-color:var(--gln)}
+.dc{background:radial-gradient(rgba(232,183,74,.12),transparent 70%)}
+#hStats{color:#e8d6a8}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
