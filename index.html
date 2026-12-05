@@ -1238,7 +1238,7 @@ function showStart(searching){
   c.textContent=r?(r.md?'Continuar · '+(r.md===2?'Cidade Sem Lei':'Cenário Zombie')+' (zona '+Math.min(4,((r.zss&&r.zss.c)|0)+1)+')':'Continuar · No mundo (dia '+(Math.floor(r.time/DAY)+1)+')'):'Continuar · Esconderijo';
   const st=bestSave.prof.stats;info.textContent=`${bestSave.prof.name?'👤 '+bestSave.prof.name+' · ':''}${st.extr} extrações · ${st.kills} zombies · ${new Date(bestSave.at).toLocaleString('pt-PT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`;}
  else{c.classList.add('hide');info.textContent=searching?'A procurar jogo guardado…':'Sem jogo guardado.';}
- $('play').textContent='Novo jogo';$('play').dataset.confirm='';}
+ $('play').textContent='Novo jogo';$('play').dataset.confirm='';$('play').classList.toggle('hide',!!bestSave||!!searching);}
 async function initSave(){
  for(const k of [KEY,KEY+'_bk']){try{const s=localStorage.getItem(k);if(!s)continue;const sv=normSave(JSON.parse(s));if(saveOk(sv)){bestSave=sv;if(k!==KEY)setTimeout(()=>toast('♻️ Save recuperado da cópia de segurança'),1500);break;}}catch(e){}}
  showStart(true);
@@ -4290,7 +4290,7 @@ $('cont').onclick=()=>{if(!bestSave)return;audioInit();goFull();$('start').class
    const r=bestSave.raid,p=PROF;try{if(r.P&&r.P.eq)for(const k in r.P.eq){const it=cleanIt(r.P.eq[k]);if(it)addTo(p.stash,it);}for(const it of [...(r.inv||[]),...((r.P&&r.P.qs)||[])]){const c=cleanIt(it);if(c)addTo(p.stash,c);}}catch(e2){}
    bestSave.raid=null;state='hub';enterHub();setTimeout(()=>toast('⚠️ O mundo guardado estava danificado. Os teus itens foram para o armazém.'),400);}}else{enterHub();if(bestSave.mapUp){bestSave.mapUp=0;setTimeout(()=>toast('🗺️ O mapa cresceu! Voltaste ao esconderijo com o que levavas.'),400);}}};
 $('play').onclick=()=>{const b=$('play');
- if(bestSave&&!b.dataset.confirm){b.dataset.confirm='1';b.textContent='Apagar tudo e começar do zero?';return;}
+ if(bestSave){b.classList.add('hide');return;} // quem já tem conta não pode recomeçar por engano
  audioInit();goFull();deleteSave();PROF=newProf();try{PROF.name=cleanName(localStorage.getItem('sv_name'))||'';}catch(e){}enterHub();askName();};
 $('again').onclick=()=>enterHub();$('toHub').onclick=()=>enterHub();
 
