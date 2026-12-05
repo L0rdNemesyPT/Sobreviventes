@@ -313,6 +313,7 @@ h1{font:800 clamp(30px,8vw,44px)/1.05 Inter,sans-serif;letter-spacing:-.03em;mar
 .cxC{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px 8px;border-radius:12px;border:2px solid #555;background:radial-gradient(120% 70% at 50% 0%,#2c2a24,#18181b 70%);text-align:center}
 .cxC .cxI{height:54px;display:flex;align-items:center}.cxC b{font-size:12px;line-height:1.2}.cxC small{font-size:10.5px}.cxC .mini{width:100%;margin-top:4px}
 .cxC em{position:absolute;top:5px;right:6px;font-style:normal;font-size:11px;font-weight:900;color:#ffe9b8}
+#bauAll:disabled{filter:grayscale(1) brightness(.6);box-shadow:none!important}.bauhr{display:flex;align-items:center;justify-content:space-between;gap:8px}.bauhr .mini{padding:6px 10px;font-size:12px}#bauP .panel{max-height:92vh;overflow:auto}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -360,7 +361,7 @@ h1{font:800 clamp(30px,8vw,44px)/1.05 Inter,sans-serif;letter-spacing:-.03em;mar
   <div id="det" class="hide"></div>
 </div></div>
 
-<div id="bauP" class="ov hide"><div class="panel"><div class="ph"><b id="bauN"></b><button class="xb" id="bauX">✕</button></div><div class="bauh">Toca num item da mochila para o meter no baú (máx. 12). Toca num item do baú para o tirar.</div><div id="bauS" class="bgrid"></div><div class="bauh">Mochila</div><div id="bauI" class="bgrid"></div><button id="bauGo" class="bgo">🎈 Enviar para o armazém</button></div></div>
+<div id="bauP" class="ov hide"><div class="panel"><div class="ph"><b id="bauN"></b><button class="xb" id="bauX">✕</button></div><div class="bauh">Toca num item da mochila para o meter no baú (máx. 36). Toca num item do baú para o tirar.</div><div id="bauS" class="bgrid"></div><div class="bauh bauhr"><span>Mochila</span><button id="bauAll" class="mini go">⬆️ Pôr tudo no baú</button></div><div id="bauI" class="bgrid"></div><button id="bauGo" class="bgo">🎈 Enviar para o armazém</button></div></div>
 <div id="trade" class="ov hide"><div class="panel"><div class="ph"><b id="trN"></b><button class="xb" id="trX">✕</button></div><div id="trL"></div></div></div>
 <div id="fullmap" class="ov hide"><canvas id="fm" width="240" height="240"></canvas><div id="fmHint" style="position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 24px);text-align:center;font:600 13px Inter,sans-serif;color:#ddd;pointer-events:none"></div></div>
 
@@ -1486,7 +1487,7 @@ function drawDebris(t,x,y,i){
 let baus=[],bauCur=null,ebul=[],bandT=25,bandSeen=-999;
 function placeBau(){let x=P.x+Math.cos(P.ang)*40,y=P.y+Math.sin(P.ang)*40;if(solidAt(x/TS|0,y/TS|0,true)){x=P.x;y=P.y+12;}
  const b={x,y,items:new Array(BAUC).fill(null),up:-1};baus.push(b);sfx('build',x,y);burst(x,y,'#9f9',10,90);return b;}
-const BAUC=12;// espaços do baú de extração
+const BAUC=36;// espaços do baú de extração (era 12)
 function bauFits(its){const tmp=PROF.stash.map(x=>x&&Object.assign({},x));for(const it of its)if(addTo(tmp,Object.assign({},it)))return false;return true;}
 function stashFree(){return PROF.stash.filter(x=>!x).length;}
 function openBauC(i,x,y){openBau({x,y,items:new Array(BAUC).fill(null),up:-1,tile:i});}
@@ -1498,7 +1499,11 @@ function renderBau(){const b=bauCur,n=b.items.filter(Boolean).length;
  const fr=Math.max(0,stashFree()-n);$('bauN').innerHTML=`${ie('bau',24)} Baú de Extração · ${n}/${BAUC}<small style="display:block;font-size:11.5px;font-weight:700;color:${fr?'var(--mut)':'#ff8a7a'}">📦 Armazém: ${fr?'ainda cabem '+fr+' ite'+(fr>1?'ns':'m'):'cheio! Não cabe mais nada'}</small>`;
  $('bauS').innerHTML=b.items.map((it,i)=>slotHTML(it,'',`data-bs="${i}"`)).join('');
  $('bauI').innerHTML=inv.map((it,i)=>slotHTML(it,'',`data-bi="${i}"`,false,i>=BASE_INV)).join('');
- $('bauGo').disabled=!n;}
+ $('bauGo').disabled=!n;$('bauAll').disabled=!inv.some(Boolean)||n>=BAUC;}
+function bauAll(){const b=bauCur;if(!b)return;let n=0,why='';
+ for(let i=0;i<inv.length;i++){const it=inv[i];if(!it)continue;const k=b.items.indexOf(null);if(k<0){why='o baú ficou cheio';break;}
+  if(!bauFits(b.items.filter(Boolean).concat([it]))){why='o armazém já não tem espaço';break;}b.items[k]=it;inv[i]=null;n++;}
+ if(n){sfx('clink');toast(`📦 ${n} ${n>1?'itens passados':'item passado'} para o baú${why?' ('+why+')':''}`);}else toast(why?'📦 Não deu: '+why:'A mochila está vazia');renderBau();}
 function sendBau(){const b=bauCur,its=b.items.filter(Boolean);if(!its.length)return;
  if(!bauFits(its)){toast('📦 O armazém está cheio: não cabe tudo. Tira alguns itens do baú ou liberta espaço no esconderijo');sfx('beep');return;}
  for(const it of its)addTo(PROF.stash,it);b.items=new Array(BAUC).fill(null);
@@ -1507,6 +1512,7 @@ function sendBau(){const b=bauCur,its=b.items.filter(Boolean);if(!its.length)ret
 $('bauP').addEventListener('click',e=>{
  if(e.target.id==='bauX'||e.target.id==='bauP'){closeBau();return;}
  if(e.target.id==='bauGo'){sendBau();return;}
+ if(e.target.id==='bauAll'){bauAll();return;}
  const b=bauCur;if(!b)return;const s1=e.target.closest('[data-bs]'),s2=e.target.closest('[data-bi]');
  if(s1){const i=+s1.dataset.bs,it=b.items[i];if(!it)return;const left=addItem(it);if(left){it.q=left;toast('Mochila cheia');}else b.items[i]=null;sfx('pickup');renderBau();}
  else if(s2){const i=+s2.dataset.bi,it=inv[i];if(!it)return;const k=b.items.indexOf(null);if(k<0){toast('O baú está cheio ('+BAUC+' itens)');return;}if(!bauFits(b.items.filter(Boolean).concat([it]))){toast('📦 O armazém está cheio: este item já não cabe');sfx('beep');return;}b.items[k]=it;inv[i]=null;sfx('clink');renderBau();}});
