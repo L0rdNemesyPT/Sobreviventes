@@ -1,5 +1,5 @@
 // Sobreviventes.io — funciona offline depois da primeira visita
-const V='sv-df848e82';
+const V='sv-57d52cdf';
 // ficheiros que não mudam (atlas tem o hash no nome): ficam numa cache própria e não voltam a ser descarregados a cada update
 const FILES=['atlas-itens0-bd11ebf4.webp', 'atlas-seres0-d2c7d348.webp', 'atlas-mundo0-8d032271.webp', 'atlas-neve0-3352d47f.webp', 'atlas-deserto0-041a5854.webp', 'atlas-wasteland0-f9776019.webp', 'atlas-itens1-4ca00a60.webp', 'atlas-bandidos1-bb548d38.webp', 'atlas-itens2-aedcb79f.webp', 'pave-4ccbb8c9.webp', 'ui-47d4980e.webp', 'room.jpg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'sfx/ak.mp3', 'sfx/auto.mp3', 'sfx/brk1.mp3', 'sfx/brk2.mp3', 'sfx/brk3.mp3', 'sfx/click.mp3', 'sfx/door.mp3', 'sfx/hammer.mp3', 'sfx/pickup.mp3', 'sfx/reload.mp3', 'sfx/shot.mp3', 'sfx/slash.mp3', 'sfx/stone1.mp3', 'sfx/stone2.mp3', 'sfx/stone3.mp3', 'sfx/wood.mp3', 'sfx/zg1.mp3', 'sfx/zg2.mp3', 'sfx/zg3.mp3', 'sfx/shotgun.mp3', 'sfx/sniper.mp3', 'sfx/sil.mp3', 'sfx/eat.mp3', 'sfx/drink.mp3', 'sfx/zip.mp3', 'sfx/zrun.mp3', 'sfx/heli.mp3', 'sfx/plane.mp3', 'sfx/zg4.mp3', 'sfx/zg5.mp3', 'sfx/zg6.mp3', 'sfx/zgh.mp3', 'sfx/zscr.mp3', 'sfx/bolt.mp3', 'sfx/boltrl.mp3', 'sfx/mp5.mp3', 'sfx/mp5rl.mp3', 'sfx/mexp.mp3', 'sfx/rain.mp3', 'sfx/hub.mp3'];
 const CORE=['./','index.html','manifest.webmanifest'],ST='sv-static';

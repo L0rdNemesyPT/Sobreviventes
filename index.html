@@ -1145,7 +1145,7 @@ function newGame(sv){
   target:null,path:[],stuck:0,toolT:0,toolIt:null,extT:0,ext:null,
   eq:{capacete:null,armadura:null,fones:null,arma1:{id:'faca',q:1},arma2:null}};
  inv=new Array(BASE_INV).fill(null);inv[0]={id:'maca',q:2};inv[1]={id:'agua',q:1};
- RS={dur:0,wk:{}};zs=[];bullets=[];items=[];parts=[];texts=[];clouds=[];regrow=[];baus=[];ebul=[];bandT=25;bauCur=null;
+ RS={dur:0,wk:{}};CAMO.x=CAMO.y=0;zs=[];bullets=[];items=[];parts=[];texts=[];clouds=[];regrow=[];baus=[];ebul=[];bandT=25;bauCur=null;
  animals=[];casings=[];fireVis=[];leaves=[];evs=[];evT=mr(180,300);bossT=90;pendBoom=[];drops=[];WX={k:'clear',t:mr(60,140),r:0,f:0,rT:0,fT:0,boltT:8};hitStop=0;
  decals=[];corpses=[];rings=[];lights=[];nades=[];chain=[];flashA=0;lastPhase=-1;lastThr=0;
  wood=0;stone=0;kills=0;time=DAY*.08;buildSel=null;curSett=-1;saveT=30;
@@ -4211,7 +4211,8 @@ function joyVis(){const on=!!(joy.ok&&joy.en&&P&&state==='play'),el=$('joy');if(
  if(on!==joy.vis){joy.vis=on;el.classList.toggle('hide',!on);}
  // com o menu de construção aberto o joystick sobe para ficar por cima da barra
  const bt=on&&buildSel?($('build').offsetHeight+12)+'px':'';if(bt!==joy.bt){joy.bt=bt;el.style.bottom=bt;}}
-function worldAt(sx,sy){return{x:P.x+(sx-VW/2)/ZOOM,y:P.y+(sy-VH/2)/ZOOM};}
+var CAMO={x:0,y:0};
+function worldAt(sx,sy){return{x:P.x+CAMO.x+(sx-VW/2)/ZOOM,y:P.y+CAMO.y+(sy-VH/2)/ZOOM};}
 function setTarget(t){P.target=t;t.rp=0;t.tries=0;P.stuck=0;repath();}
 function tapAt(sx,sy){
  if(state!=='play')return;
@@ -4481,8 +4482,14 @@ function update(dt){
  const opx=P.x,opy=P.y;
  if((mx||my)&&bq.length){bq=[];toast('Construção parada');renderBuild();}
  if(!mx&&!my&&act&&bq.length&&!P.target)bNext();
- if(mx||my){const l=Math.hypot(mx,my),sc=Math.min(1,l);P.target=null;P.path=[];move(P,mx/l*sc*spd*dt,my/l*sc*spd*dt,false);P.ang=Math.atan2(my,mx);}
- else if(act)runTarget(S,spd,dt);
+ const ease=.35+.65*(P.ramp||0); // arranca a 35% e chega à velocidade toda em ~0,15 s
+ if(mx||my){const l=Math.hypot(mx,my),sc=Math.min(1,l);P.target=null;P.path=[];P.vx=mx/l*sc*spd*ease;P.vy=my/l*sc*spd*ease;move(P,P.vx*dt,P.vy*dt,false);P.ang=Math.atan2(my,mx);}
+ else if(act){if(!P.target&&(P.vx||P.vy)){const f=Math.exp(-13*dt);P.vx*=f;P.vy*=f;if(Math.hypot(P.vx,P.vy)<10)P.vx=P.vy=0;else move(P,P.vx*dt,P.vy*dt,false);}else P.vx=P.vy=0;runTarget(S,spd*ease,dt);}
+ else P.vx=P.vy=0;
+ {const mv_=Math.hypot(P.x-opx,P.y-opy);P.ramp=mv_>.3?Math.min(1,(P.ramp||0)+dt*6.5):Math.max(0,(P.ramp||0)-dt*9);
+  // câmara antecipa: olha um pouco à frente para onde vais (ou para onde estás a apontar)
+  let tx=0,ty=0;const gw=curWeapon();if(gw&&gw.t==='g'&&P.aimT>0){tx=Math.cos(P.ang)*70;ty=Math.sin(P.ang)*55;}else if(mv_>.3&&dt>0){const vx=(P.x-opx)/dt,vy=(P.y-opy)/dt,v=Math.hypot(vx,vy);tx=vx/v*60*Math.min(1,v/spd);ty=vy/v*45*Math.min(1,v/spd);}
+  const kf=1-Math.exp(-2.6*dt);CAMO.x+=(tx-CAMO.x)*kf;CAMO.y+=(ty-CAMO.y)*kf;}
  if(Math.hypot(P.x-opx,P.y-opy)>.5){stepT-=dt;if(stepT<=0){stepT=.32;sfx(tgrass[(P.y/TS|0)*W+(P.x/TS|0)]?'rustle':'step');const tt=tiles[(P.y/TS|0)*W+(P.x/TS|0)];
   if(tt===T.DIRT||tt===T.SAND||tt===T.ROAD||(BIO!=='n'&&tt===T.GRASS))addP({x:P.x+mr(-6,6),y:P.y+10,vx:mr(-10,10),vy:mr(-10,0),l:.5,ml:.5,s:3,t:'smoke',c:BIO==='s'?'#eef3fa':BIO==='d'?'#d0a060':BIO==='w'?'#8a8478':'#a89878'});}}
  saveT-=dt;if(saveT<=0){saveT=30;saveGame();}
@@ -4643,7 +4650,7 @@ function render(){
  cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#0d120c';cx.fillRect(0,0,cv.width,cv.height);
  if(!P)return;
  const k=DPR*ZOOM,sx=(Math.random()-.5)*shake,sy=(Math.random()-.5)*shake;
- const camx=P.x+sx,camy=P.y+sy;
+ const camx=P.x+CAMO.x+sx,camy=P.y+CAMO.y+sy;
  cx.setTransform(k,0,0,k,DPR*VW/2-camx*k,DPR*VH/2-camy*k);
  const hw=VW/2/ZOOM,hh=VH/2/ZOOM;
  const tx0=Math.max(0,Math.floor((camx-hw)/TS)-1),tx1=Math.min(W-1,Math.ceil((camx+hw)/TS)+1),ty0=Math.max(0,Math.floor((camy-hh)/TS)-1),ty1=Math.min(HT-1,Math.ceil((camy+hh)/TS)+1);
@@ -4918,13 +4925,13 @@ const HAND={idle:[[.62,.42,1.15],[.62,.42,1.15]],walk:[[.62,.42,1.1],[.6,.42,1.1
 function drawPlayerSprite(){
  const kind=plKind(P),an=ATL.an[kind];
  let it=curWeaponItem(),w=curWeapon();if(it&&durOf(it)<=0)it=null;if(P.toolT>0){it=P.toolIt;w=it?wOf(it):FISTS;}
- const mv=Math.hypot(P.x-(P.lx==null?P.x:P.lx),P.y-(P.ly==null?P.y:P.ly));P.lx=P.x;P.ly=P.y;P.mvT=mv>.15?.15:(P.mvT||0)-.016;
+ const mv=Math.hypot(P.x-(P.lx==null?P.x:P.lx),P.y-(P.ly==null?P.y:P.ly));P.lx=P.x;P.ly=P.y;P.mvT=mv>.15?.15:(P.mvT||0)-.016;if(mv<40)P.wph=((P.wph||0)+mv/17)%4;
  let a='idle',fr=Math.floor(time*2)%2;
  if(P.hp<=0){a='dead';fr=0;}
  else if(P.hurt>0){a='hurt';fr=P.hurt>.12?0:1;}
  else if(P.swing>0){a='swing';fr=Math.min(2,Math.floor((1-P.swing/.2)*3));}
  else if(w.t==='g'&&P.aimT>0){a='aim';fr=P.flash>0?1:0;}
- else if(P.mvT>0){a='walk';fr=Math.floor(time*9)%4;}
+ else if(P.mvT>0){a='walk';fr=P.me?Math.floor(P.wph||0)%4:Math.floor(time*9)%4;}
  const n=kind+'_'+a+'_'+Math.min(fr,an[a]-1),f=ATL.f[n],sw=f[2]/ATL.ppw,sh=f[3]/ATL.ppw,fy=P.y+P.r*.8,flip=Math.cos(P.ang)<0;
  cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(P.x,fy-2,13,5,0,0,7);cx.fill();
  {const gr=P.me?(it?rOf(it):-1):P.rmt?(P.rr!=null?P.rr:-1):gearRar(P.eq);if(gr>=3&&a!=='dead'){const pu=.5+.5*Math.sin(time*3+P.x*.01),col=gr>=4?'255,190,60':'190,110,255';
