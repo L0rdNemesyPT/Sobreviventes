@@ -314,6 +314,12 @@ h1{font:800 clamp(30px,8vw,44px)/1.05 Inter,sans-serif;letter-spacing:-.03em;mar
 .cxC .cxI{height:54px;display:flex;align-items:center}.cxC b{font-size:12px;line-height:1.2}.cxC small{font-size:10.5px}.cxC .mini{width:100%;margin-top:4px}
 .cxC em{position:absolute;top:5px;right:6px;font-style:normal;font-size:11px;font-weight:900;color:#ffe9b8}
 #bauAll:disabled{filter:grayscale(1) brightness(.6);box-shadow:none!important}.bauhr{display:flex;align-items:center;justify-content:space-between;gap:8px}.bauhr .mini{padding:6px 10px;font-size:12px}#bauP .panel{max-height:92vh;overflow:auto}
+@media (orientation:landscape) and (max-height:540px){
+ #hBar{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;padding:6px max(12px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));border-radius:16px 16px 0 0}
+ #hTip{display:none}#hDet{flex:1 0 100%;max-height:46vh}
+ #hBar .hb{flex:0 0 min(260px,34vw)}#hBar .hb button{min-height:44px;border-radius:13px}#hGo{font-size:15px}
+ #hNav{flex:1;margin-top:0}#hNav button{min-height:44px}
+}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -3193,10 +3199,18 @@ function groan(z){if(!AU.c||!AU.on||groanT>0)return;groanT=.35;if(SMP.zg1&&zVoic
 function setSound(on){AU.on=on;try{localStorage.setItem('sobrev_som',on?'1':'0');}catch(e){}
  if(AU.m)AU.m.gain.value=on?.75:0;renderOpt();}
 
+// ---------- 📱 rotação do ecrã: Vertical (por defeito) · Horizontal · Automática ----------
+let ROT='v';try{ROT=localStorage.getItem('sobrev_rot')||'v';}catch(e){}
+function rotOk(){return!!(typeof screen!=='undefined'&&screen.orientation&&screen.orientation.lock);}
+function rotApply(user){const so=typeof screen!=='undefined'?screen.orientation:null;if(!so||!so.lock){if(user&&ROT!=='a')toast('📱 Este telemóvel não deixa o jogo rodar sozinho: vira o telemóvel e usa o bloqueio de rotação dele');return;}
+ try{if(ROT==='a'){so.unlock&&so.unlock();if(user)toast('📱 Rotação automática: vira o telemóvel à vontade');return;}
+  const pr=so.lock(ROT==='h'?'landscape':'portrait');if(pr&&pr.then)pr.then(()=>{if(user)toast(ROT==='h'?'📱 Jogo na horizontal':'📱 Jogo na vertical');}).catch(()=>{if(user)toast('📱 Para fixar a rotação, instala o jogo no ecrã inicial (ou usa o bloqueio de rotação do telemóvel)');});}catch(e){}}
+try{rotApply();addEventListener('pointerdown',()=>rotApply(),{once:true});}catch(e){}
 function renderOpt(){const el=$('optL');if(!el)return;try{joy;}catch(e){return;}
  const row=(k,ic,n,d,on)=>`<div style="display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.08)"><span style="font-size:26px">${ic}</span><div style="flex:1"><b>${n}</b><div style="font-size:12px;opacity:.7">${d}</div></div><button data-opt="${k}" style="min-width:96px;min-height:40px;border:0;border-radius:12px;color:#fff;font:700 14px Inter,sans-serif;background:${on?'#3d7a3a':'#6a3434'}">${on?'Ligado':'Desligado'}</button></div>`;
  el.innerHTML=row('som',AU.on?'🔊':'🔇','Som do jogo','Música, tiros, zombies e efeitos.',AU.on)+
   `<div style="display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.08)"><span style="font-size:26px">🖼️</span><div style="flex:1"><b>Gráficos</b><div style="font-size:12px;opacity:.7">${GFX.mode==='auto'?'Ajusta a resolução sozinho para o jogo fluir.':GFX.mode==='alta'?'Máxima nitidez (pode pesar em telemóveis fracos).':'Poupa bateria e evita quebras.'}</div></div><button data-opt="gfx" style="min-width:96px;min-height:40px;border:0;border-radius:12px;color:#fff;font:700 14px Inter,sans-serif;background:#3a5a7a">${GFX.mode==='auto'?'Automático':GFX.mode==='alta'?'Alta':'Poupança'}</button></div>`+
+  `<div style="display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.08)"><span style="font-size:26px">📱</span><div style="flex:1"><b>Rotação do ecrã</b><div style="font-size:12px;opacity:.7">${ROT==='a'?'Segue o telemóvel: vira-o e o jogo vira.':ROT==='h'?'Jogo sempre deitado (horizontal).':'Jogo sempre de pé (vertical).'}${rotOk()?'':' No iPhone usa o bloqueio de rotação do próprio telemóvel.'}</div></div><button data-opt="rot" style="min-width:96px;min-height:40px;border:0;border-radius:12px;color:#fff;font:700 14px Inter,sans-serif;background:#3a5a7a">${ROT==='a'?'Automática':ROT==='h'?'Horizontal':'Vertical'}</button></div>`+
   row('joy','🕹️','Joystick','Se o desligares, tocas no ecrã para andar até lá.'+(joy.ok?'':' (só em ecrãs tácteis)'),joy.en)+
   `<div style="display:flex;align-items:center;gap:12px;padding:12px 4px"><span style="font-size:26px">☁️</span><div style="flex:1"><b>Cópia na nuvem</b><div style="font-size:12px;opacity:.7">${CLOUD.cfg?(CLOUD.st==='net'?'Sem internet: tenta de novo mais tarde.':'Ligada · última cópia '+cloudAgo(CLOUD.cfg.at)):'Desligada: se desinstalares o jogo perdes o save.'}</div></div><button data-opt="cloud" style="min-width:96px;min-height:40px;border:0;border-radius:12px;color:#fff;font:700 14px Inter,sans-serif;background:${CLOUD.cfg?'#3a5a7a':'#2f8f4a'}">${CLOUD.cfg?'Copiar já':'Ativar'}</button></div>`;}
 
@@ -4311,6 +4325,7 @@ $('bSwap').onclick=swap;$('bInv').onclick=openInv;$('bBuild').onclick=()=>toggle
 $('bMap').onclick=openMap;$('bSnd').onclick=()=>{audioInit();renderOpt();$('optP').classList.remove('hide');};$('optX').onclick=()=>$('optP').classList.add('hide');
 $('optP').onclick=e=>{if(e.target.id==='optP'){$('optP').classList.add('hide');return;}const b=e.target.closest('[data-opt]');if(!b)return;
  if(b.dataset.opt==='som'){audioInit();setSound(!AU.on);}
+ else if(b.dataset.opt==='rot'){ROT=ROT==='v'?'h':ROT==='h'?'a':'v';try{localStorage.setItem('sobrev_rot',ROT);}catch(e){}rotApply(1);renderOpt();}
  else if(b.dataset.opt==='gfx'){GFX.mode=GFX.mode==='auto'?'alta':GFX.mode==='alta'?'baixa':'auto';GFX.q=1;try{localStorage.setItem('sobrev_gfx',GFX.mode);}catch(e){}resize();renderOpt();}
  else if(b.dataset.opt==='cloud'){if(!CLOUD.cfg){if(!PROF||!PROF.name){toast('Primeiro escolhe um nome');return;}cloudOpen('on');}else{saveGame();cloudPush(true);toast('☁️ A copiar…');}}
  else if(b.dataset.opt==='joy'){joy.en=!joy.en;try{localStorage.setItem('sobrev_joy',joy.en?'1':'0');}catch(e){}joy.x=joy.y=0;joy.id=null;renderOpt();}};$('bNade').onclick=throwNade;$('fuseX').onclick=()=>$('fuseP').classList.add('hide');$('diffX').onclick=()=>$('diffP').classList.add('hide');$('cxOk').onclick=cxClose;$('vitX').onclick=()=>{$('vitP').classList.add('hide');renderHub();};$('vitC').onclick=e=>{const b=e.target.closest('[data-vsk]');if(b)vitUse(b.dataset.vsk||null);};$('ordX').onclick=()=>{$('ordP').classList.add('hide');renderHub();};$('ordC').onclick=e=>{const b=e.target.closest('[data-ob]');if(b)ordBuy(b.dataset.ob);};$('scrX').onclick=scrClose;$('scrP').onclick=e=>{if(e.target.id==='scrP'){scrClose();return;}const L=scrList(),b=e.target.closest('button');if(!b)return;
