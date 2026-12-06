@@ -32,7 +32,17 @@ canvas#g{position:fixed;inset:0;width:100%;height:100%;display:block}
 #res{font-weight:600;margin-top:8px;font-size:12px;display:flex;gap:9px;flex-wrap:wrap}
 #day{font-size:11px;color:var(--mut);margin-top:3px}
 #hdTag{display:inline-block;margin-top:4px;font-size:10px;font-weight:800;letter-spacing:.08em;color:#ffd0c8;background:rgba(150,20,10,.75);border:1px solid #ff5a44;border-radius:6px;padding:1px 6px}
-#hdTag.hide{display:none}
+#hdTag.hide{display:none}#hdTag.hd2{color:#ecd8ff;background:rgba(80,20,140,.8);border-color:#a45cff}
+.jmp{margin-bottom:6px}.jlab{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:12px 2px 6px;opacity:.9}
+.jmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.jmode{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;border:2px solid var(--gln);background:linear-gradient(180deg,#26231e,#1a1a1d);color:var(--tx);font:inherit;cursor:pointer}
+.jmode .jmi{font-size:26px;line-height:1}.jmode b{font-size:12px;line-height:1.15;text-align:center}.jmode.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 16px #e8a52044;background:linear-gradient(180deg,#3a3122,#211d17)}
+.jinfo{margin-top:8px;padding:10px 12px;border-radius:12px;background:#0006;border:1px solid var(--ln)}.jdesc{font-size:12.5px;line-height:1.4;opacity:.9}.jtags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.jtags span{font-size:11px;padding:3px 8px;border-radius:99px;background:#ffffff10;border:1px solid #ffffff18}.jrec{font-size:11.5px;margin-top:7px;color:#ffd27a}
+.jdifs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.jdif{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px;min-height:64px;border-radius:12px;border:2px solid var(--gln);background:#1c1b1d;color:var(--tx);font:inherit;cursor:pointer}
+.jdif span{font-size:20px;line-height:1}.jdif b{font-size:12.5px}.jdif small{font-size:10px;opacity:.7;text-align:center;line-height:1.2}.jdif:disabled{opacity:.5;cursor:default}
+.jdif.jd0.on{border-color:#7ec47e;background:linear-gradient(180deg,#1f3320,#161c17)}.jdif.jd1.on{border-color:#d9503f;background:linear-gradient(180deg,#3a1512,#1c0f0f)}.jdif.jd2.on{border-color:#a45cff;background:linear-gradient(180deg,#2c1640,#140d1c);box-shadow:0 0 14px #a45cff44}
+.jdx{margin-top:8px;padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.55;border:1px solid}.jdx.jd0{border-color:#7ec47e55;background:#7ec47e10}.jdx.jd1{border-color:#d9503f55;background:#d9503f12}.jdx.jd2{border-color:#a45cff66;background:#a45cff14}.jdx div:before{content:'• ';opacity:.6}
+.jboss{margin-top:0}.jgo{display:block;width:100%;margin:14px 0 2px;padding:12px;border-radius:14px;border:0;font:inherit;font-weight:900;font-size:18px;letter-spacing:.06em;color:#1a1206;background:linear-gradient(180deg,#ffd76a,#e8a520);box-shadow:0 3px 0 #9a6a10,0 6px 16px #0007;cursor:pointer}
+.jgo small{display:block;font-size:11.5px;font-weight:700;letter-spacing:0;opacity:.75;margin-top:2px}.jgo.jd1{background:linear-gradient(180deg,#ff8a6a,#c8362a);color:#fff;box-shadow:0 3px 0 #7a1a12,0 6px 16px #0007}.jgo.jd2{background:linear-gradient(180deg,#c48cff,#7a32d8);color:#fff;box-shadow:0 3px 0 #451880,0 6px 16px #0007}
 .dcard{display:block;width:100%;text-align:left;background:var(--cell);border:2px solid var(--ln);border-radius:14px;padding:12px 14px;margin:8px 0;color:var(--tx);font:inherit;cursor:pointer}
 .dcard.dhard{background:linear-gradient(160deg,#3a1512,#1c0f0f);border-color:#7a2a22}
 .dcard.dsel{box-shadow:0 0 0 2px #fff6}
@@ -1168,7 +1178,7 @@ function newGame(sv){
   for(const d of sv.diff){if(!Array.isArray(d)||!(d[0]>=0&&d[0]<W*HT)||(d.length>1&&!d[1]))continue;const cur=obj[d[0]];if(d.length>1&&!(cur&&cur.t===d[1])&&!objOk(d[0],d[1]))continue;if(d.length>1&&cur&&cur.t===d[1]){cur.hp=d[2];if(d[3])cur.max=d[3];}else obj[d[0]]=d.length>1?(d[3]?{t:d[1],hp:d[2],max:d[3]}:{t:d[1],hp:d[2]}):null;}
   buildMini();
   Object.assign(P,sv.P);P.eq=Object.assign(emptyEq(),sv.P.eq||{});P.qs=qsNorm(sv.P.qs);P.qsLast=Array.isArray(sv.P.qsLast)?sv.P.qsLast.slice(0,3):null;for(const k of ['hp','fome','sede'])if(!isFinite(P[k]))P[k]=60;P.down=0;P.downT=0;if(P.hp<=0)P.hp=20;if(!isFinite(P.x)||!isFinite(P.y)){P.x=s.x*TS+TS*2;P.y=(s.cy-1)*TS+TS;}if(!isFinite(P.poison))P.poison=0;if(!ZS)setTimeout(unstuckP,300);
-  HARD=sv.hd?1:0;hdTagUpd();inv=sv.inv.map(x=>x&&x.id==='balas'?{id:'b9',q:x.q}:x);
+  HARD=sv.hd===2?2:sv.hd?1:0;hdTagUpd();inv=sv.inv.map(x=>x&&x.id==='balas'?{id:'b9',q:x.q}:x);
   for(const k in P.eq)if(P.eq[k]&&!IT[P.eq[k].id])P.eq[k]=null;inv=inv.map(x=>x&&IT[x.id]?x:null);while(inv.length<invCap())inv.push(null);wood=+sv.wood||0;stone=+sv.stone||0;kills=+sv.kills||0;time=isFinite(sv.time)?sv.time:DAY*.08;regrow=Array.isArray(sv.regrow)?sv.regrow:[];
   baus=(sv.baus||[]).filter(b=>b&&Array.isArray(b.items)).map(b=>({x:b.x,y:b.y,items:b.items.map(x=>x&&IT[x.id]?x:null),up:-1}));
   items=(sv.items||[]).filter(g=>g&&g.it&&isFinite(g.x)&&isFinite(g.y)).filter(g=>IT[g.it.id]||g.it.id==='balas').map(g=>({x:g.x,y:g.y,it:g.it.id==='balas'?{id:'b9',q:g.it.q}:g.it,nop:0}));
@@ -2166,7 +2176,7 @@ const CAIXAS={
 function cxRoll(id){const C=CAIXAS[id];if(!C)return null;const tot=C.t.reduce((n,x)=>n+x[0],0);let r=Math.random()*tot;for(const [w,f] of C.t){r-=w;if(r<=0){const g=f();if(g&&IT[g.id])return g;break;}}return cxCoin(20,40);}
 // onde caem: [caixa, chance] por tipo de inimigo (no Difícil ×1,5)
 const CXDROP={ret:['cx_mut',.1],acor:['cx_cad',.12],band1:['cx_sob',.03],band3:['cx_sob',.03],band2:['cx_sob',.05],veneno:['cx_tox',.015],rad:['cx_tox',.025],tank:['cx_cad',.03],inch:['cx_cad',.03],blind:['cx_cad',.015],chefe:['cx_inf',.25],band4:['cx_inf',.25],colosso:['cx_mut',.35],brut:['cx_mut',.35],escudo:['cx_sob',.05],metral:['cx_sob',.05],incend:['cx_sob',.04],rei:['cx_mut',.35],vibora:['cx_mut',.35]};
-function cxDrop(z){const d=CXDROP[z.k];if(!d||Math.random()>=d[1]*(HARD?1.5:1))return;cxFound(z.x,z.y,d[0]);}
+function cxDrop(z){const d=CXDROP[z.k];if(!d||Math.random()>=d[1]*(HARD===2?2.2:HARD?1.5:1))return;cxFound(z.x,z.y,d[0]);}
 function cxFound(x,y,id){dropGround(x,y,{id,q:1});sfx('rare');for(let k=0;k<2;k++)rings.push({x,y,r:6,R:60+k*26,t:.5+k*.15,ml:.5+k*.15});setTimeout(()=>toast('🎁 '+IT[id].n+'! Extrai para a abrir'),400);}
 let cxAnim=null;
 function cxOpen(w,i){const L=w==='s'?PROF.stash:PROF.inv,box=L[i];if(!box||!CAIXAS[box.id])return;
@@ -2280,7 +2290,7 @@ function wkGuide(){const S=(t,b)=>`<div class="wkg"><b>${t}</b><p>${b}</p></div>
  S('🚁 Extração','Entra no mundo aberto com o teu equipamento, junta loot e sai por uma zona de extração (verde no mapa) para o guardar no armazém. Se morreres perdes tudo o que levavas, mas o armazém fica sempre seguro. Quanto mais tempo ficas, mais sobe a Ameaça: mais zombies, mas loot melhor.')+
  S('🔫 Cidade Sem Lei','Mapa da cidade com 4 zonas tomadas por bandidos: Bairro Ocupado, Acampamento do Mercado, Posto da Ponte e Fortaleza. Os bandidos começam sem te ver: se alguém te descobre (!), corre para o sino de alarme. Mata-o a tempo ou parte o sino, senão chegam reforços. Liberta os reféns (🆘) para ganhar mantimentos e rebenta o depósito de munição de longe. No fim, o Rei dos Bandidos ou a Víbora (escolhes no menu JOGAR).')+
  S('☣️ Cenário Zombie','Mapa sorteado com 4 zonas: Subúrbios, Centro, Zona Industrial e Base Militar. Cada portão só abre quando a horda da zona estiver limpa. Entre zonas há 20 s de pausa e uma caixa de abastecimento. Depois do Centro abre uma saída para quem quiser fugir cedo, com um Baú de Extração ao lado para enviares itens para o armazém (se tiver espaço). No fim espera-te o boss que escolheste, o Colosso ou o Brutamontes: mata-o e foge de helicóptero com o baú de recompensa (pode trazer uma arma especial). Sem fome nem sede.')+
- S('💀 Dificuldades','Normal e Difícil em cada modo. O Difícil tem zombies mais fortes e mais numerosos, noites mais escuras e loot melhor. Na Extração desbloqueia com '+HARD_UNLOCK+' extrações; no Cenário, ao vencer o Normal.')+
+ S('💀 Dificuldades','Normal, Difícil e Difícil II em cada modo. O Difícil tem zombies mais fortes e mais numerosos, noites mais escuras e loot melhor; desbloqueia com '+HARD_UNLOCK+' extrações na Extração, ou ao vencer o modo no Normal. O ☠️ Difícil II tem zombies ainda mais duros (+90% vida, +50% dano, +60% mais), mais especiais e mini bosses, loot muito melhor e caixa de bónus Épica ou melhor; desbloqueia com '+HARD2_UNLOCK+' extrações no Difícil, ou ao vencer o modo no Difícil.')+
  S('🍖 Sobrevivência','A fome e a sede descem com o tempo; a zero perdes vida. Com as duas acima de 60 a vida recupera devagar. O veneno tira vida durante uns segundos (o antídoto cura). À noite vês menos e os zombies ouvem melhor. Barulho (tiros, corrida) atrai zombies.')+
  S('🗺️ No mundo','Cidades e aldeias com casas para revistar, acampamento militar com um sargento que vende material, comerciantes nos acampamentos, túneis e metro debaixo do chão, um raro Fortim dos Bandidos, lançamentos aéreos, hordas e pedidos de socorro pelo rádio.')+
  S('🏠 Esconderijo','<b>Armazém</b>: guarda tudo em segurança. <b>Bancada</b>: repara, cozinha e fabrica munições, kits e mods. <b>Rádio</b>: avisa lançamentos aéreos e hordas. <b>Horta</b>: dá comida sempre que voltas. <b>Caixas</b>: muito de vez em quando, os bandidos, os zombies tóxicos e pesados, os mini-bosses e os bosses deixam cair uma caixa. Extrai com ela e abre-a no esconderijo (toca nela → 🎁 Abrir caixa).<br><b>Mercado Negro</b>: desmonta armas, equipamento e mods em moedas e, às vezes, materiais (kits, fita, sacos, arame), e deixa-te vender comida, bebida e medicamentos por moedas. Todas sobem de nível com moedas e materiais.')+
@@ -2407,7 +2417,8 @@ function bossDrop(z){const n=2;for(let k=0;k<n;k++){let it;for(let t=0;t<20;t++)
 let evs=[],evT=90;
 // dificuldade do mundo atual: 0 normal, 1 difícil
 let HARD=0;const HDM={hp:1.4,pw:1.25,cnt:1.3,spec:1.6,dark:.84,noise:1.2,loot:2.6,qty:1.25,coin:1.5},HARD_UNLOCK=5;
-const hm1=k=>HARD?HDM[k]:1;
+const HDM2={hp:1.9,pw:1.5,cnt:1.6,spec:2.2,dark:HDM.dark,noise:1.35,loot:4.2,qty:1.5,coin:2.2};
+const hm1=k=>HARD===2?HDM2[k]:HARD?HDM[k]:1;
 // ---------- Cenário Zombie (modo 2): mapa em linha com 4 zonas, hordas, portões e o Colosso ----------
 let ZS=0,ZSS=null,zsRocks=[],zsHudT=0,ZRP=null;
 let ZL=null;const ZSN=['Subúrbios','Centro','Zona Industrial','Base Militar'];
@@ -2813,7 +2824,7 @@ function mpOnEv(ev,p){if(!inRaid()||p.s!==seed||p.id!==mpHostId()||MPH())return;
   else if(p.r==='rt')toast('📻 O pedido de socorro calou-se…');}}
 function updEvents(dt){
  if(!MPC()&&!inUG()&&!ZS)evT-=dt;if(evT<=0){evT=mr(360,600)*(radioLv()>=3?.75:1)*(HARD?.8:1);const r=Math.random();if(r<(HARD?.36:.42))evDrop();else if(r<(HARD?.78:.72)||radioLv()<1)evHorde();else evRescue();}
- if(!MPC()&&!inUG()&&!ZS)bossT-=dt;if(bossT<=0){bossT=75;const L=threat();if(L>=4&&!zs.some(z=>z.k==='chefe'||z.k==='ret')&&Math.random()<.16+L*.02)spawnBoss();}
+ if(!MPC()&&!inUG()&&!ZS)bossT-=dt;if(bossT<=0){bossT=75;const L=threat();if(L>=(HARD===2?3:4)&&!zs.some(z=>z.k==='chefe'||z.k==='ret')&&Math.random()<.16+L*.02+(HARD===2?.12:0))spawnBoss();}
  for(const p of pendBoom){p.t-=dt;if(p.t<=0){p.done=1;bomberBoom(p.z);}}pendBoom=pendBoom.filter(p=>!p.done);
  for(const e of evs){e.t+=dt;const d=Math.hypot((e.x||P.x)-P.x,(e.y||P.y)-P.y);
   if(e.k==='drop'){
@@ -3323,7 +3334,7 @@ function roll(tab,src,again){if(BIO==='w'&&!again&&!['food','drink','fridge','pa
  for(const r of tab){x-=r[1];if(x<=0){res={id:r[0],q:r[2]?Math.round(mri(r[2],r[3])*hm1('qty')):1};break;}}
  res=ammoSplit(res,src);
  if(IT[res.id].s==='arma')res.dur=Math.round(mr(40,100));
- if(isGear(res.id)){const L=threat(),w=(RROLL[src]||RROLL.crate).map((v,k)=>(k?v*(1+(L-1)*.15*k):v/(1+(L-1)*.06))*(HARD&&k>=2?HDM.loot:1)*(ZS&&k>=2?1.8:1));let t=0;for(const v of w)t+=v;let y=Math.random()*t,rr=0;for(let k=0;k<5;k++){y-=w[k];if(y<=0){rr=k;break;}}
+ if(isGear(res.id)){const L=threat(),w=(RROLL[src]||RROLL.crate).map((v,k)=>(k?v*(1+(L-1)*.15*k):v/(1+(L-1)*.06))*(HARD&&k>=2?hm1('loot'):1)*(ZS&&k>=2?1.8:1));let t=0;for(const v of w)t+=v;let y=Math.random()*t,rr=0;for(let k=0;k<5;k++){y-=w[k];if(y<=0){rr=k;break;}}
   res.r=Math.min(4,Math.max(rr,IT[res.id].r-1));}
  return res;}
 
@@ -3341,7 +3352,7 @@ function spawnZ(){
   if(L>=2||HARD){const r2=Math.random(),f=hm1('spec');if(r2<(.03+L*.002)*f)k='grito';else if(r2<(.07+L*.004)*f)k='bomba';}
   if(k==='normal'&&Math.random()<blindP(x,y))k='blind';if(k==='normal'&&BIO==='w'&&Math.random()<.13*hm1('spec'))k='rad';
   if(k==='normal'&&(L>=3||HARD||BIO!=='n')&&Math.random()<.05*hm1('spec'))k='inch';
-  if(HARD&&k==='normal'&&Math.random()<.04)k='acor';
+  if(HARD&&k==='normal'&&Math.random()<(HARD===2?.07:.04))k='acor';
   const zt=ZT[k];const extra=zone[ty*W+tx]?2:1;
   for(let e=0;e<extra;e++){const q=zFree(x+e*30,y);zs.push({k,x:q.x,y:q.y,r:zt.r,hp:zt.hp*hm,max:zt.hp*hm,pw:(1+(L-1)*.07)*hm1('pw'),sm:1+(L-1)*.025,cd:0,alert:0,wt:0,wx:0,wy:0,side:0,stuck:0,ang:0,hitT:0,atk:0});}
  }
@@ -4177,30 +4188,39 @@ $('hub').addEventListener('click',e=>{
 function needKit(){if(!PROF)return false;const all=[...Object.values(PROF.eq),...PROF.inv,...PROF.stash].filter(Boolean);
  return!all.some(x=>IT[x.id]&&IT[x.id].s==='arma');}
 // janela de escolha: Normal ou Difícil (o difícil desbloqueia com 5 extrações; com amigos segue a dificuldade do mundo deles)
-function hdTagUpd(){const e=typeof document!=='undefined'&&document.getElementById('hdTag');if(e)e.classList.toggle('hide',!HARD);}
+function hdTagUpd(){const e=typeof document!=='undefined'&&document.getElementById('hdTag');if(e){e.classList.toggle('hide',!HARD);e.classList.toggle('hd2',HARD===2);e.textContent=HARD===2?'☠️ DIFÍCIL II':'💀 DIFÍCIL';}}
 function hardOk(){return(PROF.stats.extr||0)>=HARD_UNLOCK;}
+const JMODE=[{i:'🚁',n:'Extração',d:'Mundo aberto. Apanha loot e sai por uma zona de extração para o guardar.',t:['Fome e sede','Hordas e eventos','Guardas o que extrais']},
+ {i:'☣️',n:'Cenário Zombie',d:'4 zonas em linha com hordas e portões, e um boss no fim.',t:['Sem fome nem sede','4 zonas + boss','Loot muito bom']},
+ {i:'🔫',n:'Cidade Sem Lei',d:'A cidade foi tomada por bandidos. Acampamentos, sinos de alarme e reféns, e um chefe no fim.',t:['Sem fome nem sede','Furtivo ou à bala','Reféns']}];
+const JDIF=[{i:'🧟',n:'Normal',x:['Zombies, loot e hordas normais.']},
+ {i:'💀',n:'Difícil',x:['Zombies +40% vida · +25% dano · +30% mais','Loot raro e moedas melhores','Caixa de bónus ao extrair']},
+ {i:'☠️',n:'Difícil II',x:['Zombies +90% vida · +50% dano · +60% mais','Loot raro e moedas muito melhores','Caixa de bónus Épica ou melhor ao extrair']}];
+const HARD2_UNLOCK=5;
+function hard2Ok(m){const st=PROF&&PROF.stats||{};return m===2?(st.bsw2||0)>=1:m?(st.zsw2||0)>=1:(st.hextr||0)>=HARD2_UNLOCK;}
 function diffOpen(){const js=MP.room?mpRaidSeed():0;
- if(js){const q=Object.values(MP.peers).find(q=>q.raid===js);startRaid(q&&q.hd?1:0,q&&q.md?(q.md===2?2:1):0);return;}
- const ok=hardOk(),zok=zsHardOk(),bok=bsHardOk(),bw=PROF.stats.bsw||0,lm=PROF.mode|0,ld=PROF.diff===1?1:0,n=PROF.stats.hextr||0,zw=PROF.stats.zsw||0;
- const card=(m,d,t,ico,lines,dis)=>`<button class="dcard${d?' dhard':''}${lm===m&&ld===d&&!dis?' dsel':''}" data-m="${m}" data-d="${d}"${dis?' disabled':''}><div class="dct">${ico} ${t}</div>${lines.map(l=>`<div class="dcl">${l}</div>`).join('')}</button>`;
- $('diffL').innerHTML=`<button class="sbtn mpjb${MP.room?' on':''}" id="mpB">${mpBtnTxt()}<small>${MP.room?'Toca para ver a sala':'Joga com amigos: entra numa sala ou cria a tua'}</small></button>`+'<div class="dsec">🚁 Extração</div><div class="dsub">Mundo aberto: apanha loot e sai por uma zona de extração.</div><div class="dpair">'+
-  card(0,0,'Normal','🧟',['Zombies, loot e hordas normais.'])+
-  card(0,1,'Difícil','💀',ok?['Zombies mais fortes, loot melhor','Caixa de bónus ao extrair',n?`Extraíste ${n}× no difícil`:'']:[`🔒 ${PROF.stats.extr||0} de ${HARD_UNLOCK} extrações`],!ok)+'</div>'+
-  '<div class="dsec">☣️ Cenário Zombie</div><div class="dsub">4 zonas em linha com hordas e portões, e um boss no fim. Sem fome nem sede. Se morreres perdes o que levaste, mas o loot é muito bom.</div><div class="dpair">'+
-  card(1,0,'Normal','🧟',['Pausa e abastecimento entre zonas','Saída opcional depois do Centro',zw?`Venceste ${zw}×`:''])+
-  card(1,1,'Difícil','💀',zok?['Hordas maiores e boss mais forte','Loot ainda melhor']:['🔒 Vence o Cenário no Normal'],!zok)+'</div>'+
-  `<div class="dboss"><span>Boss final</span><button data-bk="colosso" class="${PROF.zsBoss!=='brut'?'on':''}">🗿 Colosso<small>Lento · pedras · pisadas</small></button><button data-bk="brut" class="${PROF.zsBoss==='brut'?'on':''}">🦴 Brutamontes<small>Rápido · martelada · investida</small></button></div>`+
-  '<div class="dsec">🔫 Cidade Sem Lei</div><div class="dsub">A cidade foi tomada por bandidos. 4 zonas com acampamentos, sinos de alarme e reféns, e um chefe no fim. Entra às escondidas ou à bala. Sem fome nem sede.</div><div class="dpair">'+
-  card(2,0,'Normal','🔫',['Se te virem, tocam o sino','Liberta reféns para ganhar mantimentos',bw?`Venceste ${bw}×`:''])+
-  card(2,1,'Difícil','💀',bok?['Mais bandidos e mais atentos','Chefe mais forte, loot melhor']:['🔒 Vence a Cidade Sem Lei no Normal'],!bok)+'</div>'+
-  `<div class="dboss"><span>Chefe final</span><button data-bb="rei" class="${PROF.bsBoss!=='vibora'?'on':''}">👑 Rei dos Bandidos<small>Metralhadora · granadas · reforços</small></button><button data-bb="vibora" class="${PROF.bsBoss==='vibora'?'on':''}">🐍 A Víbora<small>Sniper · fumo · armadilhas</small></button></div>`;
+ if(js){const q=Object.values(MP.peers).find(q=>q.raid===js);startRaid(q&&q.hd===2?2:q&&q.hd?1:0,q&&q.md?(q.md===2?2:1):0);return;}
+ const st=PROF.stats,lm=PROF.mode|0,M=JMODE;const dOk=(m,d)=>d===0?1:d===1?(m===2?bsHardOk():m?zsHardOk():hardOk()):hard2Ok(m);
+ let ld=PROF.diff|0;if(!dOk(lm,ld))ld=dOk(lm,1)?1:0;
+ const mi=M[lm],D=JDIF;
+ const lockTxt=(m,d)=>d===1?(m?'Vence no Normal':`${st.extr||0} de ${HARD_UNLOCK} extrações`):(m===2?'Vence no Difícil':m?'Vence no Difícil':`${st.hextr||0} de ${HARD2_UNLOCK} extrações no Difícil`);
+ const rec=lm===2?(st.bsw?`Venceste ${st.bsw}×`:''):lm?(st.zsw?`Venceste ${st.zsw}×`:''):(st.extr?`${st.extr} extrações`+(st.hextr?` · ${st.hextr} no Difícil`:''):'');
+ let h=`<button class="sbtn mpjb jmp${MP.room?' on':''}" id="mpB">${mpBtnTxt()}<small>${MP.room?'Toca para ver a sala':'Joga com amigos: entra numa sala ou cria a tua'}</small></button>`;
+ h+='<div class="jlab">Modo</div><div class="jmodes">'+M.map((m,i)=>`<button class="jmode${i===lm?' on':''}" data-jm="${i}"><span class="jmi">${m.i}</span><b>${m.n}</b></button>`).join('')+'</div>';
+ h+=`<div class="jinfo"><div class="jdesc">${mi.d}</div><div class="jtags">${mi.t.map(t=>`<span>${t}</span>`).join('')}</div>${rec?`<div class="jrec">🏆 ${rec}</div>`:''}</div>`;
+ h+='<div class="jlab">Dificuldade</div><div class="jdifs">'+D.map((d,i)=>{const ok=dOk(lm,i);return `<button class="jdif jd${i}${i===ld?' on':''}" data-jd="${i}"${ok?'':' disabled'}><span>${ok?d.i:'🔒'}</span><b>${d.n}</b>${ok?'':`<small>${lockTxt(lm,i)}</small>`}</button>`;}).join('')+'</div>';
+ h+=`<div class="jdx jd${ld}">${D[ld].x.map(t=>`<div>${t}</div>`).join('')}</div>`;
+ if(lm===1)h+=`<div class="jlab">Boss final</div><div class="dboss jboss"><button data-bk="colosso" class="${PROF.zsBoss!=='brut'?'on':''}">🗿 Colosso<small>Lento · pedras · pisadas</small></button><button data-bk="brut" class="${PROF.zsBoss==='brut'?'on':''}">🦴 Brutamontes<small>Rápido · martelada · investida</small></button></div>`;
+ if(lm===2)h+=`<div class="jlab">Chefe final</div><div class="dboss jboss"><button data-bb="rei" class="${PROF.bsBoss!=='vibora'?'on':''}">👑 Rei dos Bandidos<small>Metralhadora · granadas · reforços</small></button><button data-bb="vibora" class="${PROF.bsBoss==='vibora'?'on':''}">🐍 A Víbora<small>Sniper · fumo · armadilhas</small></button></div>`;
+ h+=`<button class="jgo jd${ld}" id="jGo" data-m="${lm}" data-d="${ld}">ENTRAR ▶<small>${mi.i} ${mi.n} · ${D[ld].n}</small></button>`;
+ $('diffL').innerHTML=h;
  $('diffP').classList.remove('hide');}
 function unstuckP(){if(!P||ZS)return;const x0=P.x/TS|0,y0=P.y/TS|0;if(x0>=0&&y0>=0&&x0<W&&y0<HT&&!solidAt(x0,y0,false)&&openReach(x0,y0,1500))return;
  for(let r=1;r<60;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=x0+dx,y=y0+dy;if(x<2||y<2||x>=W-2||y>=H-2||solidAt(x,y,false)||!openReach(x,y,1500))continue;
   P.x=x*TS+TS/2;P.y=y*TS+TS/2;setTimeout(()=>toast('🚪 Estavas preso num sítio sem saída: foste levado para fora'),400);return;}}
 function openReach(x0,y0,need){const seen=new Set([y0*W+x0]),q=[y0*W+x0];while(q.length){const i=q.pop(),x=i%W,y=i/W|0;for(const j of[i+1,i-1,i+W,i-W]){const X=j%W,Y=j/W|0;if(Math.abs(X-x)+Math.abs(Y-y)!==1||seen.has(j)||solidAt(X,Y,false))continue;seen.add(j);if(seen.size>=need)return true;q.push(j);}}return false;}
 function startRaid(hd,md){
- ZS=md===2?2:md?1:0;HARD=hd&&PROF&&((ZS===2?bsHardOk():ZS?zsHardOk():hardOk())||MP.room)?1:0;if(PROF&&!MP.room){PROF.diff=HARD;PROF.mode=ZS;}
+ ZS=md===2?2:md?1:0;HARD=hd&&PROF&&((ZS===2?bsHardOk():ZS?zsHardOk():hardOk())||MP.room)?1:0;if(HARD&&hd===2&&(hard2Ok(ZS)||MP.room))HARD=2;if(PROF&&!MP.room){PROF.diff=HARD;PROF.mode=ZS;}
  audioInit();$('hub').classList.add('hide');$('mpP').classList.add('hide');$('diffP').classList.add('hide');
  mpJoin=MP.room?mpRaidSeed():0;newGame(null);hdTagUpd();vanAnnounce();
  P.eq=PROF.eq;inv=PROF.inv;fitInv(invCap());PROF.grow=1;P.qs=qsNorm(PROF.qs);P.qsLast=null;for(let k=0;k<3;k++)qbRefill(k);
@@ -4221,7 +4241,7 @@ function rsNext(){if(!PROF||!PROF.stats)return'';let best=null;for(const a of AC
  if(!best)return'';return`<div class="rsN">🏆 Próxima skin <b>${best.a.n}</b>: ${best.a.d.toLowerCase()} · <b>${best.v}/${best.a.goal}</b><div class="vbar"><i style="width:${Math.round(best.f*100)}%"></i></div></div>`;}
 function rsHTML(win,o){const mode=ZS===2?'Cidade Sem Lei':ZS?'Cenário Zombie':'Extração',bw=rsBestW();
  const tile=(e,v,l,c)=>`<div class="rsT"><span>${e}</span><b${c?` style="color:${c}"`:''}>${v}</b><small>${l}</small></div>`;
- let h=`<div class="rsM">${mode}${HARD?' · <span style="color:#ff8a7a">💀 Difícil</span>':''}</div><div class="rsG">`;
+ let h=`<div class="rsM">${mode}${HARD===2?' · <span style="color:#c99bff">☠️ Difícil II</span>':HARD?' · <span style="color:#ff8a7a">💀 Difícil</span>':''}</div><div class="rsG">`;
  h+=tile('⏱️',rsTime(RS&&RS.dur),'Duração');
  h+=ZS===2?tile('🔫',P.bk||0,'Bandidos mortos'):tile('🧟',kills,'Zombies mortos');
  if(win){h+=tile('🎒',o.items,'Itens trazidos');h+=tile('🪙',o.coins,'Moedas trazidas',o.coins?'#ffd25a':null);h+=tile('📦',o.boxes,'Caixas',o.boxes?'#7ee08a':null);h+=tile('⭐',o.rare,'Raras ou melhores',o.rare?'#c58cff':null);}
@@ -4234,9 +4254,9 @@ function doExtract(ex){
  if(!PROF)PROF=newProf();
  if(MP.ok)mpSend('ex',{s:seed});state='extracted';closeOverlays();sfx('extract');toggleBuild(false);$('exBox').classList.add('hide');
  const carried=[...SLOTS.map(k=>P.eq[k]),...inv].filter(Boolean);
- PROF.eq=P.eq;PROF.inv=inv;PROF.qs=qsNorm(P.qs);const st=PROF.stats;st.raids++;st.extr++;st.kills+=kills;if(ZS===2){st.bsx=(st.bsx||0)+1;if(ex.win)st.bsw=(st.bsw||0)+1;}else if(ZS){st.zsx=(st.zsx||0)+1;if(ex.win)st.zsw=(st.zsw||0)+1;}
+ PROF.eq=P.eq;PROF.inv=inv;PROF.qs=qsNorm(P.qs);const st=PROF.stats;st.raids++;st.extr++;st.kills+=kills;if(ZS===2){st.bsx=(st.bsx||0)+1;if(ex.win){st.bsw=(st.bsw||0)+1;if(HARD)st.bsw2=(st.bsw2||0)+1;}}else if(ZS){st.zsx=(st.zsx||0)+1;if(ex.win){st.zsw=(st.zsw||0)+1;if(HARD)st.zsw2=(st.zsw2||0)+1;}}
  let bonus=null;if(HARD){st.hextr=(st.hextr||0)+1;for(let t=0;t<40;t++){bonus=roll(LOOT.mcrate,'mcrate');if(isGear(bonus.id))break;}
-  if(isGear(bonus.id))bonus.r=Math.max(2,bonus.r||0);if(IT[bonus.id].w)bonus.dur=100;if(addTo(PROF.inv,Object.assign({},bonus))&&addTo(PROF.stash,bonus)){}}
+  if(isGear(bonus.id))bonus.r=Math.max(HARD===2?3:2,bonus.r||0);if(IT[bonus.id].w)bonus.dur=100;if(addTo(PROF.inv,Object.assign({},bonus))&&addTo(PROF.stash,bonus)){}}
  const best=carried.filter(x=>isGear(x.id)).sort((a,b)=>(b.r||0)-(a.r||0)).slice(0,6);
  const rc_=rsCount([...carried,...(P.qs||[])]);
  $('exT').innerHTML=rsHTML(1,{items:carried.length,coins:rc_.coins,boxes:rc_.boxes,rare:rc_.rare})+(ZS&&ex.win?`<div style="color:#ffd25a;font-weight:800;margin-bottom:6px">🏆 ${ZS===2?'Cidade Sem Lei libertada':'Cenário Zombie concluído'}!</div>`:'')+`<div class="rsX">Saíste por <b>${ex.n}</b>.${ZS===2&&P.bref?' '+P.bref+(P.bref>1?' reféns libertados.':' refém libertado.'):''}</div>`+(bonus?`<div style="margin-top:10px;color:#ff9a8a">💀 Caixa de bónus do difícil: <b style="color:${RAR[bonus.r||0]}">${ie(bonus.id)} ${IT[bonus.id].n}${bonus.q>1?' ×'+bonus.q:''}</b></div>`:'')+
@@ -4355,7 +4375,7 @@ $('optP').onclick=e=>{if(e.target.id==='optP'){$('optP').classList.add('hide');r
  if(b.dataset.scx){scrSel=null;scrConf=0;scrRender();return;}
  if(b.dataset.scgo){const it=L.find(([w,i])=>w+':'+i===scrSel);if(!it){scrSel=null;scrRender();return;}const need=IT[it[2].id].esp?2:1;if(scrConf<need){scrConf++;scrRender();return;}if(scrDo([it])){scrSel=null;}scrConf=0;scrRender();return;}
  if(b.dataset.scall){const com=L.filter(([,,x])=>(x.r||0)===0&&!IT[x.id].esp);if(!com.length)return;if(!scrAll){scrAll=1;scrRender();return;}scrDo(com);scrAll=0;scrSel=null;scrRender();return;}};
-$('wikiX').onclick=()=>$('wikiP').classList.add('hide');$('wikiP').onclick=e=>{if(e.target.id==='wikiP'){$('wikiP').classList.add('hide');return;}const t=e.target.closest('[data-wt]');if(t){WK.tab=t.dataset.wt;WK.open=null;wikiRender();$('wkC').scrollTop=0;return;}const c=e.target.closest('[data-wc]');if(c){WK.cat=c.dataset.wc;WK.open=null;wikiRender();$('wkC').scrollTop=0;return;}const w=e.target.closest('[data-wk]');if(w){WK.open=WK.open===w.dataset.wk?null:w.dataset.wk;const y=$('wkC').scrollTop;wikiRender();$('wkC').scrollTop=y;}};$('diffL').onclick=e=>{if(e.target.closest('#mpB')){sfx('ui');mpOpen();return;}const k=e.target.closest('[data-bk]');if(k){PROF.zsBoss=k.dataset.bk;sfx('ui');saveGame();diffOpen();return;}const kb=e.target.closest('[data-bb]');if(kb){PROF.bsBoss=kb.dataset.bb==='vibora'?'vibora':'rei';sfx('ui');saveGame();diffOpen();return;}const b=e.target.closest('.dcard');if(!b||b.disabled)return;startRaid(+b.dataset.d,+b.dataset.m);};$('fuseP').onclick=e=>{if(e.target.id==='fuseP'||e.target.id==='fuseNo')$('fuseP').classList.add('hide');else if(e.target.id==='fuseGo')fuseAll();};$('cloudX').onclick=()=>$('cloudP').classList.add('hide');$('cloudOk').onclick=cloudConfirm;$('cloudR').onclick=()=>{audioInit();cloudOpen('rec');};
+$('wikiX').onclick=()=>$('wikiP').classList.add('hide');$('wikiP').onclick=e=>{if(e.target.id==='wikiP'){$('wikiP').classList.add('hide');return;}const t=e.target.closest('[data-wt]');if(t){WK.tab=t.dataset.wt;WK.open=null;wikiRender();$('wkC').scrollTop=0;return;}const c=e.target.closest('[data-wc]');if(c){WK.cat=c.dataset.wc;WK.open=null;wikiRender();$('wkC').scrollTop=0;return;}const w=e.target.closest('[data-wk]');if(w){WK.open=WK.open===w.dataset.wk?null:w.dataset.wk;const y=$('wkC').scrollTop;wikiRender();$('wkC').scrollTop=y;}};$('diffL').onclick=e=>{if(e.target.closest('#mpB')){sfx('ui');mpOpen();return;}const k=e.target.closest('[data-bk]');if(k){PROF.zsBoss=k.dataset.bk;sfx('ui');saveGame();diffOpen();return;}const kb=e.target.closest('[data-bb]');if(kb){PROF.bsBoss=kb.dataset.bb==='vibora'?'vibora':'rei';sfx('ui');saveGame();diffOpen();return;}const jm=e.target.closest('[data-jm]');if(jm){PROF.mode=+jm.dataset.jm;sfx('ui');diffOpen();return;}const jd=e.target.closest('[data-jd]');if(jd){if(jd.disabled)return;PROF.diff=+jd.dataset.jd;sfx('ui');diffOpen();return;}const b=e.target.closest('#jGo');if(!b)return;startRaid(+b.dataset.d,+b.dataset.m);};$('fuseP').onclick=e=>{if(e.target.id==='fuseP'||e.target.id==='fuseNo')$('fuseP').classList.add('hide');else if(e.target.id==='fuseGo')fuseAll();};$('cloudX').onclick=()=>$('cloudP').classList.add('hide');$('cloudOk').onclick=cloudConfirm;$('cloudR').onclick=()=>{audioInit();cloudOpen('rec');};
 ['cloudPin','cloudPin2'].forEach(k=>$(k).addEventListener('keydown',e=>{if(e.key==='Enter')cloudConfirm();}));
 if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden&&CLOUD.cfg&&bestSave)cloudPush(true,true);});
 setSound(AU.on);$('bSave').onclick=()=>saveGame(true);
@@ -5161,9 +5181,9 @@ function mpOn(ev,p){if(ev==='pk'){if(!Array.isArray(p.b))return;for(const e of p
    toast('🎁 '+(cleanName(p.n||'')||'Um amigo')+' deu-te '+IT[it.id].n+(it.q>1?' ×'+it.q:'')+(left?' (ficou no chão: mochila cheia)':''));sfx('rare');if(state==='inv')renderInv();}return;}
  if(ev==='pg'){if(p.s===seed&&inRaid()&&isFinite(p.x)&&isFinite(p.y)){const q=MP.peers[p.id];MP.pings=(MP.pings||[]).filter(o=>o.id!==p.id).concat([{x:clamp(+p.x,0,W*TS),y:clamp(+p.y,0,H*TS),t:25,n:(q&&q.n)||'Amigo',c:(q&&q.col)||'#ffd84a',id:p.id}]);sfx('beep');toast('📍 '+((q&&q.n)||'Um amigo')+' marcou um sítio no mapa');}return;}
  if(ev==='wx'||ev==='wb'){mpOnWx(ev,p);return;}
- if(ev==='hi'){q.raid=p.raid||0;q.hd=p.hd?1:0;q.md=p.md===2?2:p.md?1:0;if(state==='hub')mpUI();}
+ if(ev==='hi'){q.raid=p.raid||0;q.hd=(p.hd===2?2:p.hd?1:0);q.md=p.md===2?2:p.md?1:0;if(state==='hub')mpUI();}
  else if(ev==='bye'){delete MP.peers[p.id];toast('👋 '+q.n+' saiu da sala');mpUI();}
- else if(ev==='st'){const nr=p.s;if(!q.raid&&nr&&inRaid()&&nr===seed)toast('🧍 '+q.n+' está contigo no mundo');if(nr!==q.raid||!q.rt){const ra=Math.max(0,+p.ra||0)*1000;q.rt=isFinite(ra)?Date.now()-ra:Date.now();}q.raid=nr;if(p.hd!=null)q.hd=p.hd?1:0;if(p.md!=null)q.md=p.md===2?2:p.md?1:0;
+ else if(ev==='st'){const nr=p.s;if(!q.raid&&nr&&inRaid()&&nr===seed)toast('🧍 '+q.n+' está contigo no mundo');if(nr!==q.raid||!q.rt){const ra=Math.max(0,+p.ra||0)*1000;q.rt=isFinite(ra)?Date.now()-ra:Date.now();}q.raid=nr;if(p.hd!=null)q.hd=(p.hd===2?2:p.hd?1:0);if(p.md!=null)q.md=p.md===2?2:p.md?1:0;
   if(!isFinite(p.x)||!isFinite(p.y))return;p.a=+p.a||0;if(!q.x||Math.hypot(p.x-q.x,p.y-q.y)>400){q.x=p.x;q.y=p.y;}{const t=performance.now(),d=(t-(q.lt||0))/1000;if(q.lt&&d>.05&&d<.8){const c=v=>Math.max(-420,Math.min(420,v));q.vx=c((p.x-q.rx)/d);q.vy=c((p.y-q.ry)/d);}else{q.vx=q.vy=0;}q.lt=t;q.ex=0;q.rx=p.x;q.ry=p.y;}q.tx=p.x;q.ty=p.y;mpHist(q,p.x,p.y,mpTS('p'+p.id,+p.t));{const t=performance.now(),l=q.hL;if(l){const d=t-l;if(d>20&&d<1500)q.hI=q.hI?q.hI*.85+d*.15:d;}q.hL=t;}q.ang=p.a;if(q.hp>0&&p.hp<=0&&nr===seed)toast(p.dn?'🆘 '+q.n+' caiu! Fica ao pé dele para o levantar':'💀 '+q.n+' morreu');q.hp=p.hp;q.dn=Math.max(0,Math.min(60,p.dn|0));q.aimT=p.am?.5:0;if(p.n===undefined)return;q.mh=p.mh||100;
   const okA=p.ar&&IT[p.ar]&&IT[p.ar].s==='armadura',okW=p.w&&IT[p.w]&&IT[p.w].w;let wm=null;if(okW&&p.wm&&typeof p.wm==='object'){wm={};for(const k in p.wm){const m=p.wm[k];if(m&&IT[m.id]&&IT[m.id].s==='mod')wm[k]={id:m.id,r:0};}}
   q.eq={armadura:okA?{id:p.ar}:null,capacete:HGEAR[p.cp]?{id:p.cp}:null,mochila:BPACK[p.mo]?{id:p.mo}:null,arma1:okW?{id:p.w,q:1,dur:100,mods:wm}:null};q.rr=Math.max(-1,Math.min(4,p.rr|0));q.skin=SKINS[p.sk]?p.sk:null;q.rmt=1;}
@@ -5212,7 +5232,7 @@ function mpUI(){const b=$('mpB');if(b){b.firstChild.nodeValue=mpBtnTxt();if(b.la
   <button class="big" data-mback="1" style="width:100%;background:#2a2c31;color:#e8e8e8;margin-top:10px">Voltar</button>`;}
  else if(!MP.room){const R=Object.values(LOB.list).sort((x,y)=>(y.v===GV)-(x.v===GV)||(x.n>=x.cf.max)-(y.n>=y.cf.max)||y.n-x.n);
   h+=`<div class="bsec">Salas públicas ${LOB.ok?`<small style="opacity:.7">· ${R.length}</small>`:'<small style="opacity:.7">· a procurar…</small>'}</div><div class="mpsv">`+
-  (R.length?R.map(r=>{const full=r.n>=r.cf.max,bad=r.v!==GV,dis=full||bad;const what=r.w?(r.md?'☣️ Cenário'+(r.bk?' · '+(r.bk==='brut'?'Brutamontes':'Colosso'):''):'🌍 Mundo')+(r.hd?' · Difícil':'')+' · no mundo':'🏚️ no esconderijo';
+  (R.length?R.map(r=>{const full=r.n>=r.cf.max,bad=r.v!==GV,dis=full||bad;const what=r.w?(r.md?'☣️ Cenário'+(r.bk?' · '+(r.bk==='brut'?'Brutamontes':'Colosso'):''):'🌍 Mundo')+(r.hd===2?' · Difícil II':r.hd?' · Difícil':'')+' · no mundo':'🏚️ no esconderijo';
    return`<button class="mpsr${dis?' off':''}" data-mjr="${r.c}"${dis?' disabled':''}><span><b>${r.cf.n}</b><small>${what}${bad?' · ⚠️ versão diferente':''}</small></span><i class="${full?'':'ok'}">${r.n}/${r.cf.max}${full?' cheia':''}</i></button>`;}).join(''):`<div class="bd" style="text-align:center;opacity:.75">${LOB.ok?'Ainda não há salas públicas. Cria uma!':'A procurar salas…'}</div>`)+`</div>
   <div class="mpop" style="margin-top:10px"><button data-mnew="1">➕ Criar sala</button><button data-mcode="1">🔒 Entrar com código</button></div>`;}
  else{const L=Object.values(MP.peers);h+=`<div class="bd" style="text-align:center"><b style="font-size:17px">${MP.cfg?MP.cfg.n:'Sala'}</b> ${MP.cfg?(MP.cfg.pub?'<small>· 🌐 Pública</small>':'<small>· 🔒 Privada</small>'):''}<br>Código<div style="font:900 34px Inter,sans-serif;letter-spacing:.2em;margin:4px 0">${MP.room}</div>${MP.ok?'<span style="color:#7ee08a">● Ligado</span>':'<span style="color:#ffb35a">● A ligar…</span>'}</div>
@@ -5238,7 +5258,7 @@ function lobOpen(){if(LOB.ws&&LOB.ws.readyState<2)return;let ws;try{ws=new WebSo
   if(m.event!=='broadcast'||!m.payload)return;const e=m.payload.event,p=m.payload.payload||{};
   if(e==='q'){LOB.adT=0;return;}
   if(e==='ad'){const c=String(p.c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(c.length<4||c===MP.room)return;const cf=mpCfgClean(p.cf);if(!cf||!cf.pub)return;
-   LOB.list[c]={c,cf,n:clamp(+p.n||1,1,4),w:p.w?1:0,md:p.md?1:0,bk:p.bk==='brut'?'brut':p.bk==='colosso'?'colosso':'',hd:p.hd?1:0,v:+p.v||0,t:performance.now()};}};
+   LOB.list[c]={c,cf,n:clamp(+p.n||1,1,4),w:p.w?1:0,md:p.md?1:0,bk:p.bk==='brut'?'brut':p.bk==='colosso'?'colosso':'',hd:(p.hd===2?2:p.hd?1:0),v:+p.v||0,t:performance.now()};}};
  ws.onclose=()=>{if(LOB.ws===ws){LOB.ws=null;LOB.ok=false;clearInterval(LOB.hb);}};ws.onerror=()=>{};}
 function lobClose(){const w=LOB.ws;LOB.ws=null;LOB.ok=false;clearInterval(LOB.hb);if(w){try{w.close();}catch(e){}}}
 function lobAdvertising(){return!!(MP.room&&MP.ok&&MP.cfg&&MP.cfg.pub&&mpOwner());}
@@ -5305,7 +5325,7 @@ function mpInterp(o,delay,dt){const h=o.hb;if(!h||!h.length)return false;const r
 function mpZLerp(dt){if(!MPC())return;const f=Math.min(1,dt*10),dz=Math.max(110,Math.min(360,(MP.zI||150)*1.6));for(const z of zs){if(z.tx==null)continue;if(mpInterp(z,dz,dt)){z.hitT-=dt;continue;}z.ex=(z.ex||0)+dt;if(z.vx&&z.ex<.16){z.tx+=z.vx*dt;z.ty+=z.vy*dt;}if(Math.hypot(z.tx-z.x,z.ty-z.y)>300){z.x=z.tx;z.y=z.ty;}else{z.x+=(z.tx-z.x)*f;z.y+=(z.ty-z.y)*f;}z.hitT-=dt;}}
 function zLoot(z){cxDrop(z);const hum=ZT[z.k].hum;
  if(z.k==='chefe'){bossDrop(z);return;}
- if(z.k==='ret'){bossDrop(z);if(Math.random()<(HARD?.15:.08)){dropGround(z.x,z.y,{id:'rig_ret',q:1,r:4});sfx('rare');setTimeout(()=>toast('🌟 RIG ESPECIAL! Rig do Retalhador'),600);for(let k=0;k<3;k++)rings.push({x:z.x,y:z.y,r:8,R:90+k*30,t:.6+k*.2,ml:.6+k*.2});}if(Math.random()<.3)dropGround(z.x,z.y,{id:'cx_inf',q:1});return;}
+ if(z.k==='ret'){bossDrop(z);if(Math.random()<(HARD===2?.25:HARD?.15:.08)){dropGround(z.x,z.y,{id:'rig_ret',q:1,r:4});sfx('rare');setTimeout(()=>toast('🌟 RIG ESPECIAL! Rig do Retalhador'),600);for(let k=0;k<3;k++)rings.push({x:z.x,y:z.y,r:8,R:90+k*30,t:.6+k*.2,ml:.6+k*.2});}if(Math.random()<.3)dropGround(z.x,z.y,{id:'cx_inf',q:1});return;}
  if(z.k==='band4'){dropGround(z.x,z.y,{id:'chave_bc',q:1});toast('🔑 O Líder deixou cair a chave do cofre!');if(Math.random()<(HARD?.35:.2)){dropGround(z.x,z.y,{id:'deagle_rei',q:1,r:4,dur:100});sfx('rare');setTimeout(()=>toast('🌟 ARMA ESPECIAL! '+IT.deagle_rei.n),1400);for(let k=0;k<3;k++)rings.push({x:z.x,y:z.y,r:8,R:90+k*30,t:.6+k*.2,ml:.6+k*.2});}for(let k=0;k<2;k++)dropGround(z.x,z.y,roll(LOOT.bammo,'bammo'));}
  if(hum&&ZT[z.k].dog){P.bk=(P.bk||0)+1;if(Math.random()<.25)dropGround(z.x,z.y,{id:'carne_crua',q:1});return;}
  if(hum){const zt=ZT[z.k],n=mri(2,3);for(let k=0;k<n;k++)dropGround(z.x,z.y,roll(LOOT.band,'gcase'));
@@ -5746,7 +5766,7 @@ function mpOnW(ev,p){if(!inRaid()||p.s!==seed)return;MP.apply=1;
   setTimeout(()=>{if(!dp&&/Android/i.test(navigator.userAgent))$('instTip').classList.remove('hide');},2500);}
  $('instApp').onclick=async()=>{if(!dp)return;dp.prompt();const r=await dp.userChoice;dp=null;$('instApp').classList.add('hide');if(r.outcome==='accepted')toast('📲 App instalada! Procura o ícone no ecrã principal');};
  addEventListener('appinstalled',()=>{$('instApp').classList.add('hide');$('instTip').classList.add('hide');});}
-if(location.hash==='#debug')window.__g={useItem,get HM(){return HM},setTarget,get VAN(){return VAN},vanOpen,sacoConv,genVan,vitOpen,achCheck,plKind,mySkin,get SKINS(){return SKINS},wComp,ATI,get ATL(){return ATL},zsChain,get CHR(){return CHR},get ZF(){return zFires},get ARC(){return arcs},teslaChain,zFire,dragonWave,slashFx,get time(){return time},ordOpen,get AU(){return AU},get WX(){return WX},placeAt,cxOpen,cxRoll,cxDrop,get IS(){return items},get CXDROP(){return CXDROP},get TL(){return tiles},get BU(){return bullets},get FX(){return fxA},get OB(){return obj},doDeath,qsArr,get ZS(){return ZS},get ZSS(){return ZSS},zsWin,zsStart,zsClear,scrapOpen,scrList,scrVal,sellList,sellVal,invCap,addItem,wikiOpen,WK,wikiRender,MA,get ZL(){return ZL},get MM(){return mm},get zsRocks(){return zsRocks},get ZOOM(){return ZOOM},get UGL(){return UGL},get UGR(){return UGR},ugUse,UGY,HT,get TL(){return tiles},get OB(){return obj},hitObj,tapAt,get BC(){return BC},WSLOT,ATI,wCompX:wComp,get HARD(){return HARD},diffOpen,doExtract,roll,hubAction,invDo,set hubSel(v){hubSel=v},set sel(v){sel=v},capEq,stats,get wood(){return wood},set wood(v){wood=v},get stone(){return stone},set stone(v){stone=v},get bq(){return bq},saveGame,SMP,HELI,AU,get WX(){return WX},get BIO(){return BIO},get pois(){return pois},get jams(){return jams},get poles(){return poles},get PROF(){return PROF},renderHub,MP,wComp,wOf,rlTime,magCap,inv:()=>inv,get P(){return P},get setts(){return setts},get exts(){return exts},get camps(){return camps},get mil(){return mil},get zs(){return zs},get animals(){return animals},get houses(){return houses},obj:()=>obj,tiles:()=>tiles,threat,roll,LOOT,get regrow(){return regrow},spawnBand,placeBau,openBau,buildChunk,ffAt,dmgZ,mmSet,get kills(){return kills},evDrop,evHorde,evRescue,spawnBoss,mkZ,get evs(){return evs},openBase,SMP,magCap,AU,get WX(){return WX},wxNext,setWx:(k)=>{WX.k=k==='clear'?'rain':'clear';WX.t=0;},solidAt,tapAt:(x,y)=>tapAt(x,y),get houses(){return houses},get items(){return items},get baus(){return baus},get ebul(){return ebul},ZT,get state(){return state},setTime:v=>{time=v},spawnA,spawnZ,dmgZ,ATL,openInv,enterHub,startRaid,hitObj,breakWin,setPROF:p=>{PROF=p},newProf,inv:()=>inv,setTarget,explode,dropGround,openTrade,get BD(){return{proj:bdProj,fires:bdFires,traps:bdTraps,smoke:bdSmoke}},bdThrow,bdTrap,bdFree,bdRing,bdStart,get ZRP(){return ZRP}};
+if(location.hash==='#debug')window.__g={get HARD(){return HARD},useItem,get HM(){return HM},setTarget,get VAN(){return VAN},vanOpen,sacoConv,genVan,vitOpen,achCheck,plKind,mySkin,get SKINS(){return SKINS},wComp,ATI,get ATL(){return ATL},zsChain,get CHR(){return CHR},get ZF(){return zFires},get ARC(){return arcs},teslaChain,zFire,dragonWave,slashFx,get time(){return time},ordOpen,get AU(){return AU},get WX(){return WX},placeAt,cxOpen,cxRoll,cxDrop,get IS(){return items},get CXDROP(){return CXDROP},get TL(){return tiles},get BU(){return bullets},get FX(){return fxA},get OB(){return obj},doDeath,qsArr,get ZS(){return ZS},get ZSS(){return ZSS},zsWin,zsStart,zsClear,scrapOpen,scrList,scrVal,sellList,sellVal,invCap,addItem,wikiOpen,WK,wikiRender,MA,get ZL(){return ZL},get MM(){return mm},get zsRocks(){return zsRocks},get ZOOM(){return ZOOM},get UGL(){return UGL},get UGR(){return UGR},ugUse,UGY,HT,get TL(){return tiles},get OB(){return obj},hitObj,tapAt,get BC(){return BC},WSLOT,ATI,wCompX:wComp,get HARD(){return HARD},diffOpen,doExtract,roll,hubAction,invDo,set hubSel(v){hubSel=v},set sel(v){sel=v},capEq,stats,get wood(){return wood},set wood(v){wood=v},get stone(){return stone},set stone(v){stone=v},get bq(){return bq},saveGame,SMP,HELI,AU,get WX(){return WX},get BIO(){return BIO},get pois(){return pois},get jams(){return jams},get poles(){return poles},get PROF(){return PROF},renderHub,MP,wComp,wOf,rlTime,magCap,inv:()=>inv,get P(){return P},get setts(){return setts},get exts(){return exts},get camps(){return camps},get mil(){return mil},get zs(){return zs},get animals(){return animals},get houses(){return houses},obj:()=>obj,tiles:()=>tiles,threat,roll,LOOT,get regrow(){return regrow},spawnBand,placeBau,openBau,buildChunk,ffAt,dmgZ,mmSet,get kills(){return kills},evDrop,evHorde,evRescue,spawnBoss,mkZ,get evs(){return evs},openBase,SMP,magCap,AU,get WX(){return WX},wxNext,setWx:(k)=>{WX.k=k==='clear'?'rain':'clear';WX.t=0;},solidAt,tapAt:(x,y)=>tapAt(x,y),get houses(){return houses},get items(){return items},get baus(){return baus},get ebul(){return ebul},ZT,get state(){return state},setTime:v=>{time=v},spawnA,spawnZ,dmgZ,ATL,openInv,enterHub,startRaid,hitObj,breakWin,setPROF:p=>{PROF=p},newProf,inv:()=>inv,setTarget,explode,dropGround,openTrade,get BD(){return{proj:bdProj,fires:bdFires,traps:bdTraps,smoke:bdSmoke}},bdThrow,bdTrap,bdFree,bdRing,bdStart,get ZRP(){return ZRP}};
 }
 </script>
 </body>
