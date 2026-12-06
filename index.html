@@ -1107,9 +1107,10 @@ function mOf(it){const d=IT[it.id],r=it.r||0,m={};
   m[k]=k==='radar'?Math.round(v*RMUL[r]):Math.round((good?v*RMUL[r]:v*(1-.2*r))*100)/100;}
  if(r>=4&&(d.s==='capacete'||d.s==='armadura'||d.s==='botas'))m.hp=(m.hp||0)+25;
  if(r>=4&&d.s==='mochila')m.spd=Math.max(0,m.spd||0)+.05;
+ if(d.s==='mochila'&&(it.up|0)>=2&&m.spd<0)m.spd=Math.round(m.spd*500)/1000;
  if(r>=4&&d.s==='rig')m.rl=(m.rl||0)-.05;
  return m;}
-function bagSlots(it){return it?IT[it.id].slots+(IT[it.id].s==='rig'?1:2)*(it.r||0):0;}
+function bagSlots(it){return it?IT[it.id].slots+(IT[it.id].s==='rig'?1:2)*(it.r||0)+(IT[it.id].s==='mochila'?UPB*Math.min(2,it.up|0):0):0;}
 // espaço total: base + mochila + rig (k/it: como ficaria com esse item nessa ranhura)
 function capEq(eq,k,it){let c=BASE_INV;for(const s of BAGS)c+=bagSlots(s===k?it:eq&&eq[s]);return c;}
 function invCap(){return capEq(P.eq);}
@@ -3871,7 +3872,7 @@ function modPreview(it,slot,m){const c=Object.assign({},it,{mods:Object.assign({
 function itemInfo(it,arr){
  const d=IT[it.id],gear=isGear(it.id),r=rOf(it);
  let h=`<h3 style="color:${r>=0?RAR[r]:'#eee'}">${ie(it.id,26)} ${d.n}${it.up?` <span class="upn">+${it.up}</span>`:''}${it.q>1?' ×'+it.q:''}</h3>`;
- if(it.up)h+=`<div class="upl">⚒️ Aprimorada +${it.up}: +${Math.round(UPD*100*it.up)}% dano · +${Math.round(UPU*100*it.up)}% durabilidade</div>`;
+ if(it.up)h+=d.s==='mochila'?`<div class="upl">⚒️ Aprimorada +${it.up}: +${UPB*it.up} espaços${it.up>=2?' · abranda só metade':''}</div>`:`<div class="upl">⚒️ Aprimorada +${it.up}: +${Math.round(UPD*100*it.up)}% dano · +${Math.round(UPU*100*it.up)}% durabilidade</div>`;
  if(r>=0)h+=`<div style="font-size:12px;color:${RAR[r]}">${RARE[r]} ${RARN[r]}${gear&&r?` · stats ×${RMUL[r]}`:''}</div>`;
  if(d.s==='mod'){const e=modEff(it);h+=`<div style="margin-top:4px">Encaixa em: <b>${MTN[d.mt]}</b> (${d.mt==='lamina'||d.mt==='pega'?'armas brancas':'armas de fogo'})</div><div style="margin-top:4px">${Object.entries(e).map(([k,v])=>`<div class="${(BADNEG(k)?v<0:v>0)?'g':'r'}">${EFN[k]} ${v>0?'+':''}${Math.round(v*100)}%</div>`).join('')}</div>`;}
  if(d.d)h+=`<div style="margin-top:4px">${d.d}</div>`;
@@ -4067,10 +4068,12 @@ function modWName(w){return IT[w.id].n;}
 function fuseMates(it){if(IT[it.id].s==='mod')return modMates(it.id,it.r||0,it);const r=it.r||0,o=[];for(const arr of [PROF.stash,PROF.inv])arr.forEach((x,i)=>{if(x&&x!==it&&!x.up&&x.id===it.id&&(x.r||0)===r)o.push([arr,i,x]);});return o;}
 // ---------- ⚒️ Aprimoramento de armas: junta cópias da mesma arma para subir até +2 ----------
 // +1 gasta 1 cópia, +2 gasta mais 2 cópias (sempre a mesma arma). Cada nível: +10% dano e +15% durabilidade. Sucesso 100%.
-const UPD=.1,UPU=.15,UPMAX=2,UPN=[1,2],UPC=[[40,80,150,250,400],[80,160,300,500,800]];
+const UPB=2;const UPD=.1,UPU=.15,UPMAX=2,UPN=[1,2],UPC=[[40,80,150,250,400],[80,160,300,500,800]];
 let aprId=null,aprFx=0;
-function aprAll(){const L=[];for(const s of ['arma1','arma2']){const x=PROF.eq[s];if(x&&IT[x.id]&&IT[x.id].s==='arma')L.push({x,w:'e',k:s});}
- for(const [w,arr] of [['i',PROF.inv],['s',PROF.stash]])arr.forEach((x,i)=>{if(x&&IT[x.id]&&IT[x.id].s==='arma'&&IT[x.id].w)L.push({x,w,arr,i});});return L;}
+const aprOk=x=>x&&IT[x.id]&&((IT[x.id].s==='arma'&&IT[x.id].w)||IT[x.id].s==='mochila'),aprBag=id=>IT[id]&&IT[id].s==='mochila';
+function aprIcon(x,w,h){return aprBag(x.id)?ie(x.id,Math.min(w,h||w)):(wCompIcon(x,w,h||w)||wIcon(x.id,w));}
+function aprAll(){const L=[];for(const s of ['arma1','arma2','mochila']){const x=PROF.eq[s];if(aprOk(x))L.push({x,w:'e',k:s});}
+ for(const [w,arr] of [['i',PROF.inv],['s',PROF.stash]])arr.forEach((x,i)=>{if(aprOk(x))L.push({x,w,arr,i});});return L;}
 // a arma que sobe: a de nível mais alto (abaixo de +2), depois a equipada, a mais rara, a com mods e a mais inteira
 function aprPlan(id){const L=aprAll().filter(e=>e.x.id===id);if(!L.length)return null;
  const sc=e=>(e.x.up|0)*1e5+(e.w==='e'?1e4:0)+(e.x.r||0)*1e3+(e.x.mods?Object.values(e.x.mods).filter(Boolean).length*100:0)+durOf(e.x);
@@ -4087,30 +4090,33 @@ function aprHTML(){const L=aprAll(),ids=[...new Set(L.map(e=>e.x.id))];
  if(aprId&&!ids.includes(aprId))aprId=null;
  const plans=ids.map(aprPlan).filter(Boolean).sort((a,b)=>(b.ok?1:0)-(a.ok?1:0)||(b.max?0:1)-(a.max?0:1)||b.n-a.n||IT[a.id].n.localeCompare(IT[b.id].n));
  if(!aprId&&plans.length)aprId=(plans.find(p=>p.ok)||plans[0]).id;
- let h=`<div class="aprh"><b>⚒️ Aprimoramento de Armas</b><small>Junta cópias da mesma arma para a tornar mais forte, até <b>+2</b>.</small></div>`;
- if(!plans.length)return h+`<div class="aprE">Ainda não tens armas. Apanha armas no mundo e volta aqui.</div>`;
- const p=aprPlan(aprId),it=p.t.x,d=IT[it.id],w0=wOf(it);
- const big=(x,lv,glow)=>`<div class="aprS${glow?' res':''}" style="border-color:${rc(x)}">${wCompIcon(x,92,56)||wIcon(x.id,92)||d.e}${lv?`<b class="upb big">+${lv}</b>`:''}</div>`;
+ let h=`<div class="aprh"><b>⚒️ Aprimoramento</b><small>Junta cópias da mesma arma ou mochila para a tornar melhor, até <b>+2</b>.</small></div>`;
+ if(!plans.length)return h+`<div class="aprE">Ainda não tens armas nem mochilas. Apanha-as no mundo e volta aqui.</div>`;
+ const p=aprPlan(aprId),it=p.t.x,d=IT[it.id],w0=aprBag(it.id)?null:wOf(it);
+ const isB=aprBag(it.id);const big=(x,lv,glow)=>`<div class="aprS${glow?' res':''}" style="border-color:${rc(x)}">${aprIcon(x,isB?64:92,isB?64:56)||d.e}${lv?`<b class="upb big">+${lv}</b>`:''}</div>`;
  h+=`<div class="aprB${aprFx&&Date.now()-aprFx<1400?' boom':''}">`;
  h+=`<div class="aprN" style="color:${rc(it)}">${d.n} ${it.up?`<span class="upn">+${it.up}</span>`:''}</div><div class="aprW">${p.t.w==='e'?'🎒 Equipada':p.t.w==='i'?'🎒 Na mochila':'📦 No armazém'} · ${RARN[rOf(it)]||''}</div>`;
- if(p.max){h+=`<div class="aprR">${big(it,it.up)}</div><div class="aprM">${aprPips(UPMAX)}<div class="upmax">🏆 Nível máximo (+${UPMAX})</div><small>Já não dá para aprimorar mais esta arma.</small></div></div>`;}
- else{const nl=p.lv+1,dm=Math.round(w0.dmg/(1+UPD*p.lv)*(1+UPD*nl));
+ if(p.max){h+=`<div class="aprR">${big(it,it.up)}</div><div class="aprM">${aprPips(UPMAX)}<div class="upmax">🏆 Nível máximo (+${UPMAX})</div><small>Já não dá para aprimorar mais ${isB?'esta mochila':'esta arma'}.</small></div></div>`;}
+ else{const nl=p.lv+1,dm=w0?Math.round(w0.dmg/(1+UPD*p.lv)*(1+UPD*nl)):0;
   h+=`<div class="aprR">${big(it,p.lv)}<div class="aprA">➜</div>${big(it,nl,1)}</div>`;
   h+=`<div class="aprM">${aprPips(p.lv)}<span class="aprT">+${p.lv} ➜ <b>+${nl}</b></span></div>`;
-  h+=`<div class="aprK"><div><span>Dano</span><b>${w0.dmg}${w0.pel?'×'+w0.pel:''}</b> ➜ <b class="g">${dm}${w0.pel?'×'+w0.pel:''}</b></div><div><span>Durabilidade</span><b>+${Math.round(UPU*100*p.lv)}%</b> ➜ <b class="g">+${Math.round(UPU*100*nl)}%</b></div><div><span>Sucesso</span><b class="g">100%</b></div></div>`;
-  let cp='';for(let i=0;i<p.need;i++){const m=p.mats[i];cp+=m?`<div class="aprC ok" style="border-color:${rc(m.x)}">${wIcon(m.x.id,38)||d.e}<em>✓</em></div>`:`<div class="aprC no">${wIcon(it.id,38)||d.e}<em>?</em></div>`;}
+  if(isB){const s0=bagSlots(it),s1=bagSlots(Object.assign({},it,{up:nl})),v0=mOf(it).spd||0,v1=mOf(Object.assign({},it,{up:nl})).spd||0,pc=v=>(v>0?'+':'')+(Math.round(v*1000)/10)+'%';
+   h+=`<div class="aprK"><div><span>Espaços</span><b>${s0}</b> ➜ <b class="g">${s1}</b></div>${v0<0?`<div><span>Velocidade</span><b>${pc(v0)}</b> ➜ <b class="${v1!==v0?'g':''}">${pc(v1)}</b></div>`:''}<div><span>Sucesso</span><b class="g">100%</b></div></div>`;}
+  else h+=`<div class="aprK"><div><span>Dano</span><b>${w0.dmg}${w0.pel?'×'+w0.pel:''}</b> ➜ <b class="g">${dm}${w0.pel?'×'+w0.pel:''}</b></div><div><span>Durabilidade</span><b>+${Math.round(UPU*100*p.lv)}%</b> ➜ <b class="g">+${Math.round(UPU*100*nl)}%</b></div><div><span>Sucesso</span><b class="g">100%</b></div></div>`;
+  let cp='';for(let i=0;i<p.need;i++){const m=p.mats[i];cp+=m?`<div class="aprC ok" style="border-color:${rc(m.x)}">${(isB?ie(m.x.id,34):wIcon(m.x.id,38))||d.e}<em>✓</em></div>`:`<div class="aprC no">${(isB?ie(it.id,34):wIcon(it.id,38))||d.e}<em>?</em></div>`;}
   const okC=p.coins>=p.cost,okM=p.have>=p.need;
   h+=`<div class="aprQ"><div class="aprQc"><span>Cópias de ${d.n}</span><div>${cp}</div><small class="${okM?'g':'r'}">${Math.min(p.have,p.need)}/${p.need}</small></div><div class="aprQc"><span>Custo</span><div class="aprCo">${ie('moeda',22)} <b class="${okC?'':'r'}">${p.cost}</b></div><small class="${okC?'':'r'}">tens ${p.coins}</small></div></div>`;
   const why=!okM?`Falta${p.need-p.have>1?'m':''} ${p.need-p.have} ${p.need-p.have>1?'cópias':'cópia'} de ${d.n} (sem aprimorar e fora do equipamento)`:!okC?`Faltam ${p.cost-p.coins} moedas`:'';
   h+=`<button class="aprGo${p.ok?'':' off'}" data-apgo="${it.id}">⚒️ APRIMORAR PARA +${nl}</button>${why?`<div class="aprWhy">${why}</div>`:`<div class="aprWhy g">${p.mats.some(m=>m.x.mods&&Object.values(m.x.mods).some(Boolean))?'Os mods das cópias voltam para o armazém. ':''}A cópia gasta desaparece.</div>`}</div>`;}
- h+=`<div class="sec" style="margin-top:12px"><span>As tuas armas</span><small style="opacity:.7">✓ = pronta a aprimorar</small></div><div class="aprL">`;
- for(const q of plans){const x=q.t.x;h+=`<div class="aprI${q.id===aprId?' sel':''}" data-apw="${q.id}" style="border-color:${rc(x)}">${wIcon(q.id,46)||IT[q.id].e}${x.up?`<b class="upb">+${x.up}</b>`:''}<span>${IT[q.id].n}</span><small>×${q.n}</small>${q.ok?'<em class="rd">✓</em>':q.max?'<em class="mx">MÁX</em>':''}</div>`;}
- return h+'</div><div class="aprInfo">Cada nível dá <b>+10% de dano</b> e <b>+15% de durabilidade</b>. Para <b>+1</b> precisas de 1 cópia da mesma arma, para <b>+2</b> de mais 2. As armas equipadas e as já aprimoradas nunca são gastas. Se morreres com a arma equipada, perdes-a como as outras.</div>';}
+ h+=`<div class="sec" style="margin-top:12px"><span>As tuas armas e mochilas</span><small style="opacity:.7">✓ = pronta a aprimorar</small></div><div class="aprL">`;
+ for(const q of plans){const x=q.t.x;h+=`<div class="aprI${q.id===aprId?' sel':''}" data-apw="${q.id}" style="border-color:${rc(x)}">${(aprBag(q.id)?ie(q.id,40):wIcon(q.id,46))||IT[q.id].e}${x.up?`<b class="upb">+${x.up}</b>`:''}<span>${IT[q.id].n}</span><small>×${q.n}</small>${q.ok?'<em class="rd">✓</em>':q.max?'<em class="mx">MÁX</em>':''}</div>`;}
+ return h+'</div><div class="aprInfo"><b>Armas:</b> cada nível dá <b>+10% de dano</b> e <b>+15% de durabilidade</b>.<br><b>Mochilas:</b> cada nível dá <b>+2 espaços</b>; no <b>+2</b> a mochila abranda-te só metade.<br>Para <b>+1</b> precisas de 1 cópia igual, para <b>+2</b> de mais 2. O que está equipado e o que já foi aprimorado nunca é gasto. Se morreres, perdes o que levavas como sempre.</div>';}
 function aprDo(id){const p=aprPlan(id);if(!p||p.max||!p.ok){sfx('ui');return;}
  // confirma que tudo ainda está no sítio antes de gastar
  for(const m of p.mats)if(m.arr[m.i]!==m.x){renderHub();return;}
  const back=[];for(const m of p.mats){if(m.x.mods)for(const k in m.x.mods){const md=m.x.mods[k];if(md&&IT[md.id])back.push({id:md.id,q:1,r:md.r||0});}if(m.x.mag&&IT[m.x.id].w&&IT[m.x.id].w.a)back.push({id:IT[m.x.id].w.a,q:m.x.mag});m.arr[m.i]=null;}
- hubTake('moeda',p.cost);const t=p.t.x;t.up=(t.up|0)+1;t.dur=Math.max(durOf(t),...p.mats.map(m=>durOf(m.x)));t.warned=0;
+ hubTake('moeda',p.cost);const t=p.t.x;t.up=(t.up|0)+1;if(IT[t.id].w){t.dur=Math.max(durOf(t),...p.mats.map(m=>durOf(m.x)));t.warned=0;}
+ if(aprBag(t.id)){const cap=capEq(PROF.eq);while(PROF.inv.length<cap)PROF.inv.push(null);}
  let lost=0;for(const b of back)if(addTo(PROF.stash,b)&&addTo(PROF.inv,b))lost++;
  aprFx=Date.now();hubSel=null;sfx('build');sfx('rare');toast(`⚒️ ${IT[t.id].n} +${t.up}!${back.length?' Mods/balas das cópias voltaram ao armazém.':''}${lost?' (alguns ficaram sem espaço)':''}`);renderHub();saveGame();
  setTimeout(()=>{if(hubTab==='apr'&&state==='hub')renderHub();},1450);}
