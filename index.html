@@ -319,6 +319,9 @@ h1{font:800 clamp(30px,8vw,44px)/1.05 Inter,sans-serif;letter-spacing:-.03em;mar
  #hTip{display:none}#hDet{flex:1 0 100%;max-height:46vh}
  #hBar .hb{flex:0 0 min(260px,34vw)}#hBar .hb button{min-height:44px;border-radius:13px}#hGo{font-size:15px}
  #hNav{flex:1;margin-top:0}#hNav button{min-height:44px}
+ #hRoom{max-height:none;width:min(460px,60vw)}
+ #mini{width:84px;height:84px}
+ #btns{top:10px;right:calc(max(10px,env(safe-area-inset-right)) + 92px);flex-direction:row}
 }
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2075,6 +2078,7 @@ function roomAct(a){const go=id=>{const e=$(id);if(e)e.scrollIntoView({behavior:
  else if(a==='bed')toast('🛏️ Descansa um pouco. O mundo lá fora não espera.');}
 $('hRoom').addEventListener('click',e=>{const h=e.target.closest('[data-room]');if(h)roomAct(h.dataset.room);});
 addEventListener('resize',()=>{if(state==='hub')renderRoom();});
+if(typeof ResizeObserver!=='undefined'&&$('hRoom')){let rw=0;new ResizeObserver(()=>{const w=$('hRoom').clientWidth;if(w&&w!==rw){rw=w;if(state==='hub')renderRoom();}}).observe($('hRoom'));}
 let roomT=0;
 
 // ---------- Mercado Negro (esconderijo): desmonta armas, equipamento e mods em moedas e, às vezes, materiais ----------
