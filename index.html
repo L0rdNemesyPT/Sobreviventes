@@ -4191,6 +4191,7 @@ function diffOpen(){const js=MP.room?mpRaidSeed():0;
   card(2,1,'Difícil','💀',bok?['Mais bandidos e mais atentos','Chefe mais forte, loot melhor']:['🔒 Vence a Cidade Sem Lei no Normal'],!bok)+'</div>'+
   `<div class="dboss"><span>Chefe final</span><button data-bb="rei" class="${PROF.bsBoss!=='vibora'?'on':''}">👑 Rei dos Bandidos<small>Metralhadora · granadas · reforços</small></button><button data-bb="vibora" class="${PROF.bsBoss==='vibora'?'on':''}">🐍 A Víbora<small>Sniper · fumo · armadilhas</small></button></div>`;
  $('diffP').classList.remove('hide');}
+function openReach(x0,y0,need){const seen=new Set([y0*W+x0]),q=[y0*W+x0];while(q.length){const i=q.pop(),x=i%W,y=i/W|0;for(const j of[i+1,i-1,i+W,i-W]){const X=j%W,Y=j/W|0;if(Math.abs(X-x)+Math.abs(Y-y)!==1||seen.has(j)||solidAt(X,Y,false))continue;seen.add(j);if(seen.size>=need)return true;q.push(j);}}return false;}
 function startRaid(hd,md){
  ZS=md===2?2:md?1:0;HARD=hd&&PROF&&((ZS===2?bsHardOk():ZS?zsHardOk():hardOk())||MP.room)?1:0;if(PROF&&!MP.room){PROF.diff=HARD;PROF.mode=ZS;}
  audioInit();$('hub').classList.add('hide');$('mpP').classList.add('hide');$('diffP').classList.add('hide');
@@ -4199,9 +4200,9 @@ function startRaid(hd,md){
  PROF.eq=emptyEq();PROF.inv=[];PROF.qs=[null,null,null];
  let sx=-1,sy=-1;
  if(ZS){sx=ZL.start.x;sy=ZL.start.y;P.x=sx*TS+48;P.y=sy*TS+24;}else for(let t=0;t<800;t++){const x=mri(6,W-7),y=mri(6,H-7);if(solidAt(x,y,false)||tiles[y*W+x]===T.FLOOR||tiles[y*W+x]===T.SAND)continue;
-  if(exts.some(e=>Math.hypot(e.tx-x,e.ty-y)<45))continue;sx=x;sy=y;break;}
+  if(exts.some(e=>Math.hypot(e.tx-x,e.ty-y)<45))continue;if(t<780&&!openReach(x,y,1500))continue;sx=x;sy=y;break;}
  if(sx>=0&&!ZS){P.x=sx*TS+TS/2;P.y=sy*TS+TS/2;}
- if(mpJoin){const q=Object.values(MP.peers).find(q=>q.raid===mpJoin&&q.tx);if(q){for(let t=0;t<30;t++){const a=Math.random()*6.28,x=q.tx+Math.cos(a)*60,y=q.ty+Math.sin(a)*60;if(!solidAt(x/TS|0,y/TS|0,true)){P.x=x;P.y=y;break;}}setTimeout(()=>toast('👥 Entraste no mundo de '+q.n),600);}}mpJoin=0;if(MP.ok)mpHi();
+ if(mpJoin){const q=Object.values(MP.peers).find(q=>q.raid===mpJoin&&q.tx);if(q){for(let t=0;t<30;t++){const a=Math.random()*6.28,x=q.tx+Math.cos(a)*60,y=q.ty+Math.sin(a)*60;if(!solidAt(x/TS|0,y/TS|0,true)&&!solidAt(x/TS|0,y/TS|0,false)&&openReach(x/TS|0,y/TS|0,1500)){P.x=x;P.y=y;break;}}setTimeout(()=>toast('👥 Entraste no mundo de '+q.n),600);}}mpJoin=0;if(MP.ok)mpHi();
  saveGame();if(ZS===2){setTimeout(()=>toast('🔫 Cidade Sem Lei: atravessa as 4 zonas e derrota '+(ZSS&&ZSS.bk==='vibora'?'a Víbora':'o Rei dos Bandidos')+' no fim'),400);setTimeout(()=>toast('🔔 Se te virem, correm para o sino: mata quem te viu ou parte o sino'),5200);setTimeout(()=>toast('🪢 Toca nos reféns (🆘) para os libertar'),9000);}else if(ZS){setTimeout(()=>toast('☣️ Cenário Zombie: limpa as 4 zonas e mata o '+ZT[zsBK()].n+' no fim'),400);setTimeout(()=>toast('🚪 Os portões só abrem quando a horda da zona estiver limpa'),2600);}else{setTimeout(()=>toast('🚁 Encontra uma zona de extração (verde no mapa)'),400);if(BION[BIO])setTimeout(()=>toast(BION[BIO]),2600);}if(HARD)setTimeout(()=>toast('💀 Dificuldade Difícil: cuidado lá fora'),4800);
 }
 function closeOverlays(){if(bauCur)bauReturn(bauCur);for(const id of ['inv','fullmap','bauP','trade']){const e=$(id);if(e)e.classList.add('hide');}bauCur=null;}
