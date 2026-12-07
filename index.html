@@ -3891,10 +3891,10 @@ function cleanProf(p){p.stash=(p.stash||[]).map(cleanIt);{const sc=stashCap(p);w
  // presente para quem já jogava: 4 Caixas Acorrentadas no armazém (se não couberem, ficam para a próxima vez)
  if(p.gcx1==null)p.gcx1=4;if(p.gcx1>0){const left=addTo(p.stash,{id:'cx_cad',q:p.gcx1})||0,got=p.gcx1-left;p.gcx1=left;if(got>0&&typeof toast==='function')setTimeout(()=>toast(`🎁 Presente: ${got} Caixas Acorrentadas no armazém!`),2200);}
  return p;}
-// 📦 armas iguais (mesma arma e raridade, sem mods nem aprimoramento) empilham no armazém até WSTK por espaço.
+// 📦 armas, equipamento e mods iguais (mesmo item e raridade, sem mods nem aprimoramento) empilham no armazém até WSTK por espaço.
 // Cada cópia continua a ser um item à parte (durabilidade e balas próprias): só ocupam menos espaços.
 const WSTK=20;
-const wStk=x=>!!(x&&IT[x.id]&&IT[x.id].s==='arma'&&!x.up&&!(x.mods&&Object.values(x.mods).some(Boolean)));
+const wStk=x=>!!(x&&IT[x.id]&&GEAR[IT[x.id].s]&&(x.q||1)===1&&!x.up&&!(x.mods&&Object.values(x.mods).some(Boolean)));
 const wKey=x=>x.id+'|'+(x.r||0);
 function stGroups(arr){const G=new Map(),view=[];let used=0;
  arr.forEach((x,i)=>{if(!x)return;if(wStk(x)){const k=wKey(x);let g=G.get(k);if(!g||g.idx.length>=WSTK){g={i,idx:[]};G.set(k,g);view.push(g);used++;}g.idx.push(i);}else{view.push({i,idx:[i]});used++;}});
@@ -4104,7 +4104,7 @@ function renderHub(){
   det.innerHTML=trashHTML();det.classList.remove('hide');$('hTip').classList.add('hide');fitPad();return;}
  if(!it){det.innerHTML='';det.classList.add('hide');$('hTip').classList.toggle('hide',(PROF.tipN||0)>3||hubTab==='sala'||hubTab==='apr');fitPad();return;}
  det.classList.remove('hide');$('hTip').classList.add('hide');
- const d=IT[it.id];const sg=hubSel.w==='s'&&hubStM.get(hubSel.i);let h=(sg&&sg.idx.length>1?`<div class="stkn">📦 Pilha de <b>${sg.idx.length}</b> iguais (ocupa 1 espaço) · esta é a mais inteira</div>`:'')+itemInfo(it,[...PROF.inv,...PROF.stash])+repHTML(it,[PROF.inv,PROF.stash])+modHTML(it,[PROF.inv,PROF.stash]);
+ const d=IT[it.id];const sg=hubSel.w==='s'&&hubStM.get(hubSel.i);let h=(sg&&sg.idx.length>1?`<div class="stkn">📦 Pilha de <b>${sg.idx.length}</b> iguais (ocupa 1 espaço)${d.w?' · esta é a mais inteira':''}</div>`:'')+itemInfo(it,[...PROF.inv,...PROF.stash])+repHTML(it,[PROF.inv,PROF.stash])+modHTML(it,[PROF.inv,PROF.stash]);
  const qn=hubQn(it);if(hubSel.w!=='e'&&it.q>1)h+=`<div class="qrow"><span>Quantidade</span><button class="mini" data-hq="-1">−</button><input type="range" id="hQn" min="1" max="${it.q}" value="${qn}"><button class="mini" data-hq="+1">＋</button><b id="hQv">${qn}</b></div>
   <div class="qrow qq"><button class="mini" data-hq="1">1</button><button class="mini" data-hq="half">Metade</button><button class="mini" data-hq="all">Tudo (${it.q})</button></div>`;
  h+='<div class="acts">';
