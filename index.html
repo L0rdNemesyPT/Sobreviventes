@@ -558,16 +558,16 @@ const IT={
  m249:{n:'Metralhadora M249',e:'🔫',s:'arma',r:4,snd:'ak',w:{uses:2000,t:'g',a:'brif',dmg:23,rate:95,sp:.09,bs:1300,life:.75},m:{spd:-.15,noise:.3},d:'100 balas sem parar. Pesada: andas mais devagar e recarregar demora.'},
  flecha:{n:'Flechas',e:'🏹',s:'ammo',r:0,st:120,d:'Munição do arco.'},
  virote:{n:'Virotes',e:'🏹',s:'ammo',r:0,st:80,d:'Munição da besta.'},
- cap_bomb:{n:'Capacete de Bombeiro',e:'⛑️',s:'capacete',r:1,m:{def:.18,spd:-.02},d:'Robusto e com proteção para o pescoço.'},
- mascara:{n:'Máscara de Gás',e:'😷',s:'capacete',r:2,m:{def:.06,gas:1},d:'Imune a veneno: venenosos, nuvens e Bombistas.'},
- cap_nv:{n:'Capacete com Visão Noturna',e:'🪖',s:'capacete',r:3,m:{def:.18,nv:1},d:'Vês muito melhor à noite.'},
- ghillie:{n:'Fato Camuflado',e:'🌿',s:'armadura',r:2,m:{def:.08,stealth:.35},d:'Os zombies demoram muito mais a ver-te.'},
- sucata:{n:'Armadura de Sucata',e:'🛡️',s:'armadura',r:2,m:{def:.36,spd:-.12,noise:.15},d:'Portas de carro e pneus: protege muito, mas é pesada e barulhenta.'},
+ cap_bomb:{n:'Capacete de Bombeiro',e:'⛑️',s:'capacete',r:1,m:{def:.1,spd:-.02},d:'Robusto e com proteção para o pescoço.'},
+ mascara:{n:'Máscara de Gás',e:'😷',s:'capacete',r:2,m:{def:.04,gas:1},d:'Imune a veneno: venenosos, nuvens e Bombistas.'},
+ cap_nv:{n:'Capacete com Visão Noturna',e:'🪖',s:'capacete',r:3,m:{def:.09,nv:1},d:'Vês muito melhor à noite.'},
+ ghillie:{n:'Fato Camuflado',e:'🌿',s:'armadura',r:2,m:{def:.055,stealth:.35},d:'Os zombies demoram muito mais a ver-te.'},
+ sucata:{n:'Armadura de Sucata',e:'🛡️',s:'armadura',r:2,m:{def:.18,spd:-.12,noise:.15},d:'Portas de carro e pneus: protege muito, mas é pesada e barulhenta.'},
  tenis:{n:'Ténis',e:'👟',s:'botas',r:0,m:{spd:.06},d:'Leves: corres mais.'},
  bota_trab:{n:'Botas de Trabalho',e:'🥾',s:'botas',r:1,m:{def:.04},d:'Biqueira de aço: um pouco mais de proteção.'},
  bota_cam:{n:'Botas de Caminhada',e:'🥾',s:'botas',r:1,m:{fome:-.12,sede:-.12},d:'Confortáveis: gastas menos fome e sede.'},
  bota_sil:{n:'Botas Silenciosas',e:'🥾',s:'botas',r:2,m:{noise:-.2,spd:.02},d:'Borracha macia: fazes menos barulho.'},
- bota_mil:{n:'Botas Militares',e:'🥾',s:'botas',r:3,m:{def:.06,spd:.04},d:'Proteção e velocidade.'},
+ bota_mil:{n:'Botas Militares',e:'🥾',s:'botas',r:3,m:{def:.05,spd:.04},d:'Proteção e velocidade.'},
  bau:{n:'Baú de Extração',e:'📦',s:'use',r:4,st:1,u:{bau:1},d:'Constrói-o no mapa (menu 🔨). Se ficar mal posto, destrói-o com 🗑️ no menu 🔨 (não volta para a mochila). Fica no sítio e podes usá-lo as vezes que quiseres, em solo ou com amigos, para enviar até 12 itens de cada vez para o armazém. Depois de construído fica no sítio: não se pode desmontar.'},
  pist_sil:{n:'Pistola Silenciada',e:'🔫',s:'arma',r:1,w:{uses:900,t:'g',a:'b9',dmg:22,rate:380,sp:.045,bs:950,life:.5,noise:-.6},d:'Silenciador integrado: quase não faz barulho. Dano baixo.'},
  glock:{n:'Glock 18',e:'🔫',s:'arma',r:2,w:{uses:1200,t:'g',a:'b9',dmg:13,rate:90,sp:.12,bs:950,life:.5},d:'Pistola automática: leve e recarrega depressa, mas pouco precisa.'},
@@ -586,13 +586,13 @@ const IT={
  barrett:{n:'Barrett .50',e:'🎯',s:'arma',r:4,snd:'sniper',w:{uses:300,t:'g',a:'b50',dmg:240,rate:1900,sp:.004,bs:2100,life:1.1,pierce:8,kb:60,ab:1},m:{spd:-.12,noise:.45},d:'Atravessa até 8 alvos, parte coletes num tiro e atira os zombies para trás. Muito pesada e barulhenta.'},
  m79:{n:'Lança-Granadas M79',e:'💥',s:'arma',r:4,w:{uses:250,t:'g',a:'granada',dmg:30,rate:1300,sp:.02,bs:650,life:.9,gl:1},m:{spd:-.04},d:'Dispara granadas que explodem no impacto. Cuidado de perto: também te apanha.'},
  ak:{n:'Espingarda de Assalto',e:'🔫',s:'arma',r:3,w:{uses:1500,t:'g',a:'brif',dmg:27,rate:140,sp:.07,bs:1300,life:.65},m:{spd:-.05,noise:.25},d:'Automática e potente. Muito barulhenta.'},
- bone:{n:'Boné',e:'🧢',s:'capacete',r:0,m:{def:.03,sede:-.15},d:'Protege do sol: gastas menos sede.'},
- cap_mota:{n:'Capacete de Mota',e:'⛑️',s:'capacete',r:1,m:{def:.15,spd:-.03},d:'Boa proteção, um pouco pesado.'},
- cap_militar:{n:'Capacete Militar',e:'🪖',s:'capacete',r:2,m:{def:.25,spd:-.04},d:'Kevlar a sério.'},
- casaco:{n:'Casaco de Cabedal',e:'🧥',s:'armadura',r:0,m:{def:.10,sede:.10},d:'Protege, mas faz calor.'},
- fato:{n:'Fato de Treino',e:'👕',s:'armadura',r:1,m:{def:.03,spd:.10,fome:.10},d:'Corres mais, mas tens mais fome.'},
- colete:{n:'Colete da Polícia',e:'🦺',s:'armadura',r:2,m:{def:.28,spd:-.07},d:'Resistente e pesado.'},
- arm_mil:{n:'Armadura Militar',e:'🛡️',s:'armadura',r:3,m:{def:.45,spd:-.15,sede:.15},d:'Quase um tanque. Muito lenta.'},
+ bone:{n:'Boné',e:'🧢',s:'capacete',r:0,m:{def:.02,sede:-.15},d:'Protege do sol: gastas menos sede.'},
+ cap_mota:{n:'Capacete de Mota',e:'⛑️',s:'capacete',r:1,m:{def:.09,spd:-.03},d:'Boa proteção, um pouco pesado.'},
+ cap_militar:{n:'Capacete Militar',e:'🪖',s:'capacete',r:2,m:{def:.12,spd:-.04},d:'Kevlar a sério.'},
+ casaco:{n:'Casaco de Cabedal',e:'🧥',s:'armadura',r:0,m:{def:.075,sede:.10},d:'Protege, mas faz calor.'},
+ fato:{n:'Fato de Treino',e:'👕',s:'armadura',r:1,m:{def:.02,spd:.10,fome:.10},d:'Corres mais, mas tens mais fome.'},
+ colete:{n:'Colete da Polícia',e:'🦺',s:'armadura',r:2,m:{def:.155,spd:-.07},d:'Resistente e pesado.'},
+ arm_mil:{n:'Armadura Militar',e:'🛡️',s:'armadura',r:3,m:{def:.21,spd:-.15,sede:.15},d:'Quase um tanque. Muito lenta.'},
  fones_v:{n:'Fones Velhos',e:'🎧',s:'fones',r:0,m:{radar:450},d:'Ouves zombies próximos (aparecem no mapa).'},
  fones_m:{n:'Fones de Música',e:'🎧',s:'fones',r:1,m:{radar:350,spd:.08,noise:.30},d:'A música dá energia, mas fazes barulho.'},
  fones_t:{n:'Fones Táticos',e:'🎧',s:'fones',r:3,m:{radar:1000,noise:-.25},d:'Radar longo e passos silenciosos.'},
@@ -1116,12 +1116,14 @@ function wOf(it){const d=IT[it.id];if(!d.w)return null;const r=it.r||0,hasM=it.m
 function mOf(it){const d=IT[it.id],r=it.r||0,m={};
  if(d.m)for(const k in d.m){const v=d.m[k],good=(k==='fome'||k==='sede'||k==='noise'||k==='rl')?v<0:v>0;
   m[k]=k==='radar'?Math.round(v*RMUL[r]):Math.round((good?v*RMUL[r]:v*(1-.2*r))*100)/100;}
+ {const u=Math.min(2,it.up|0);if(u&&GUP[d.s]&&d.s!=='mochila')for(const k in m){if(k==='gas'||k==='nv'||k==='hp')continue;const v=m[k],good=(k==='fome'||k==='sede'||k==='noise'||k==='rl')?v<0:v>0;
+  m[k]=k==='radar'?(good?Math.round(v*(1+.1*u)):v):Math.round((good?v*(1+.1*u):u>=2?v*.5:v)*1000)/1000;}}
  if(r>=4&&(d.s==='capacete'||d.s==='armadura'||d.s==='botas'))m.hp=(m.hp||0)+25;
  if(r>=4&&d.s==='mochila')m.spd=Math.max(0,m.spd||0)+.05;
  if(d.s==='mochila'&&(it.up|0)>=2&&m.spd<0)m.spd=Math.round(m.spd*500)/1000;
  if(r>=4&&d.s==='rig')m.rl=(m.rl||0)-.05;
  return m;}
-function bagSlots(it){return it?IT[it.id].slots+(IT[it.id].s==='rig'?1:2)*(it.r||0)+(IT[it.id].s==='mochila'?UPB*Math.min(2,it.up|0):0):0;}
+function bagSlots(it){return it?IT[it.id].slots+(IT[it.id].s==='rig'?1:2)*(it.r||0)+(IT[it.id].s==='mochila'?UPB*Math.min(2,it.up|0):IT[it.id].s==='rig'?Math.min(2,it.up|0):0):0;}
 // espaço total: base + mochila + rig (k/it: como ficaria com esse item nessa ranhura)
 function capEq(eq,k,it){let c=BASE_INV;for(const s of BAGS)c+=bagSlots(s===k?it:eq&&eq[s]);return c;}
 function invCap(){return capEq(P.eq);}
@@ -3756,7 +3758,7 @@ function dollHTML(eq,attr,selK){const g=k=>slotHTML(eq[k],SLOTN[k],`data-${attr}
  return`<div class="doll"><div class="dcol l">${g('capacete')}${g('armadura')}${g('botas')}</div><div class="dc">${ATL.f['hp_'+kind]?sprSpan('hp_'+kind,160):sprSpan(kind+'_idle_0',160)}</div><div class="dcol">${g('mochila')}${g('rig')}${g('fones')}</div></div><div class="dw">${wbHTML(eq.arma1,'arma1',attr,selK==='arma1')}${wbHTML(eq.arma2,'arma2',attr,selK==='arma2')}</div>`;}
 function chipsHTML(eq,live){const S=stats(eq),pc=v=>(v>0?'+':'')+Math.round(v*100)+'%';
  const hp=live?`${Math.max(0,Math.ceil(P.hp))}/${P.maxhp}`:(100+S.hp);
- return`<div class="chips"><span class="chip">❤️ ${hp}</span><span class="chip${S.def>0?' g':''}">🛡️ ${Math.round(S.def*100)}%</span><span class="chip${S.spd>0?' g':S.spd<0?' r':''}">👟 ${pc(S.spd)}</span><span class="chip${S.noise<0?' g':S.noise>0?' r':''}">🔊 ${pc(S.noise)}</span><button class="chip" data-stm="1">${statsOpen?'menos ▴':'mais ▾'}</button></div>`+(statsOpen?statsHTML(eq,live):'');}
+ return`<div class="chips"><span class="chip">❤️ ${hp}</span><span class="chip${S.def>0?' g':''}">🛡️ ${Math.round(S.def*100)}%<small style="opacity:.65">/${eq===(PROF&&PROF.eq)||eq===(P&&P.eq)?(mySkin()&&SKINS[mySkin()].fx.def?65:60):60}</small></span><span class="chip${S.spd>0?' g':S.spd<0?' r':''}">👟 ${pc(S.spd)}</span><span class="chip${S.noise<0?' g':S.noise>0?' r':''}">🔊 ${pc(S.noise)}</span><button class="chip" data-stm="1">${statsOpen?'menos ▴':'mais ▾'}</button></div>`+(statsOpen?statsHTML(eq,live):'');}
 function capHTML(used,tot,extra){const f=tot?used/tot:0;return`<div class="capw"><span>Espaço</span><div class="capb"><i style="width:${Math.round(f*100)}%;background:${f>=1?'#ff7a6a':f>.8?'#e0c040':'#7fd07f'}"></i></div><span>${used}/${tot}</span>${extra?`<span>${extra}</span>`:''}</div>`;}
 function dblTap(key){const now=performance.now(),hit=lastTap.k===key&&now-lastTap.t<380;lastTap=hit?{k:null,t:0}:{k:key,t:now};return hit;}
 if(document.addEventListener)document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-stm]');if(!b)return;statsOpen=!statsOpen;sfx('ui');if(state==='hub')renderHub();else if(state==='inv')renderInv();});
@@ -4142,9 +4144,10 @@ function fuseMates(it){if(IT[it.id].s==='mod')return modMates(it.id,it.r||0,it);
 // +1 gasta 1 cópia, +2 gasta mais 2 cópias (sempre a mesma arma). Cada nível: +10% dano e +15% durabilidade. Sucesso 100%.
 const UPB=2;const UPD=.1,UPU=.15,UPMAX=2,UPN=[1,2],UPC=[[40,80,150,250,400],[80,160,300,500,800]];
 let aprId=null,aprFx=0;
-const aprOk=x=>x&&IT[x.id]&&((IT[x.id].s==='arma'&&IT[x.id].w)||IT[x.id].s==='mochila'),aprBag=id=>IT[id]&&IT[id].s==='mochila';
-function aprIcon(x,w,h){return aprBag(x.id)?ie(x.id,Math.min(w,h||w)):(wCompIcon(x,w,h||w)||wIcon(x.id,w));}
-function aprAll(){const L=[];for(const s of ['arma1','arma2','mochila']){const x=PROF.eq[s];if(aprOk(x))L.push({x,w:'e',k:s});}
+const GUP={mochila:1,capacete:1,armadura:1,botas:1,fones:1,rig:1};
+const aprOk=x=>x&&IT[x.id]&&((IT[x.id].s==='arma'&&IT[x.id].w)||GUP[IT[x.id].s]),aprBag=id=>IT[id]&&IT[id].s==='mochila',aprGr=id=>!!(IT[id]&&GUP[IT[id].s]);
+function aprIcon(x,w,h){return aprGr(x.id)?ie(x.id,Math.min(w,h||w)):(wCompIcon(x,w,h||w)||wIcon(x.id,w));}
+function aprAll(){const L=[];for(const s of ['arma1','arma2','capacete','armadura','botas','fones','mochila','rig']){const x=PROF.eq[s];if(aprOk(x))L.push({x,w:'e',k:s});}
  for(const [w,arr] of [['i',PROF.inv],['s',PROF.stash]])arr.forEach((x,i)=>{if(aprOk(x))L.push({x,w,arr,i});});return L;}
 // a arma que sobe: a de nível mais alto (abaixo de +2), depois a equipada, a mais rara, a com mods e a mais inteira
 function aprPlan(id){const L=aprAll().filter(e=>e.x.id===id);if(!L.length)return null;
@@ -4162,17 +4165,21 @@ function aprHTML(){const L=aprAll(),ids=[...new Set(L.map(e=>e.x.id))];
  if(aprId&&!ids.includes(aprId))aprId=null;
  const plans=ids.map(aprPlan).filter(Boolean).sort((a,b)=>(b.ok?1:0)-(a.ok?1:0)||(b.max?0:1)-(a.max?0:1)||b.n-a.n||IT[a.id].n.localeCompare(IT[b.id].n));
  if(!aprId&&plans.length)aprId=(plans.find(p=>p.ok)||plans[0]).id;
- let h=`<div class="aprh"><b>⚒️ Aprimoramento</b><small>Junta cópias da mesma arma ou mochila para a tornar melhor, até <b>+2</b>.</small></div>`;
- if(!plans.length)return h+`<div class="aprE">Ainda não tens armas nem mochilas. Apanha-as no mundo e volta aqui.</div>`;
- const p=aprPlan(aprId),it=p.t.x,d=IT[it.id],w0=aprBag(it.id)?null:wOf(it);
- const isB=aprBag(it.id);const big=(x,lv,glow)=>`<div class="aprS${glow?' res':''}" style="border-color:${rc(x)}">${aprIcon(x,isB?64:92,isB?64:56)||d.e}${lv?`<b class="upb big">+${lv}</b>`:''}</div>`;
+ let h=`<div class="aprh"><b>⚒️ Aprimoramento</b><small>Junta cópias da mesma arma ou peça de equipamento para a tornar melhor, até <b>+2</b>.</small></div>`;
+ if(!plans.length)return h+`<div class="aprE">Ainda não tens armas nem equipamento. Apanha-os no mundo e volta aqui.</div>`;
+ const p=aprPlan(aprId),it=p.t.x,d=IT[it.id],w0=aprGr(it.id)?null:wOf(it);
+ const isB=aprGr(it.id);const big=(x,lv,glow)=>`<div class="aprS${glow?' res':''}" style="border-color:${rc(x)}">${aprIcon(x,isB?64:92,isB?64:56)||d.e}${lv?`<b class="upb big">+${lv}</b>`:''}</div>`;
  h+=`<div class="aprB${aprFx&&Date.now()-aprFx<1400?' boom':''}">`;
  h+=`<div class="aprN" style="color:${rc(it)}">${d.n} ${it.up?`<span class="upn">+${it.up}</span>`:''}</div><div class="aprW">${p.t.w==='e'?'🎒 Equipada':p.t.w==='i'?'🎒 Na mochila':'📦 No armazém'} · ${RARN[rOf(it)]||''}</div>`;
- if(p.max){h+=`<div class="aprR">${big(it,it.up)}</div><div class="aprM">${aprPips(UPMAX)}<div class="upmax">🏆 Nível máximo (+${UPMAX})</div><small>Já não dá para aprimorar mais ${isB?'esta mochila':'esta arma'}.</small></div></div>`;}
+ if(p.max){h+=`<div class="aprR">${big(it,it.up)}</div><div class="aprM">${aprPips(UPMAX)}<div class="upmax">🏆 Nível máximo (+${UPMAX})</div><small>Já não dá para aprimorar mais ${isB?'esta peça':'esta arma'}.</small></div></div>`;}
  else{const nl=p.lv+1,dm=w0?Math.round(w0.dmg/(1+UPD*p.lv)*(1+UPD*nl)):0;
   h+=`<div class="aprR">${big(it,p.lv)}<div class="aprA">➜</div>${big(it,nl,1)}</div>`;
   h+=`<div class="aprM">${aprPips(p.lv)}<span class="aprT">+${p.lv} ➜ <b>+${nl}</b></span></div>`;
-  if(isB){const s0=bagSlots(it),s1=bagSlots(Object.assign({},it,{up:nl})),v0=mOf(it).spd||0,v1=mOf(Object.assign({},it,{up:nl})).spd||0,pc=v=>(v>0?'+':'')+(Math.round(v*1000)/10)+'%';
+  if(isB&&!aprBag(it.id)){const a0=mOf(it),a1=mOf(Object.assign({},it,{up:nl})),rows=[];const pc=v=>(v>0?'+':'')+(Math.round(v*1000)/10)+'%';
+   if(d.s==='rig')rows.push(['Espaços',bagSlots(it),bagSlots(Object.assign({},it,{up:nl}))]);
+   for(const k of Object.keys(a1)){if(k==='gas'||k==='nv'||k==='hp')continue;const v0=a0[k]||0,v1=a1[k]||0;if(v0===v1&&!v0)continue;rows.push([MODN[k]||k,k==='radar'?v0:pc(v0),k==='radar'?v1:pc(v1)]);}
+   h+=`<div class="aprK">${rows.map(([n,x,y])=>`<div><span>${n}</span><b>${x}</b> ➜ <b class="${x!==y?'g':''}">${y}</b></div>`).join('')}<div><span>Sucesso</span><b class="g">100%</b></div></div>`;}
+  else if(isB){const s0=bagSlots(it),s1=bagSlots(Object.assign({},it,{up:nl})),v0=mOf(it).spd||0,v1=mOf(Object.assign({},it,{up:nl})).spd||0,pc=v=>(v>0?'+':'')+(Math.round(v*1000)/10)+'%';
    h+=`<div class="aprK"><div><span>Espaços</span><b>${s0}</b> ➜ <b class="g">${s1}</b></div>${v0<0?`<div><span>Velocidade</span><b>${pc(v0)}</b> ➜ <b class="${v1!==v0?'g':''}">${pc(v1)}</b></div>`:''}<div><span>Sucesso</span><b class="g">100%</b></div></div>`;}
   else h+=`<div class="aprK"><div><span>Dano</span><b>${w0.dmg}${w0.pel?'×'+w0.pel:''}</b> ➜ <b class="g">${dm}${w0.pel?'×'+w0.pel:''}</b></div><div><span>Durabilidade</span><b>+${Math.round(UPU*100*p.lv)}%</b> ➜ <b class="g">+${Math.round(UPU*100*nl)}%</b></div><div><span>Sucesso</span><b class="g">100%</b></div></div>`;
   let cp='';for(let i=0;i<p.need;i++){const m=p.mats[i];cp+=m?`<div class="aprC ok" style="border-color:${rc(m.x)}">${(isB?ie(m.x.id,34):wIcon(m.x.id,38))||d.e}<em>✓</em></div>`:`<div class="aprC no">${(isB?ie(it.id,34):wIcon(it.id,38))||d.e}<em>?</em></div>`;}
@@ -4180,15 +4187,15 @@ function aprHTML(){const L=aprAll(),ids=[...new Set(L.map(e=>e.x.id))];
   h+=`<div class="aprQ"><div class="aprQc"><span>Cópias de ${d.n}</span><div>${cp}</div><small class="${okM?'g':'r'}">${Math.min(p.have,p.need)}/${p.need}</small></div><div class="aprQc"><span>Custo</span><div class="aprCo">${ie('moeda',22)} <b class="${okC?'':'r'}">${p.cost}</b></div><small class="${okC?'':'r'}">tens ${p.coins}</small></div></div>`;
   const why=!okM?`Falta${p.need-p.have>1?'m':''} ${p.need-p.have} ${p.need-p.have>1?'cópias':'cópia'} de ${d.n} (sem aprimorar e fora do equipamento)`:!okC?`Faltam ${p.cost-p.coins} moedas`:'';
   h+=`<button class="aprGo${p.ok?'':' off'}" data-apgo="${it.id}">⚒️ APRIMORAR PARA +${nl}</button>${why?`<div class="aprWhy">${why}</div>`:`<div class="aprWhy g">${p.mats.some(m=>m.x.mods&&Object.values(m.x.mods).some(Boolean))?'Os mods das cópias voltam para o armazém. ':''}A cópia gasta desaparece.</div>`}</div>`;}
- h+=`<div class="sec" style="margin-top:12px"><span>As tuas armas e mochilas</span><small style="opacity:.7">✓ = pronta a aprimorar</small></div><div class="aprL">`;
- for(const q of plans){const x=q.t.x;h+=`<div class="aprI${q.id===aprId?' sel':''}" data-apw="${q.id}" style="border-color:${rc(x)}">${(aprBag(q.id)?ie(q.id,40):wIcon(q.id,46))||IT[q.id].e}${x.up?`<b class="upb">+${x.up}</b>`:''}<span>${IT[q.id].n}</span><small>×${q.n}</small>${q.ok?'<em class="rd">✓</em>':q.max?'<em class="mx">MÁX</em>':''}</div>`;}
- return h+'</div><div class="aprInfo"><b>Armas:</b> cada nível dá <b>+10% de dano</b> e <b>+15% de durabilidade</b>.<br><b>Mochilas:</b> cada nível dá <b>+2 espaços</b>; no <b>+2</b> a mochila abranda-te só metade.<br>Para <b>+1</b> precisas de 1 cópia igual, para <b>+2</b> de mais 2. O que está equipado e o que já foi aprimorado nunca é gasto. Se morreres, perdes o que levavas como sempre.</div>';}
+ h+=`<div class="sec" style="margin-top:12px"><span>As tuas armas e equipamento</span><small style="opacity:.7">✓ = pronta a aprimorar</small></div><div class="aprL">`;
+ for(const q of plans){const x=q.t.x;h+=`<div class="aprI${q.id===aprId?' sel':''}" data-apw="${q.id}" style="border-color:${rc(x)}">${(aprGr(q.id)?ie(q.id,40):wIcon(q.id,46))||IT[q.id].e}${x.up?`<b class="upb">+${x.up}</b>`:''}<span>${IT[q.id].n}</span><small>×${q.n}</small>${q.ok?'<em class="rd">✓</em>':q.max?'<em class="mx">MÁX</em>':''}</div>`;}
+ return h+'</div><div class="aprInfo"><b>Armas:</b> cada nível dá <b>+10% de dano</b> e <b>+15% de durabilidade</b>.<br><b>Mochilas:</b> cada nível dá <b>+2 espaços</b>; no <b>+2</b> a mochila abranda-te só metade.<br><b>Capacetes, armaduras, botas, fones e rigs:</b> cada nível dá <b>+10% aos bónus</b> (defesa, velocidade, radar…); no <b>+2</b> as penalizações caem para metade. Rigs ganham <b>+1 espaço</b> por nível.<br>Para <b>+1</b> precisas de 1 cópia igual, para <b>+2</b> de mais 2. O que está equipado e o que já foi aprimorado nunca é gasto. Se morreres, perdes o que levavas como sempre.</div>';}
 function aprDo(id){const p=aprPlan(id);if(!p||p.max||!p.ok){sfx('ui');return;}
  // confirma que tudo ainda está no sítio antes de gastar
  for(const m of p.mats)if(m.arr[m.i]!==m.x){renderHub();return;}
  const back=[];for(const m of p.mats){if(m.x.mods)for(const k in m.x.mods){const md=m.x.mods[k];if(md&&IT[md.id])back.push({id:md.id,q:1,r:md.r||0});}if(m.x.mag&&IT[m.x.id].w&&IT[m.x.id].w.a)back.push({id:IT[m.x.id].w.a,q:m.x.mag});m.arr[m.i]=null;}
  hubTake('moeda',p.cost);const t=p.t.x;t.up=(t.up|0)+1;if(IT[t.id].w){t.dur=Math.max(durOf(t),...p.mats.map(m=>durOf(m.x)));t.warned=0;}
- if(aprBag(t.id)){const cap=capEq(PROF.eq);while(PROF.inv.length<cap)PROF.inv.push(null);}
+ if(aprBag(t.id)||IT[t.id].s==='rig'){const cap=capEq(PROF.eq);while(PROF.inv.length<cap)PROF.inv.push(null);}
  let lost=0;for(const b of back)if(addTo(PROF.stash,b)&&addTo(PROF.inv,b))lost++;
  aprFx=Date.now();hubSel=null;sfx('build');sfx('rare');toast(`⚒️ ${IT[t.id].n} +${t.up}!${back.length?' Mods/balas das cópias voltaram ao armazém.':''}${lost?' (alguns ficaram sem espaço)':''}`);renderHub();saveGame();
  setTimeout(()=>{if(hubTab==='apr'&&state==='hub')renderHub();},1450);}
@@ -6049,7 +6056,7 @@ function mpOnW(ev,p){if(!inRaid()||p.s!==seed)return;MP.apply=1;
   setTimeout(()=>{if(!dp&&/Android/i.test(navigator.userAgent))$('instTip').classList.remove('hide');},2500);}
  $('instApp').onclick=async()=>{if(!dp)return;dp.prompt();const r=await dp.userChoice;dp=null;$('instApp').classList.add('hide');if(r.outcome==='accepted')toast('📲 App instalada! Procura o ícone no ecrã principal');};
  addEventListener('appinstalled',()=>{$('instApp').classList.add('hide');$('instTip').classList.add('hide');});}
-if(location.hash==='#debug')window.__g={addTo:(a,b)=>addTo(a,b),stashCap:()=>stashCap(),stashUsed:()=>stashUsed(),amMul:()=>amMul(),zLoot:z=>zLoot(z),get SC(){return scythes},get SHS(){return SHS},get ZL(){return ZL},set scrap(v){scrap=v},get scrap(){return scrap},shNight,shGenTap,get flashE(){return P&&P.flashE},zsBoss,get ZSS(){return ZSS},get HARD(){return HARD},get ZR(){return zsRocks},get CL(){return clouds},get LOS(){return los},useItem,get HM(){return HM},setTarget,get VAN(){return VAN},vanOpen,sacoConv,genVan,vitOpen,achCheck,plKind,mySkin,get SKINS(){return SKINS},wComp,ATI,get ATL(){return ATL},zsChain,get CHR(){return CHR},get ZF(){return zFires},get ARC(){return arcs},teslaChain,zFire,dragonWave,slashFx,get time(){return time},ordOpen,get AU(){return AU},get WX(){return WX},placeAt,cxOpen,cxRoll,cxDrop,get IS(){return items},get CXDROP(){return CXDROP},get TL(){return tiles},get BU(){return bullets},get FX(){return fxA},get OB(){return obj},doDeath,qsArr,get ZS(){return ZS},get ZSS(){return ZSS},zsWin,zsStart,zsClear,scrapOpen,scrList,scrVal,sellList,sellVal,invCap,addItem,wikiOpen,WK,wikiRender,MA,get ZL(){return ZL},get MM(){return mm},get zsRocks(){return zsRocks},get ZOOM(){return ZOOM},get UGL(){return UGL},get UGR(){return UGR},ugUse,UGY,HT,get TL(){return tiles},get OB(){return obj},hitObj,tapAt,get BC(){return BC},WSLOT,ATI,wCompX:wComp,get HARD(){return HARD},diffOpen,doExtract,roll,hubAction,invDo,set hubSel(v){hubSel=v},set sel(v){sel=v},capEq,stats,get wood(){return wood},set wood(v){wood=v},get stone(){return stone},set stone(v){stone=v},get bq(){return bq},saveGame,SMP,HELI,AU,get WX(){return WX},get BIO(){return BIO},get pois(){return pois},get jams(){return jams},get poles(){return poles},get PROF(){return PROF},renderHub,MP,wComp,wOf,rlTime,magCap,inv:()=>inv,get P(){return P},get setts(){return setts},get exts(){return exts},get camps(){return camps},get mil(){return mil},get zs(){return zs},get animals(){return animals},get houses(){return houses},obj:()=>obj,tiles:()=>tiles,threat,roll,LOOT,get regrow(){return regrow},spawnBand,placeBau,openBau,buildChunk,ffAt,dmgZ,mmSet,get kills(){return kills},evDrop,evHorde,evRescue,spawnBoss,mkZ,get evs(){return evs},openBase,SMP,magCap,AU,get WX(){return WX},wxNext,setWx:(k)=>{WX.k=k==='clear'?'rain':'clear';WX.t=0;},solidAt,tapAt:(x,y)=>tapAt(x,y),get houses(){return houses},get items(){return items},get baus(){return baus},get ebul(){return ebul},ZT,get state(){return state},setTime:v=>{time=v},spawnA,spawnZ,dmgZ,ATL,openInv,enterHub,startRaid,hitObj,breakWin,setPROF:p=>{PROF=p},newProf,inv:()=>inv,setTarget,explode,dropGround,openTrade,get BD(){return{proj:bdProj,fires:bdFires,traps:bdTraps,smoke:bdSmoke}},bdThrow,bdTrap,bdFree,bdRing,bdStart,get ZRP(){return ZRP}};
+if(location.hash==='#debug')window.__g={mOf:x=>mOf(x),bagSlots:x=>bagSlots(x),capEq:e=>capEq(e),stats:e=>stats(e),addTo:(a,b)=>addTo(a,b),stashCap:()=>stashCap(),stashUsed:()=>stashUsed(),amMul:()=>amMul(),zLoot:z=>zLoot(z),get SC(){return scythes},get SHS(){return SHS},get ZL(){return ZL},set scrap(v){scrap=v},get scrap(){return scrap},shNight,shGenTap,get flashE(){return P&&P.flashE},zsBoss,get ZSS(){return ZSS},get HARD(){return HARD},get ZR(){return zsRocks},get CL(){return clouds},get LOS(){return los},useItem,get HM(){return HM},setTarget,get VAN(){return VAN},vanOpen,sacoConv,genVan,vitOpen,achCheck,plKind,mySkin,get SKINS(){return SKINS},wComp,ATI,get ATL(){return ATL},zsChain,get CHR(){return CHR},get ZF(){return zFires},get ARC(){return arcs},teslaChain,zFire,dragonWave,slashFx,get time(){return time},ordOpen,get AU(){return AU},get WX(){return WX},placeAt,cxOpen,cxRoll,cxDrop,get IS(){return items},get CXDROP(){return CXDROP},get TL(){return tiles},get BU(){return bullets},get FX(){return fxA},get OB(){return obj},doDeath,qsArr,get ZS(){return ZS},get ZSS(){return ZSS},zsWin,zsStart,zsClear,scrapOpen,scrList,scrVal,sellList,sellVal,invCap,addItem,wikiOpen,WK,wikiRender,MA,get ZL(){return ZL},get MM(){return mm},get zsRocks(){return zsRocks},get ZOOM(){return ZOOM},get UGL(){return UGL},get UGR(){return UGR},ugUse,UGY,HT,get TL(){return tiles},get OB(){return obj},hitObj,tapAt,get BC(){return BC},WSLOT,ATI,wCompX:wComp,get HARD(){return HARD},diffOpen,doExtract,roll,hubAction,invDo,set hubSel(v){hubSel=v},set sel(v){sel=v},capEq,stats,get wood(){return wood},set wood(v){wood=v},get stone(){return stone},set stone(v){stone=v},get bq(){return bq},saveGame,SMP,HELI,AU,get WX(){return WX},get BIO(){return BIO},get pois(){return pois},get jams(){return jams},get poles(){return poles},get PROF(){return PROF},renderHub,MP,wComp,wOf,rlTime,magCap,inv:()=>inv,get P(){return P},get setts(){return setts},get exts(){return exts},get camps(){return camps},get mil(){return mil},get zs(){return zs},get animals(){return animals},get houses(){return houses},obj:()=>obj,tiles:()=>tiles,threat,roll,LOOT,get regrow(){return regrow},spawnBand,placeBau,openBau,buildChunk,ffAt,dmgZ,mmSet,get kills(){return kills},evDrop,evHorde,evRescue,spawnBoss,mkZ,get evs(){return evs},openBase,SMP,magCap,AU,get WX(){return WX},wxNext,setWx:(k)=>{WX.k=k==='clear'?'rain':'clear';WX.t=0;},solidAt,tapAt:(x,y)=>tapAt(x,y),get houses(){return houses},get items(){return items},get baus(){return baus},get ebul(){return ebul},ZT,get state(){return state},setTime:v=>{time=v},spawnA,spawnZ,dmgZ,ATL,openInv,enterHub,startRaid,hitObj,breakWin,setPROF:p=>{PROF=p},newProf,inv:()=>inv,setTarget,explode,dropGround,openTrade,get BD(){return{proj:bdProj,fires:bdFires,traps:bdTraps,smoke:bdSmoke}},bdThrow,bdTrap,bdFree,bdRing,bdStart,get ZRP(){return ZRP}};
 }
 </script>
 </body>
