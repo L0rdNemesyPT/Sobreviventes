@@ -4142,7 +4142,7 @@ function modWName(w){return IT[w.id].n;}
 function fuseMates(it){if(IT[it.id].s==='mod')return modMates(it.id,it.r||0,it);const r=it.r||0,o=[];for(const arr of [PROF.stash,PROF.inv])arr.forEach((x,i)=>{if(x&&x!==it&&!x.up&&x.id===it.id&&(x.r||0)===r)o.push([arr,i,x]);});return o;}
 // ---------- ⚒️ Aprimoramento de armas: junta cópias da mesma arma para subir até +2 ----------
 // +1 gasta 1 cópia, +2 gasta mais 2 cópias (sempre a mesma arma). Cada nível: +10% dano e +15% durabilidade. Sucesso 100%.
-const UPB=2;const UPD=.1,UPU=.15,UPMAX=2,UPN=[1,2],UPC=[[40,80,150,250,400],[80,160,300,500,800]];
+const UPB=2;const UPD=.1,UPU=.15,UPMAX=2,UPN=[1,1],UPC=[[15,30,60,100,160],[30,60,120,200,320]];
 let aprId=null,aprFx=0;
 const GUP={mochila:1,capacete:1,armadura:1,botas:1,fones:1,rig:1};
 const aprOk=x=>x&&IT[x.id]&&((IT[x.id].s==='arma'&&IT[x.id].w)||GUP[IT[x.id].s]),aprBag=id=>IT[id]&&IT[id].s==='mochila',aprGr=id=>!!(IT[id]&&GUP[IT[id].s]);
@@ -4189,7 +4189,7 @@ function aprHTML(){const L=aprAll(),ids=[...new Set(L.map(e=>e.x.id))];
   h+=`<button class="aprGo${p.ok?'':' off'}" data-apgo="${it.id}">⚒️ APRIMORAR PARA +${nl}</button>${why?`<div class="aprWhy">${why}</div>`:`<div class="aprWhy g">${p.mats.some(m=>m.x.mods&&Object.values(m.x.mods).some(Boolean))?'Os mods das cópias voltam para o armazém. ':''}A cópia gasta desaparece.</div>`}</div>`;}
  h+=`<div class="sec" style="margin-top:12px"><span>As tuas armas e equipamento</span><small style="opacity:.7">✓ = pronta a aprimorar</small></div><div class="aprL">`;
  for(const q of plans){const x=q.t.x;h+=`<div class="aprI${q.id===aprId?' sel':''}" data-apw="${q.id}" style="border-color:${rc(x)}">${(aprGr(q.id)?ie(q.id,40):wIcon(q.id,46))||IT[q.id].e}${x.up?`<b class="upb">+${x.up}</b>`:''}<span>${IT[q.id].n}</span><small>×${q.n}</small>${q.ok?'<em class="rd">✓</em>':q.max?'<em class="mx">MÁX</em>':''}</div>`;}
- return h+'</div><div class="aprInfo"><b>Armas:</b> cada nível dá <b>+10% de dano</b> e <b>+15% de durabilidade</b>.<br><b>Mochilas:</b> cada nível dá <b>+2 espaços</b>; no <b>+2</b> a mochila abranda-te só metade.<br><b>Capacetes, armaduras, botas, fones e rigs:</b> cada nível dá <b>+10% aos bónus</b> (defesa, velocidade, radar…); no <b>+2</b> as penalizações caem para metade. Rigs ganham <b>+1 espaço</b> por nível.<br>Para <b>+1</b> precisas de 1 cópia igual, para <b>+2</b> de mais 2. O que está equipado e o que já foi aprimorado nunca é gasto. Se morreres, perdes o que levavas como sempre.</div>';}
+ return h+'</div><div class="aprInfo"><b>Armas:</b> cada nível dá <b>+10% de dano</b> e <b>+15% de durabilidade</b>.<br><b>Mochilas:</b> cada nível dá <b>+2 espaços</b>; no <b>+2</b> a mochila abranda-te só metade.<br><b>Capacetes, armaduras, botas, fones e rigs:</b> cada nível dá <b>+10% aos bónus</b> (defesa, velocidade, radar…); no <b>+2</b> as penalizações caem para metade. Rigs ganham <b>+1 espaço</b> por nível.<br>Cada nível precisa de <b>1 cópia igual</b> e algumas moedas. O que está equipado e o que já foi aprimorado nunca é gasto. Se morreres, perdes o que levavas como sempre.</div>';}
 function aprDo(id){const p=aprPlan(id);if(!p||p.max||!p.ok){sfx('ui');return;}
  // confirma que tudo ainda está no sítio antes de gastar
  for(const m of p.mats)if(m.arr[m.i]!==m.x){renderHub();return;}
