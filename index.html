@@ -485,13 +485,15 @@ const cv=$('g'),cx=cv.getContext('2d'),lc=document.createElement('canvas'),lx=lc
 let DPR=1,VW=0,VH=0,ZOOM=1;
 const GFX={mode:(()=>{try{return localStorage.getItem('sobrev_gfx')||'auto';}catch(e){return'auto';}})(),q:1,acc:0,n:0,t:0};
 function gfxMax(){return Math.min(2,window.devicePixelRatio||1);}
-function gfxDPR(){const mx=gfxMax();return GFX.mode==='alta'?mx:GFX.mode==='baixa'?Math.min(1,mx):Math.max(1,mx*GFX.q);}
+// ecrãs grandes (tablets): limita os píxeis desenhados por imagem (~1,6 M; 2,4 M na qualidade alta)
+function gfxCap(m){return Math.sqrt(m/Math.max(1,innerWidth*innerHeight));}
+function gfxDPR(){const mx=gfxMax();const d=GFX.mode==='alta'?Math.min(mx,gfxCap(2.4e6)):GFX.mode==='baixa'?Math.min(1,mx,Math.max(.6,gfxCap(1e6))):Math.min(Math.max(1,mx*GFX.q),Math.max(.7,gfxCap(1.6e6*(GFX.q<1?GFX.q:1))));return Math.max(.6,d);}
 // mede os fps e ajusta a resolução (só no modo automático)
 function fxLo(){return GFX.mode==='baixa'||GFX.lo||zs.length>90;} // menos efeitos quando o telemóvel está a sofrer ou há muitos zombies
-function gfxTick(dt){if(!inRaid())return;GFX.acc+=dt;GFX.n++;GFX.t+=dt;if(GFX.t<2.5)return;const avg=GFX.acc/GFX.n;GFX.acc=0;GFX.n=0;GFX.t=0;
+function gfxTick(dt){if(!inRaid())return;GFX.acc+=dt;GFX.n++;GFX.t+=dt;if(GFX.t<1.5)return;const avg=GFX.acc/GFX.n;GFX.acc=0;GFX.n=0;GFX.t=0;
  if(avg>1/45)GFX.lo=1;else if(avg<1/56)GFX.lo=0;if(GFX.mode!=='auto')return;
- if(avg>1/42&&GFX.q>.5){GFX.q=Math.max(.5,GFX.q-.15);resize();}else if(avg<1/57&&GFX.q<1){GFX.q=Math.min(1,GFX.q+.1);resize();}}
-function resize(){DPR=gfxDPR();VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);ZOOM=Math.max(.55,Math.min(1.15,Math.min(VW,VH)/(10.5*TS)));}
+ if(avg>1/42&&GFX.q>.5){GFX.q=Math.max(.5,GFX.q-.2);resize();}else if(avg<1/57&&GFX.q<1){GFX.q=Math.min(1,GFX.q+.1);resize();}}
+function resize(){DPR=gfxDPR();VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);{let z=Math.max(.55,Math.min(1.15,Math.min(VW,VH)/(10.5*TS)));const za=Math.sqrt(VW*VH/(1010*505));if(za>z)z=Math.min(1.8,za);ZOOM=z;}} // ecrãs grandes: a mesma área de mundo que um telemóvel deitado
 addEventListener('resize',resize);resize();
 
 // ---------- util ----------
@@ -5364,7 +5366,7 @@ for(const r of regrow){if(r.t!=='tree'&&r.t!=='rock')continue;const x=(r.i%W)*TS
  dayGrade();
  const dk=darkness()*(P&&stats().nv?.4:1);
  if(dk>0){
-  const LS=Math.max(.5,DPR*.5),lw=Math.ceil(VW*LS),lh=Math.ceil(VH*LS);if(lc.width!==lw||lc.height!==lh){lc.width=lw;lc.height=lh;}
+  const LS=Math.max(.35,Math.min(DPR*.5,gfxCap(4.5e5))),lw=Math.ceil(VW*LS),lh=Math.ceil(VH*LS);if(lc.width!==lw||lc.height!==lh){lc.width=lw;lc.height=lh;}
   lx.setTransform(LS,0,0,LS,0,0);lx.globalCompositeOperation='source-over';lx.clearRect(0,0,VW,VH);
   lx.fillStyle=`rgba(4,6,22,${dk})`;lx.fillRect(0,0,VW,VH);lx.globalCompositeOperation='destination-out';
   const pcx=VW/2-sx*ZOOM,pcy=VH/2-sy*ZOOM;
