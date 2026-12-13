@@ -377,6 +377,7 @@ h1{font:800 clamp(30px,8vw,44px)/1.05 Inter,sans-serif;letter-spacing:-.03em;mar
   <div class="ph"><b>🎒 Mochila</b><span style="display:flex;gap:8px;align-items:center"><button class="mini" id="invSort">Arrumar</button><button class="xb" id="invX">✕</button></span></div>
   <div id="cap"></div>
   <div id="eq"></div>
+  <div id="petP"></div>
   <div id="tot"></div>
   <div class="qbrow" id="qbI"></div>
   <div class="tabs" id="tabI"></div>
@@ -541,6 +542,7 @@ const IT={
  pet_guard:{n:'Cão de Guarda',e:'🐕',s:'pet',r:2,ic:'pet_guard',d:'Pet que segue o jogador e ataca zombies próximos. Os zombies podem atacá-lo primeiro. Se cair, volta ao fim de 60 s.'},
 pet_raiv:{n:'Cão Raivoso',e:'🐕',s:'pet',r:3,ic:'pet_raiv',d:'Pet agressivo: ataca mais forte e tem menos vida. Abaixo de 50% de vida entra em fúria (+50% de dano). Volta ao fim de 90 s.'},
 pet_corvo:{n:'Corvo Vigia',e:'🐦',s:'pet',r:2,ic:'pet_corvo',d:'Pet voador. Marca os zombies à volta do jogador e ataca os mais fracos. Não pode ser atacado. Volta ao fim de 60 s.'},
+racao_pet:{n:'Ração de Pet',e:'🦴',s:'pet_food',r:1,st:10,d:'Alimenta o Pet caído para voltar a lutar ao teu lado. Usa-a no painel do Pet, na mochila.'},
  guil:{n:'Guilhotina do Rei',e:'🔫',s:'arma',r:4,snd:'guil',esp:1,w:{uses:2600,t:'g',a:'brif',dmg:26,rate:90,sp:.08,bs:1300,life:.75,ax:1},m:{spd:-.13,noise:.32},d:'Metralhadora especial do Rei dos Bandidos, com uma coroa de ferro e um machado preso debaixo do cano. Carregador de 120 balas 5.56. 🪓 Machadada: se um inimigo chega muito perto, em vez de disparar dás uma machadada à tua frente (150 de dano, atira-os para trás). Depois espera 1,2 s. Pesada: andas mais devagar.'},
  presa:{n:'Presa da Víbora',e:'🎯',s:'arma',r:4,snd:'presa',esp:1,w:{uses:1000,t:'g',a:'b762',dmg:130,rate:420,sp:.008,bs:1800,life:.95,pierce:3,vn:1},m:{spd:-.07,noise:.35},d:'Sniper especial da Víbora, a vapor, com um tambor de 7 balas como um revólver. Semiautomática: dispara muito mais depressa que as outras snipers e recarrega rápido. Usa balas 7.62 e atravessa 3 alvos. 🐍 Veneno: cada tiro envenena o alvo, que perde mais 30 de vida em 3 s. Se morrer envenenado, larga uma nuvem verde que envenena os que estão à volta.'},
  jano:{n:'Jano Dourado',e:'🔫',s:'arma',r:4,snd:'ak',esp:1,w:{uses:2400,t:'g',a:'brif',dmg:36,rate:160,sp:.035,bs:1400,life:.75,pierce:2,rt:8},m:{spd:-.05,noise:.2},d:'Arma especial azul e dourada, com a cara dupla de Jano. Só sai na Caixa Mutante (lendária). Já traz mira holográfica (muito precisa) e as balas atravessam 2 zombies. 🌿 Raízes Douradas: cada 8.ª bala do carregador faz nascer raízes no alvo que prendem os zombies à volta durante 2 s (os bosses não).'},
@@ -3659,8 +3661,8 @@ function burnHit(z){if(!z||z.dead)return;if(MPC()&&z.nid){mpSend('fx',{s:seed,k:
 function zapStun(z){if(!z||z.dead)return;if(ZT[z.k]&&(ZT[z.k].zb||ZT[z.k].hum))return;z.stnT=Math.max(z.stnT||0,.3);}
 // 🐾 Pets (um ativo, PROF.pet): acompanham o jogador em todos os modos; zombies podem atacá-los (decoy de P)
 let PET=null;
-const PETD={pet_guard:{hp:60,spd:175,off:46,dn:60,k:'guard'},pet_raiv:{hp:40,spd:190,off:40,dn:90,k:'raiv'},pet_corvo:{hp:30,spd:240,off:64,dn:60,k:'corvo'}};
-function petMk(id){const d=PETD[id];return{id,k:d.k,x:P.x,y:P.y,hp:d.hp,mh:d.hp,a:Math.random()*6.28,dn:0,cd:0,face:1,r:12,dec:null};}
+const PETD={pet_guard:{hp:120,spd:175,off:46,k:'guard'},pet_raiv:{hp:80,spd:190,off:40,k:'raiv'},pet_corvo:{hp:40,spd:240,off:64,k:'corvo'}};
+function petMk(id){const d=PETD[id],sv=PROF&&PROF.pet&&PROF.pet.hp!=null?PROF.pet.hp:d.hp;return{id,k:d.k,x:P.x,y:P.y,hp:sv,mh:d.hp,a:Math.random()*6.28,dn:0,cd:0,face:1,r:12,dec:null};}
 function petTargetFor(z){if(!PET||PET.k==='corvo'||PET.hp<=0||PET.dn>0||!P||P.hp<=0)return null;const dz=Math.hypot(z.x-PET.x,z.y-PET.y);if(dz>140||dz>=Math.hypot(z.x-P.x,z.y-P.y))return null;if(!PET.dec)PET.dec={r:12,eq:{},buffs:{},poison:0,ang:0,act:1,petRef:PET};const q=PET.dec;q.x=PET.x;q.y=PET.y;q.hp=PET.hp;q.maxhp=PET.mh;return q;}
 function petNear(R,pred){let b=null,bd=R;for(const z of zs){if(z.dead||(pred&&!pred(z)))continue;const d=Math.hypot(z.x-PET.x,z.y-PET.y);if(d<bd){bd=d;b=z;}}return b;}
 function petTick(dt){
@@ -3668,7 +3670,8 @@ function petTick(dt){
  if(!PET&&PROF&&PROF.pet&&PETD[PROF.pet.id])PET=petMk(PROF.pet.id);
  if(!PET)return;
  const d=PETD[PET.id];
- if(PET.hp<=0){PET.dn=PET.dn>0?PET.dn-dt:d.dn;if(PET.dn<=0){PET.dn=0;PET.hp=PET.mh;}return;}
+ if(PROF&&PROF.pet)PROF.pet.hp=Math.max(0,PET.hp);
+ if(PET.hp<=0)return;
  if(P.hp<=0)return;
  PET.a+=dt*.5;
  const ox=Math.cos(PET.a)*d.off,oy=Math.sin(PET.a)*d.off*.6,tx=P.x+ox,ty=P.y+oy;
@@ -3689,6 +3692,16 @@ function drawPet(){
  if(PET.k==='raiv'&&PET.hp<PET.mh/2){cx.save();cx.globalAlpha=.35+.15*Math.sin(time*8);cx.fillStyle='#ff3030';cx.beginPath();cx.arc(PET.x,PET.y+4,14,0,7);cx.fill();cx.restore();}
  if(PET.k==='corvo'){cx.save();cx.fillStyle='#ff5a4a';for(const z of zs){if(z.dead)continue;if(Math.hypot(z.x-PET.x,z.y-PET.y)<260){cx.beginPath();cx.moveTo(z.x,z.y-z.r-14);cx.lineTo(z.x-4,z.y-z.r-20);cx.lineTo(z.x+4,z.y-z.r-20);cx.fill();}}cx.restore();}
 }
+// 🐾 Painel do Pet (na mochila): ver, desequipar e alimentar (Ração de Pet revive um Pet caído)
+function petPanel(){const el=$('petP');if(!el)return;const pt=PROF&&PROF.pet;
+ if(!pt){el.innerHTML='<div class="petp"><div class="pt"><small>🐾 Sem Pet ativo. Seleciona um Pet na mochila e usa Equipar Pet.</small></div></div>';return;}
+ const d=PETD[pt.id],hp=pt.hp==null?d.hp:pt.hp,down=hp<=0,food=inv.reduce((n,x)=>n+(x&&x.id==='racao_pet'?(x.q||1):0),0);
+ el.innerHTML=`<div class="petp"><div class="pi">${ie(pt.id,40)}</div><div class="pt"><b>${IT[pt.id].n}</b><small>${down?'🦴 Caído · Ração de Pet na mochila: '+food:'Ativo · vida '+Math.ceil(hp)+'/'+d.hp}</small></div><div class="pb"><button class="mini" data-pet="feed"${down?'':' disabled'}>Alimentar</button><button class="mini" data-pet="unequip">Desequipar</button></div></div>`;}
+function petAct(a){const pt=PROF&&PROF.pet;if(!pt)return;
+ if(a==='unequip'){const i=inv.indexOf(null);if(i<0){toast('Mochila cheia: liberta um espaço');return;}inv[i]={id:pt.id,q:1,r:pt.r||0};PROF.pet=null;PET=null;sfx('equip');toast('🐾 Pet guardado na mochila');}
+ else if(a==='feed'){if(!(pt.hp<=0))return;const i=inv.findIndex(x=>x&&x.id==='racao_pet');if(i<0){toast('🦴 Precisas de Ração de Pet');return;}inv[i].q=(inv[i].q||1)-1;if(inv[i].q<=0)inv[i]=null;pt.hp=PETD[pt.id].hp;if(PET)PET.hp=PET.mh;sfx('ui');toast('🐾 '+IT[pt.id].n+' voltou a lutar!');}
+ renderInv();}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pet]');if(b&&!b.disabled)petAct(b.dataset.pet);});
 // ✨ Aurora Sagrada: zona de luz sagrada no impacto (3 s); queima os mortos-vivos lá dentro (18 de dano a cada 0,5 s)
 function holyZone(x,y){holyZs.push({x,y,r:58,t:3,tk:0});light(x,y,150,.25,'255,226,120');for(let q=0;q<12;q++){const a=q/12*6.283;addP({x:x+Math.cos(a)*40,y:y+Math.sin(a)*30,vx:Math.cos(a)*20,vy:-30,l:.5,ml:.5,s:3,t:'spark',c:q%2?'#fff3b0':'#ffd76a'});}}
 function holyTick(dt){if(!holyZs.length)return;for(const h of holyZs){h.t-=dt;h.tk-=dt;if(h.tk<=0){h.tk=.5;for(const z of zs){if(z.dead)continue;if(Math.hypot(z.x-h.x,z.y-h.y)<h.r+z.r)dmgZ(z,18,Math.atan2(z.y-h.y,z.x-h.x),0,false,0,0,0);}}}holyZs=holyZs.filter(h=>h.t>0);}
@@ -3992,7 +4005,7 @@ if(document.addEventListener)document.addEventListener('click',e=>{const b=e.tar
  if(state==='hub')renderHub();else if(state==='inv')renderInv();});
 function renderInv(){
  $('eq').innerHTML=dollHTML(P.eq,'eq',sel&&sel.eq);
- $('grid').innerHTML=inv.map((it,i)=>slotHTML(it,'',`data-i="${i}"`,sel&&sel.i===i,i>=BASE_INV)).join('');$('qbI').innerHTML=qbRowHTML([inv]);$('tabI').innerHTML=tabsHTML([inv]);tabsShow('tabI');applyF($('grid'),inv);
+ $('grid').innerHTML=inv.map((it,i)=>slotHTML(it,'',`data-i="${i}"`,sel&&sel.i===i,i>=BASE_INV)).join('');$('qbI').innerHTML=qbRowHTML([inv]);$('tabI').innerHTML=tabsHTML([inv]);tabsShow('tabI');petPanel();applyF($('grid'),inv);
  const used=inv.filter(Boolean).length;$('cap').innerHTML=capHTML(used,inv.length,P.eq.mochila?'':'sem mochila');
  $('tot').innerHTML=chipsHTML(P.eq,true);
  const it=sel?(sel.eq?P.eq[sel.eq]:inv[sel.i]):null,det=$('det');
@@ -5807,7 +5820,7 @@ function zAmmo(z){const zt=ZT[z.k];if(zt.hum&&zt.dog)return;const big=zt.boss||z
  const a=aOf(curWeaponItem()),a2=aOf(P.eq[P.act===1?'arma2':'arma1']);
  if(big){for(const [x,n] of [[a||a2,mri(60,90)],[a2&&a2!==a?a2:null,40]])if(x)dropGround(z.x,z.y,{id:x,q:Math.max(2,Math.round(n*amMul()*(AMW[x]||1)))});return;}
  if(a&&Math.random()<(HARD?.1:.08))dropGround(z.x,z.y,{id:a,q:Math.max(2,Math.round(mri(5,12)*amMul()*(AMW[a]||1)))});}
-function zLoot(z){if(z.k==='larva')return;cxDrop(z);zAmmo(z);if(ZT[z.k].boss&&Math.random()<(z.k==='colosso'||z.k==='enx'?.15:z.k==='rei'?.10:.20))cxFound(z.x,z.y,'cx_pet');const hum=ZT[z.k].hum;
+function zLoot(z){if(z.k==='larva')return;cxDrop(z);zAmmo(z);if(Math.random()<.03)dropGround(z.x,z.y,{id:'racao_pet',q:1});if(ZT[z.k].boss&&Math.random()<(z.k==='colosso'||z.k==='enx'?.15:z.k==='rei'?.10:.20))cxFound(z.x,z.y,'cx_pet');const hum=ZT[z.k].hum;
  if(z.k==='chefe'){bossDrop(z);return;}
  if(z.k==='seg'){dropGround(z.x,z.y,{id:'moeda',q:mri(40,80)*(HARD?2:1)});for(let k=0;k<2;k++){let it=null;for(let t=0;t<30;t++){it=roll(LOOT.dbox,'dbox');if(isGear(it.id))break;}if(isGear(it.id)){it.r=Math.max(2,it.r||0)+(Math.random()<.35?1:0);it.r=Math.min(4,it.r);dropGround(z.x,z.y,it);}}
    if(Math.random()<(HARD?.55:.4)){dropGround(z.x,z.y,{id:'chave_cofre',q:1});sfx('rare');setTimeout(()=>toast('🔑 O Segurança deixou cair a Chave do Cofre-Forte!'),500);}return;}
