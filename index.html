@@ -344,6 +344,25 @@ h1{font:800 clamp(30px,8vw,44px)/1.05 Inter,sans-serif;letter-spacing:-.03em;mar
  #mini{width:84px;height:84px}
  #btns{top:10px;right:calc(max(10px,env(safe-area-inset-right)) + 92px);flex-direction:row}
 }
+
+/* 🧭 revisão dos menus */
+#toast{white-space:normal;width:max-content;max-width:min(92vw,560px);text-align:center;border-radius:16px;line-height:1.3}
+.sl em{font-size:9px;top:4px;left:6px;letter-spacing:.04em}
+.sl .sle{font-size:24px;opacity:.16;filter:grayscale(1);pointer-events:none}.sl .sle i.uic{position:static;font-size:inherit}
+.sl>i.uic,.wb .wi i.uic{position:static;font-size:inherit}.wb .wi>span{font-size:26px}
+.cxC .mini{margin-top:auto}.cxC b{min-height:2.45em;display:flex;align-items:center;justify-content:center}
+.scc small{display:inline-flex;align-items:center;gap:2px}
+.tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:26px}
+.qbrow{flex-wrap:wrap}.qbrow .qs{flex:none}.qbrow>small{flex:1 1 100%}
+.ph{position:relative;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.07)}.ph::after{content:'';position:absolute;left:0;bottom:-2px;width:54px;height:3px;border-radius:2px;background:var(--acc,#e8b23a)}
+#xmP{--acc:#e0423a}#canP{--acc:#c08a55}#scrP{--acc:#e8b23a}#wikiP{--acc:#5aa0e0}#optP{--acc:#9aa6b8}#mpP{--acc:#4ac0a0}#vitP{--acc:#c08aff}#ordP{--acc:#e86a5a}#cloudP{--acc:#7ab8ff}#fuseP{--acc:#7ee08a}#diffP{--acc:#f0c040}#baseP{--acc:#7ee08a}#cxP{--acc:#f0c040}
+.ov:not(#hub):not(.hide)>.panel{animation:pnlIn .24s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes pnlIn{from{transform:scale(.94) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.ov:not(#hub):not(.hide)>.panel{animation:none}}
+#fmHint{bottom:calc(env(safe-area-inset-bottom) + 92px)!important;left:50%!important;right:auto!important;transform:translateX(-50%);width:max-content;max-width:90vw;background:rgba(12,13,16,.82);padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.12)}
+#fmHint:empty{display:none}
+#hub .ph{border-bottom:0;padding-bottom:0}#hub .ph::after{display:none}
+.scc small i.uic{position:static;font-size:inherit}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -1410,7 +1429,7 @@ if(typeof CanvasRenderingContext2D!=='undefined'){const _ft=CanvasRenderingConte
    else{if(!sh){const c=UIDOT[p.k];if(c){const o=this.fillStyle;this.fillStyle=c;this.beginPath();this.arc(sx+is/2,y-fs*.35,is*.32,0,7);this.fill();this.fillStyle=o;}
      else{const n=UIM[p.k];this.drawImage(UIIMG.img,(n%12)*64,((n/12)|0)*64,64,64,sx,y-fs*.95,is,is);}}sx+=is;}}
   this.textAlign=al;};}
-function toast(t){const e=$('toast');e.classList.toggle('low',state==='inv'||state==='trade'||state==='map'||state==='bau');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1600);}
+function toast(t){const e=$('toast');e.classList.toggle('low',state==='inv'||state==='trade'||state==='map'||state==='bau');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,1600+Math.max(0,String(t).length-40)*30);}
 function ftext(x,y,t,c){texts.push({x,y,t,c,l:1});}
 
 // ---------- contentores de loot ----------
@@ -2380,7 +2399,7 @@ function scrRender(){const L=scrList(),com=L.filter(([,,x])=>(x.r||0)===0&&!IT[x
    <p>Recebes <b>+${v.c} 🪙</b>${v.ch>=1?' e ':' e '+Math.round(v.ch*100)+'% de chance de '}<b>${scrMatTxt(v)}</b>.${x.mods&&Object.keys(x.mods).length?' Os mods instalados voltam para o armazém.':''}</p>
    <div class="scb"><button class="scgo${scrConf?' warn':''}" data-scgo="1">${scrConf?(d.esp?'⚠️ É um item especial! Toca outra vez para desmontar':'Toca outra vez para confirmar'):'♻️ Desmontar'}</button><button data-scx="1">Cancelar</button></div></div>`;}
  if(!mnMulti)h+=`<button class="scall${scrAll?' warn':''}" data-scall="1"${com.length?'':' disabled'}>${com.length?(scrAll?`⚠️ Desmontar ${com.length} itens Comuns por +${cc} 🪙? Toca outra vez`:`♻️ Desmontar todo o Comum · ${com.length} itens · +${cc} 🪙`):'Sem itens Comuns para desmontar'}</button>`;
- h+=L.length?`<div class="scg">${L.map(([w,i,x])=>{const v=scrVal(x),k=w+':'+i;return`<button class="scc${mnMulti?(mnPick.has(k)?' pk':''):scrSel===k?' on':''}" data-sc="${k}" style="border-color:${RAR[x.r||0]}">${iconFit(x.id,40,30)||IT[x.id].e}<small>+${v.c}</small>${w==='i'?'<i>🎒</i>':''}</button>`;}).join('')}</div>`:'<p class="wkm">Não tens nada para desmontar. Armas, equipamento e mods que não estejam equipados aparecem aqui.</p>';
+ h+=L.length?`<div class="scg">${L.map(([w,i,x])=>{const v=scrVal(x),k=w+':'+i;return`<button class="scc${mnMulti?(mnPick.has(k)?' pk':''):scrSel===k?' on':''}" data-sc="${k}" style="border-color:${RAR[x.r||0]}">${iconFit(x.id,40,30)||IT[x.id].e}<small>+${v.c}🪙</small>${w==='i'?'<i>🎒</i>':''}</button>`;}).join('')}</div>`:'<p class="wkm">Não tens nada para desmontar. Armas, equipamento e mods que não estejam equipados aparecem aqui.</p>';
  h+=mnBar();
  $('scrC').innerHTML=`<div class="wkt"><button data-mnt="scrap" class="${mnTab==='scrap'?'on':''}">🔧 Desmontar</button><button data-mnt="sell" class="${mnTab==='sell'?'on':''}">💰 Vender</button></div><p class="wkm" style="margin:0 2px 8px">${mnTab==='scrap'?'Armas, equipamento e mods: dão moedas e às vezes materiais. Os itens equipados não aparecem aqui.':'Comida, bebida e medicamentos: só por moedas. Os da mochila têm 🎒; os da barra rápida ficam guardados.'}</p>`+mnTools(mnPick.size)+(mnTab==='sell'?sellRender():h);}
 function scrapOpen(){mnMulti=0;mnReset();scrSel=null;scrConf=0;scrAll=0;slSel=null;slQ=0;slConf=0;slAll=0;scrRender();$('scrP').classList.remove('hide');}
@@ -4257,9 +4276,10 @@ function wCompIcon(it,bw,bh){let c;try{c=wComp(it);if(!c)return null;if(!c.url)c
  return`<span style="display:block;width:${(x1-x0)*s}px;height:${(y1-y0)*s}px;background:url(${c.url}) -${x0*s}px -${y0*s}px/${c.width/K*s}px ${c.height/K*s}px no-repeat;${K>1?'':'image-rendering:pixelated'}"></span>`;}
 function wIcon(id,box){const f=icF(id);if(!f)return null;const s=Math.min(box/f[2],box/f[3]);
  return`<span style="display:block;width:${f[2]*s}px;height:${f[3]*s}px;background:${atBg(f,s)} no-repeat"></span>`;}
+const SLE={Capacete:'⛑️',Armadura:'🦺',Botas:'🥾',Mochila:'🎒',Rig:'🎽',Fones:'🎧'};
 function slotHTML(it,label,attrs,isSel,bag){
  const d=it&&IT[it.id],r=d?rOf(it):-1,c=d?rc(it):'#333',nm=d&&it.mods?Object.keys(it.mods).length:0;
- return`<div class="sl${isSel?' sel':''}${bag?' bag':''}" ${attrs} style="border-color:${c};${r>0?`background:${c}22`:''}">${label&&!d?`<em>${label}</em>`:''}${d?(d.s==='arma'&&wCompIcon(it,40))||wIcon(it.id,d.s==='arma'?40:34)||d.e:''}${r>=0?`<i>${RARE[r]}</i>`:''}${nm?`<b class="mdn">🔧${nm}</b>`:''}${it&&it.up?`<b class="upb">+${it.up}</b>`:''}${d&&(d.w||GUP[d.s])?`<u style="width:${Math.max(4,durOf(it)*.8)}%;background:${durCol(durOf(it))}"></u>`:''}${it&&it.q>1?`<small>${it.q}</small>`:''}</div>`;}
+ return`<div class="sl${isSel?' sel':''}${bag?' bag':''}" ${attrs} style="border-color:${c};${r>0?`background:${c}22`:''}">${label&&!d?`<em>${label}</em>${SLE[label]?`<span class="sle">${SLE[label]}</span>`:''}`:''}${d?(d.s==='arma'&&wCompIcon(it,40))||wIcon(it.id,d.s==='arma'?40:34)||d.e:''}${r>=0?`<i>${RARE[r]}</i>`:''}${nm?`<b class="mdn">🔧${nm}</b>`:''}${it&&it.up?`<b class="upb">+${it.up}</b>`:''}${d&&(d.w||GUP[d.s])?`<u style="width:${Math.max(4,durOf(it)*.8)}%;background:${durCol(durOf(it))}"></u>`:''}${it&&it.q>1?`<small>${it.q}</small>`:''}</div>`;}
 // ---------- menu: boneco com o equipamento, números principais, barra de espaço ----------
 let statsOpen=false,lastTap={k:null,t:0},hubTab='sala',invQ='',hubStV=[],hubStM=new Map();
 function wbHTML(it,k,attr,isSel){const d=it&&IT[it.id];let sub='vazio',bar='';
@@ -4611,7 +4631,7 @@ function trashHTML(){
  return h;}
 function trashToggleGroup(pred){const keys=trashList().filter(a=>!a[2].up&&pred(a[2])).map(a=>a[0]+':'+a[1]);if(!keys.length)return;
  const allIn=keys.every(k=>trashSel.has(k));for(const k of keys)allIn?trashSel.delete(k):trashSel.add(k);trashConf=false;}
-function renderHub(){
+function renderHub(){{const t=$('hTip');if(t)t.style.display=hubTab==='eq'?'':'none';}
  const st=PROF.stats;renderRoom();{const r=$('qbS');if(r){const S=qsArr();r.innerHTML=(`<span>⚡ Barra rápida</span>${S.map((x,k)=>x?`<button class="qs f" data-qbx="${k}">${wIcon(x.id,26)||IT[x.id].e}<b>${x.q}</b><i>${QBR[k].e}</i></button>`:`<button class="qs" data-qbx="${k}" style="opacity:.55">${QBR[k].e}</button>`).join('')}<small>vai contigo para o mundo</small>`);}}updName();if(!PROF.name&&!nameCb&&!askName.open)setTimeout(()=>{if(state==='hub'&&!PROF.name)askName();},400);
  $('hStats').innerHTML=`${ie('moeda',18)} ${ammo('moeda',[...PROF.inv,...PROF.stash])} moedas · ${st.extr} extrações${st.hextr?` (💀 ${st.hextr})`:''} · ${st.deaths} mortes · ${st.kills} zombies`;
  {const hw=document.querySelector('.hubw');if(hw&&hw.dataset)hw.dataset.tab=hubTab;const hb=$('hub');if(hb&&hb.dataset)hb.dataset.tab=hubTab;hubNav();hubPlace();$('hHome').innerHTML=homeHTML();achCheck();sacoConv();$('hMkt').innerHTML=mktHTML();if(hubTab==='apr')$('hApr').innerHTML=aprHTML();}
