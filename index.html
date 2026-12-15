@@ -721,6 +721,7 @@ atu_recarga_3:{n:'Atualização: Recarga (Épico)',e:'🟢',s:'mod',mt:'atu',atk
  kit_arma:{n:'Kit de Reparação de Armas',e:'🛠️',s:'rep',r:2,st:5,d:'Repara 50% de uma arma de fogo (toca na arma → Reparar).'},
  kit_cost:{n:'Kit de Costura',e:'🧵',s:'rep',r:1,st:5,d:'Repara 50% de uma peça de equipamento: capacete, armadura, botas, fones, mochila ou rig (toca na peça → Reparar).'},
  kit_lamina:{n:'Kit de Amolar',e:'🪚',s:'rep',r:1,st:5,d:'Repara 50% de uma arma branca (toca na arma → Reparar).'},
+ torreta_p:{n:'Torreta Portátil',e:'🔫',s:'place',r:3,st:1,ic:'sh_tur',d:'Pousa-a com o menu 🔨 (no máximo 2). Dispara sozinha contra zombies e bandidos. Tem 150 balas: toca nela para a recarregar com balas 9mm e, com a munição cheia, toca para a apanhar. Se ficar no mapa ao extraíres, perde-se.'},
  cana:{n:'Cana de Pesca',e:'🎣',s:'util',r:1,st:1,rod:1,d:'Basta tê-la no inventário: toca na água para pescar. Quando o peixe morde, segura o dedo para manter o peixe na zona verde. Gasta-se com o uso.'},
  isco:{n:'Isco',e:'🪱',s:'util',r:1,st:30,d:'Minhocas. Gasta-se 1 por lançamento: o peixe morde mais depressa e saem mais peixes raros.'},
  carpa:{n:'Carpa',e:'🐟',s:'use',r:1,st:10,u:{fome:8,raw:1},d:'Peixe cru. Grelha-o numa fogueira.'},
@@ -763,7 +764,7 @@ const EFN={mag:'Capacidade do carregador',dmg:'Dano',fire:'Cadência',acc:'Preci
 const MODN={def:'Defesa',spd:'Velocidade',fome:'Gasto de fome',sede:'Gasto de sede',noise:'Ruído',rl:'Tempo de recarga',radar:'Radar',hp:'Vida máx.',gas:'Imune a veneno',nv:'Visão noturna',stealth:'Camuflagem'};
 const LOOT={
  crate:[['cana',1.2],['isco',3,2,5],['arco_r',.8],['mira_holo',1],['travao',1],['laser',1],['carr_rap',1],['serrilha',1],['pega_bor',1.2],['tenis',4],['bota_trab',3],['bota_cam',2],['flecha',3,6,15],['revolver',1.2],['uzi',1],['serrada',1],['arco',.8],['cap_bomb',1.5],['arame',2,1,3],['sacos',2,1,3],['kit_lamina',2],['kit_cost',2],['kit_arma',1.5],['maca',8],['bolachas',6],['agua',10],['enlatado',8],['refri',5],['pao',4],['racao',2],['b9',11,6,16],['cart',6,3,8],['brif',4,4,10],['mochila_p',5],['mochila_c',3],['mochila_g',1],['penso',5],['ligadura',5],['analgesico',2],['bone',4],['casaco',4],['fato',3],['fones_v',4],['fones_m',2],['cap_mota',3],['faca',4],['taco',5],['machado',4],['picareta',4],['pistola',5],['smg',1.5],['cacadeira',1.5],['colete',1.5],['granada',2],['mira_pv',1.5],['punho_v',1.5],['carr_ext',1.2],['compens',.8],['afiar',1.5],['fita',1.5],['catana',2],['pecabra',3],['machado_b',1.2],['marreta',1.2],['deagle',.6]],
- mcrate:[['stg44',1.2],['sks',1.5],['kar98',1],['svd',1],['vss',.4],['awm',.3],['rig_mil',2],['rig_tat',2],['aa12',.8],['barrett',.6],['m79',.6],['m14',1.5],['garand',1.5],['p90',1.5],['glock',2],['mira_acog',2],['cano_l',2],['bipe',2],['carr_dup',2],['supress',.8],['contrap',1.5],['mira_holo',2],['carr_rap',2],['bota_mil',5],['bota_sil',2],['cap_nv',2.5],['mascara',4],['ghillie',3],['m249',1.2],['besta',2],['virote',4,4,10],['revolver',2],['uzi',3],['arame',5,2,4],['sacos',5,2,4],['kit_arma',5],['b9',10,12,30],['cart',9,6,14],['brif',10,10,25],['ak',5],['mochila_mil',6],['mochila_g',4],['kit',6],['seringa',1.5],['antidoto',3],['racao',6],['cap_militar',8],['colete',8],['arm_mil',5],['fones_t',5],['smg',8],['cacadeira',8],['espingarda',6],['pistola',6],['agua',6],['granada',10,1,2],['mira_tel',3],['silenc',3],['carr_tam',3],['punho_t',3],['mira_pv',3],['m4',4],['famas',3.2],['scar',2],['sniper',2],['vector',3],['tatica',3],['deagle',3],['machado_b',2],['bau',1.2]],
+ mcrate:[['torreta_p',1.2],['stg44',1.2],['sks',1.5],['kar98',1],['svd',1],['vss',.4],['awm',.3],['rig_mil',2],['rig_tat',2],['aa12',.8],['barrett',.6],['m79',.6],['m14',1.5],['garand',1.5],['p90',1.5],['glock',2],['mira_acog',2],['cano_l',2],['bipe',2],['carr_dup',2],['supress',.8],['contrap',1.5],['mira_holo',2],['carr_rap',2],['bota_mil',5],['bota_sil',2],['cap_nv',2.5],['mascara',4],['ghillie',3],['m249',1.2],['besta',2],['virote',4,4,10],['revolver',2],['uzi',3],['arame',5,2,4],['sacos',5,2,4],['kit_arma',5],['b9',10,12,30],['cart',9,6,14],['brif',10,10,25],['ak',5],['mochila_mil',6],['mochila_g',4],['kit',6],['seringa',1.5],['antidoto',3],['racao',6],['cap_militar',8],['colete',8],['arm_mil',5],['fones_t',5],['smg',8],['cacadeira',8],['espingarda',6],['pistola',6],['agua',6],['granada',10,1,2],['mira_tel',3],['silenc',3],['carr_tam',3],['punho_t',3],['mira_pv',3],['m4',4],['famas',3.2],['scar',2],['sniper',2],['vector',3],['tatica',3],['deagle',3],['machado_b',2],['bau',1.2]],
  box:[['moeda',6,1,6],['kit_lamina',.8],['kit_cost',.8],['maca',10],['bolachas',10],['agua',12],['refri',8],['pao',7],['enlatado',8],['sumo',4],['penso',8],['ligadura',5],['analgesico',2],['b9',5,4,10],['bone',3],['fones_v',3],['granada',.8],['punho_t',.8]],
  bag:[['arco_r',.5],['rig_cinto',3],['rig_caca',1.5],['tenis',5],['bota_cam',4],['bota_trab',3],['mascara',1.5],['cap_bomb',2],['casaco',6],['fato',6],['bone',5],['fones_v',4],['fones_m',4],['mochila_p',6],['mochila_c',3],['refri',5],['agua',5],['sandes',3],['sumo',3],['penso',4],['ligadura',4],['antidoto',1.5],['energetica',1],['cap_mota',3],['kit',1]],
  gcase:[['stg44',1],['mosin',3],['mini14',2],['sks',2],['kar98',1.2],['svd',.6],['pist_sil',4],['glock',3],['alavanca',3.5],['p90',1.2],['m14',1.2],['garand',1.2],['barrett',.3],['aa12',.3],['m79',.3],['mira_holo',2],['travao',2],['laser',2],['carr_rap',2],['carr_dup',1.5],['mira_acog',1],['cano_l',1],['bipe',1],['revolver',5],['uzi',4],['serrada',4],['m249',1],['arco',3],['besta',2.5],['flecha',4,8,20],['virote',3,4,10],['katana',1.5],['kit_arma',5],['pistola',10],['smg',6],['cacadeira',6],['espingarda',4],['ak',3],['b9',8,10,24],['cart',6,6,12],['brif',6,8,18],['granada',3,1,2],['mira_pv',5],['mira_tel',3],['silenc',3],['compens',3],['punho_v',4],['punho_t',3],['carr_ext',4],['carr_tam',2],['deagle',5],['vector',4],['tatica',4],['sniper',2.5],['m4',3],['famas',2.4],['scar',2],['bau',1]],
@@ -846,6 +847,7 @@ const BLD={
  arame:{n:'Arame',e:'➰',c:{},item:'arame',hp:300},
  sacos:{n:'Sacos',e:'🧱',c:{},item:'sacos',hp:450},
  bauc:{n:'Baú Extr.',e:'📦',c:{},item:'bau',hp:300},
+ torp:{n:'Torreta',e:'🔫',c:{},item:'torreta_p',hp:320},
  mwall:{n:'Muro sucata',e:'🔩',c:{m:6},hp:1100,sh:1},
  mgate:{n:'Portão sucata',e:'🔩',c:{m:8,w:2},hp:900,gate:1,sh:1},
  torreta:{n:'Torreta',e:'🔫',c:{m:14,w:4},hp:350,sh:1},
@@ -1162,7 +1164,7 @@ function village(s){
 
 // ---------- minimapa ----------
 function mmColor(i){const o=obj[i];
- if(o){if(o.t==='clf')return BIO==='s'?'#8a929c':BIO==='d'?'#9a5a32':BIO==='w'?'#4e463c':'#5e4a34';if(o.t==='prop'||o.t==='propx')return'#6a6a70';if(o.t==='fence')return'#a05a3a';if(o.t==='berry')return'#b03040';if(o.t==='fogueira')return'#ff8a2a';if(o.t==='tenda')return'#8a9a5a';if(o.t==='arame')return'#999';if(o.t==='gerador'||o.t==='gerx')return'#ffd25a';if(o.t==='torreta')return'#ff5a5a';if(o.t==='scrapp')return'#a8aeb8';if(o.t==='mwall'||o.t==='mgate')return'#b0b4bc';if(o.t==='sacos')return'#c8b07a';if(o.t==='bauc')return'#7ee08a';return o.t==='tree'?(BIO==='s'?'#2f4a3a':BIO==='d'?'#5a7a3a':'#1f4a1c'):o.t==='rock'?'#8a8a8a':CONT[o.t]?(o.t==='mcrate'?'#c8c040':o.t==='gcase'?'#e0b020':o.t==='fridge'?'#eeeeee':'#b07a40'):FURN[o.t]?'#7a6a5a':o.t==='barrel'?'#d03a2a':o.t[0]==='w'?'#d0a060':'#d8d8d8';}
+ if(o){if(o.t==='clf')return BIO==='s'?'#8a929c':BIO==='d'?'#9a5a32':BIO==='w'?'#4e463c':'#5e4a34';if(o.t==='prop'||o.t==='propx')return'#6a6a70';if(o.t==='fence')return'#a05a3a';if(o.t==='berry')return'#b03040';if(o.t==='fogueira')return'#ff8a2a';if(o.t==='tenda')return'#8a9a5a';if(o.t==='arame')return'#999';if(o.t==='gerador'||o.t==='gerx')return'#ffd25a';if(o.t==='torreta'||o.t==='torp')return'#ff5a5a';if(o.t==='scrapp')return'#a8aeb8';if(o.t==='mwall'||o.t==='mgate')return'#b0b4bc';if(o.t==='sacos')return'#c8b07a';if(o.t==='bauc')return'#7ee08a';return o.t==='tree'?(BIO==='s'?'#2f4a3a':BIO==='d'?'#5a7a3a':'#1f4a1c'):o.t==='rock'?'#8a8a8a':CONT[o.t]?(o.t==='mcrate'?'#c8c040':o.t==='gcase'?'#e0b020':o.t==='fridge'?'#eeeeee':'#b07a40'):FURN[o.t]?'#7a6a5a':o.t==='barrel'?'#d03a2a':o.t[0]==='w'?'#d0a060':'#d8d8d8';}
  return (MMB[BIO]||MMB.n)[tiles[i]];}
 const MMB0={n:['#4a7a3a','#2f6fa8','#5a5a5e','#8b6b4a','#2a2826','#8a6a45','#c9b77a','#8fc4e0','#2a2826','#c8beaa','#96968f','#46a0b0','#c08c6e','#9a9790'],
  s:['#dfe6ee','#7f9fb8','#6e7074','#8b6b4a','#2a2826','#6a6460','#6a6460','#8fc4e0','#2a2826','#c8beaa','#96968f','#46a0b0','#c08c6e','#cfd6de'],
@@ -1578,7 +1580,7 @@ function drawWallT(o,tx,ty){
   else if(!i.S)vSpr('v_'+i.m+'_end',bx,by);}
  else spr(n,bx,by,.5,1);
  if(o.hp<o.max)hpBar(bx,y-8,40,o.hp/o.max);}
-const SHSPR={mwall:'sh_mwall',mgate:'sh_mgate',torreta:'sh_tur',espinhos:'sh_spk',tfogo:'sh_ftr',holofote:'sh_flood'};
+const SHSPR={torp:'sh_tur',mwall:'sh_mwall',mgate:'sh_mgate',torreta:'sh_tur',espinhos:'sh_spk',tfogo:'sh_ftr',holofote:'sh_flood'};
 const BSPR={wwall:'b_wwall',swall:'b_swall',wgate:'b_wgate',sgate:'b_sgate',sacos:'b_sacos',arame:'b_arame',fogueira:'b_fogueira'};
 // 🌲 variantes por bioma: cada árvore/rocha/decoração escolhe uma versão pela posição (fica sempre igual no mesmo sítio)
 const VAR={
@@ -1803,7 +1805,7 @@ function updEbul(dt,S){
    if(tiles[i]===T.WIN)breakWin(i,Math.atan2(b.vy,b.vx));
    if(tiles[i]===T.WALL||tiles[i]===T.ROCK||tiles[i]===T.GDOOR){b.l=0;burst(b.x,b.y,'#888',3,80,'chip');break;}
    if(o&&o.t==='pal'){b.l=0;burst(b.x,b.y,'#7a5a2a',3,80,'chip');break;}
-   if(o&&BLD[o.t]&&o.t!=='arame'&&o.t!=='fogueira'&&o.t!=='espinhos'&&o.t!=='tfogo'&&!b.tur){if(o.t==='sacos'&&Math.random()<.3)continue;
+   if(o&&BLD[o.t]&&o.t!=='arame'&&o.t!=='fogueira'&&o.t!=='espinhos'&&o.t!=='tfogo'&&o.t!=='torp'&&!b.tur){if(o.t==='sacos'&&Math.random()<.3)continue;
     o.hp-=b.dmg*.3;burst(b.x,b.y,o.t[0]==='s'?'#aaa':'#a0703c',3,90,'chip');if(o.hp<=0){obj[i]=null;mmSet(i);sfx('wallbreak',b.x,b.y);}b.l=0;break;}
    if(o&&(o.t==='tree'||o.t==='rock')&&Math.hypot(b.x-tx*TS-24,b.y-ty*TS-24)<18){b.l=0;burst(b.x,b.y,o.t==='tree'?'#7a5a2a':'#888',3,90,'chip');break;}
    if(o&&(CONT[o.t]||FURN[o.t]||o.t==='tenda'||o.cv)){b.l=0;burst(b.x,b.y,'#fff',2,200,'spark');break;}
@@ -2606,6 +2608,7 @@ function wkWeapon(id){const d=IT[id],w=d.w,it={id,q:1},gun=w.t==='g',pel=w.pel||
 function wkGuide(){const S=(t,b)=>`<div class="wkg"><b>${t}</b><p>${b}</p></div>`;
  return S('🎮 Como se joga','Toca no chão para andar (ou usa o joystick). Toca num zombie para atacar, numa caixa para a abrir e num item para o apanhar. Árvores e rochas dão madeira e pedra. Se um zombie chegar perto, defendes-te sozinho.')+
  S('🚁 Extração','Entra no mundo aberto com o teu equipamento, junta loot e sai por uma zona de extração (verde no mapa) para o guardar no armazém. Se morreres ficas com o equipamento, que perde muita durabilidade, mas perdes o que levavas na mochila. O armazém fica sempre seguro. Quanto mais tempo ficas, mais sobe a Ameaça: mais zombies, mas loot melhor.')+
+ S('🔫 Torreta Portátil','Encontra-se nos caixotes militares ou fabrica-se na bancada da base (120 moedas + 1 Kit de Reparação de Armas). Pousa-a com o menu 🔨 (no máximo 2). Dispara sozinha contra zombies e bandidos e tem 150 balas. Os zombies encostados estragam-na. Toca nela para a recarregar com balas 9mm; com a munição cheia, toca para a apanhar (guarda as balas que tem). Se ficar no mapa quando extraíres, perde-se.')+
  S('🎣 Pesca','Com a Cana de Pesca no inventário (baús ou Ana Pescadora, a comerciante perto da água), toca na água na Extração. Quando o peixe morde aparece uma barra: segura o dedo para subir a zona verde e mantém o peixe lá dentro até encher o medidor. Mexer-te, levar dano ou um zombie perto faz-te parar. O Isco faz o peixe morder mais depressa e dá mais peixes raros. Carpa, Truta, Peixe-gato e o raro Peixe Mutante (mais no Wasteland); às vezes sai uma Bota Velha ou uma Caixa Submersa. Grelha o peixe numa fogueira ou vende-o.')+
  S('🤝 Sobreviventes em fuga','Em algumas partidas da Extração há um sobrevivente a pedir ajuda (! laranja no mapa). Toca nele para o ajudar: segue-te sempre e luta ao teu lado. Se chegar vivo ao helicóptero dá-te uma recompensa ao extrair; se morrer, perde-se. 🪖 Soldado Ferido (lento, espingarda de assalto: arma rara), 🩺 Médica (cura-te de vez em quando: material médico), 🔧 Mecânico (chave inglesa, aguenta muito: kits de reparação), 🏹 Caçadora (arco, mostra os zombies próximos no mini-mapa: comida), 👴 Velho da Caçadeira (lento mas forte: moedas). Só em jogo a solo.')+
  S('🔫 Cidade Sem Lei','Mapa da cidade com 4 zonas tomadas por bandidos: Bairro Ocupado, Acampamento do Mercado, Posto da Ponte e Fortaleza. Os bandidos começam sem te ver: se alguém te descobre (!), corre para o sino de alarme. Mata-o a tempo ou parte o sino, senão chegam reforços. Liberta os reféns (🆘) para ganhar mantimentos e rebenta o depósito de munição de longe. No fim, o Rei dos Bandidos, a Víbora ou o Carniceiro (escolhes no menu JOGAR).')+
@@ -3705,6 +3708,25 @@ function drawFish(){const F=FISH;if(!F||!P)return;const tp=P.rodTip||{x:P.x+(Mat
  if(!sub){cx.fillStyle='rgba(255,255,255,.25)';cx.beginPath();cx.ellipse(bx,by+4,7,2.5,0,0,7);cx.fill();
   cx.fillStyle='#f4f4f4';cx.beginPath();cx.arc(bx,by+bob+1,4,0,Math.PI);cx.fill();cx.fillStyle='#e23a2a';cx.beginPath();cx.arc(bx,by+bob,4,Math.PI,0);cx.fill();cx.fillStyle='#222';cx.fillRect(bx-.6,by+bob-8,1.2,5);}
  else{cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=1.5;cx.beginPath();cx.ellipse(bx+jx,by+2,9+Math.sin(time*12)*2,3.5,0,0,7);cx.stroke();}}
+// 🔫 Torreta Portátil: pousa-se com o menu 🔨 (máx. 2), dispara sozinha contra zombies e bandidos, tem vida e munição própria.
+// Toca nela para a recarregar com balas 9mm; com a munição cheia (ou sem balas), toca para a voltar a apanhar.
+const TP_AM=150,TP_R=300;let TURP=[];
+function tpList(){TURP=TURP.filter(i=>obj[i]&&obj[i].t==='torp');return TURP;}
+function tpTick(dt){if(!TURP.length||state!=='play'&&state!=='inv'&&state!=='map')return;
+ for(const i of tpList()){const o=obj[i];if(o.am==null)o.am=TP_AM;o.cd=(o.cd||0)-dt;o.fl=(o.fl||0)-dt;const gx=(i%W)*TS+24,gy=(i/W|0)*TS+12;
+  // zombies encostados roem a torreta
+  if(!MPC())for(const z of zs){if(z.dead||z.hid||ZT[z.k].hum)continue;if(Math.abs(z.x-gx)<44&&Math.abs(z.y-gy-12)<44){o.hp-=(ZT[z.k].dmg||10)*.6*dt;o.hT=.15;if(Math.random()<dt*2)burst(gx,gy+10,'#aaa',2,60,'chip');}}
+  if(o.hp<=0){obj[i]=null;mmSet(i);sfx('wallbreak',gx,gy);burst(gx,gy,'#888',16,240,'chip');toast('💥 A tua Torreta Portátil foi destruída');continue;}
+  if(o.cd>0||o.am<=0)continue;let best=null,bd=TP_R;
+  for(const z of zs){if(z.dead||z.hid)continue;const d=Math.hypot(z.x-gx,z.y-gy);if(d<bd&&los(gx,gy,z.x,z.y)){bd=d;best=z;}}
+  if(!best){o.cd=.25;continue;}
+  const a=Math.atan2(best.y-14-gy,best.x-gx)+mr(-.05,.05);o.a=a;o.cd=.17;o.fl=.06;o.am--;
+  bullets.push({x:gx+Math.cos(a)*26,y:gy+Math.sin(a)*26,vx:Math.cos(a)*1300,vy:Math.sin(a)*1300,l:.3,dmg:11,pierce:1,hit:[],kb:3,tur:1});
+  if(Math.random()<.45)sfx('smg',gx,gy,.7);light(gx+Math.cos(a)*30,gy+Math.sin(a)*30,120,.05,'255,210,120');
+  if(o.am===0)toast('🔫 A Torreta Portátil ficou sem munição — toca nela para a recarregar');}}
+function tpTap(i){const o=obj[i];if(!o||o.t!=='torp')return;const gx=(i%W)*TS+24,gy=(i/W|0)*TS+24,b=ammo('b9');
+ if(o.am<TP_AM&&b>0){const n=Math.min(b,TP_AM-o.am);take('b9',n);o.am+=n;sfx('reload',gx,gy);ftext(gx,gy-50,'+'+n+' balas','#ffd25a');toast(`🔫 Torreta recarregada (${o.am}/${TP_AM}). Toca outra vez para a apanhar`);return;}
+ const it={id:'torreta_p',q:1,am:o.am};obj[i]=null;mmSet(i);if(addItem(it))dropGround(gx,gy,it);sfx('build',gx,gy);toast(`🔫 Torreta Portátil apanhada (${o.am}/${TP_AM} balas)`);}
 function bdFree(i,x,y){obj[i]=null;mmSet(i);P.bref=(P.bref||0)+1;sfx('rare');burst(x,y-20,'#ffd25a',14,160,'spark');ftext(x,y-50,'🙏 Obrigado!','#ffd25a');
  dropGround(x,y,{id:Math.random()<.5?'kit':'ligadura',q:Math.random()<.5?1:2});dropGround(x,y,{id:'moeda',q:Math.round(mri(15,30)*(HARD?1.5:1))});
  const w=P.eq.arma1||P.eq.arma2;if(w&&IT[w.id]&&IT[w.id].w&&IT[w.id].w.a)dropGround(x,y,{id:IT[w.id].w.a,q:MAG[w.id]||30});
@@ -3812,7 +3834,7 @@ const BASE={horta:{n:'Horta',e:'🌱',d:['Ainda sem horta.','Dá 2 alimentos sem
  radio:{n:'Rádio',e:'📻',d:['Desligado: só ouves os aviões ao longe.','Mostra os lançamentos aéreos no mapa e apanha pedidos de socorro.','Avisa as hordas 25 s antes, com a direção.','Mais eventos no mundo e bandidos no minimapa.'],
   cost:[[['moeda',35]],[['moeda',80],['fones_m',1]],[['moeda',160],['fones_t',1]]]}};
 const RECIPES=[[1,{id:'b9',q:20},[['moeda',12]]],[1,{id:'cart',q:8},[['moeda',14]]],[1,{id:'kit_lamina',q:1},[['moeda',15],['fita',1]]],[1,{id:'kit_cost',q:1},[['moeda',18],['fita',1]]],
- [2,{id:'brif',q:20},[['moeda',20]]],[2,{id:'ligadura',q:2},[['moeda',12]]],[2,{id:'kit_arma',q:1},[['moeda',30],['fita',1]]],[2,{id:'granada',q:1},[['moeda',35]]],
+ [2,{id:'brif',q:20},[['moeda',20]]],[2,{id:'ligadura',q:2},[['moeda',12]]],[2,{id:'kit_arma',q:1},[['moeda',30],['fita',1]]],[2,{id:'granada',q:1},[['moeda',35]]],[2,{id:'torreta_p',q:1},[['moeda',120],['kit_arma',1]]],
  [3,{id:'silenc',q:1,r:1},[['moeda',80],['kit_arma',1]]],[3,{id:'mira_pv',q:1,r:1},[['moeda',55]]],[3,{id:'punho_v',q:1,r:1},[['moeda',55]]],[3,{id:'carr_ext',q:1,r:1},[['moeda',60]]],[3,{id:'compens',q:1,r:1},[['moeda',55]]]];
 // ---------- cozinha (na bancada, desde o nível 0) ----------
 const COOK=[[{id:'carpa_g',q:1},[['carpa',1]]],[{id:'truta_g',q:1},[['truta',1]]],[{id:'gato_g',q:1},[['peixe_gato',1]]],[{id:'mut_g',q:1},[['peixe_mut',1]]],[{id:'cozido',q:1},[['carne_crua',2],['pao',1],['agua',1]]],[{id:'bife',q:1},[['carne_crua',3],['agua',1]]],[{id:'sandes',q:2},[['pao',1],['enlatado',1]]],
@@ -4626,11 +4648,14 @@ function placeAt(tx,ty,sel){
  const i=ty*W+tx;
  if(sel==='del'){const o=obj[i];if(o&&o.t==='bauc'){if(o.zb){toast('📦 Este baú é do Cenário e não se pode destruir');sfx('beep');return;}
    // destruir o baú: não devolve nada (nem o baú nem materiais), por isso não dá para duplicar; em multijogador desaparece para todos
-   obj[i]=null;mmSet(i);toast('🗑️ Baú de Extração destruído');sfx('build',tx*TS+24,ty*TS+24);burst(tx*TS+24,ty*TS+24,'#a8742c',14,160,'chip');return;}if(o&&BLD[o.t]){const c=BLD[o.t].c;if(BLD[o.t].item){if(addItem({id:BLD[o.t].item,q:1}))dropGround(tx*TS+24,ty*TS+24,{id:BLD[o.t].item,q:1});}wood+=(c.w||0)>>1;stone+=(c.s||0)>>1;scrap+=(c.m||0)>>1;obj[i]=null;mmSet(i);toast('Desmontado (+50% recursos)');sfx('build',tx*TS+24,ty*TS+24);burst(tx*TS+24,ty*TS+24,'#a89878',8,120,'chip');}else toast('Nada para desmontar aqui');return;}
+   obj[i]=null;mmSet(i);toast('🗑️ Baú de Extração destruído');sfx('build',tx*TS+24,ty*TS+24);burst(tx*TS+24,ty*TS+24,'#a8742c',14,160,'chip');return;}if(o&&BLD[o.t]){const c=BLD[o.t].c;if(BLD[o.t].item){const g={id:BLD[o.t].item,q:1};if(o.t==='torp')g.am=o.am;if(addItem(g))dropGround(tx*TS+24,ty*TS+24,g);}wood+=(c.w||0)>>1;stone+=(c.s||0)>>1;scrap+=(c.m||0)>>1;obj[i]=null;mmSet(i);toast('Desmontado (+50% recursos)');sfx('build',tx*TS+24,ty*TS+24);burst(tx*TS+24,ty*TS+24,'#a89878',8,120,'chip');}else toast('Nada para desmontar aqui');return;}
  const b=BLD[sel];
  if(b.item?have(b.item)<1:((b.c.w||0)>wood||(b.c.s||0)>stone||(b.c.m||0)>scrap)){toast(b.item?'Não tens '+IT[b.item].n:'Recursos insuficientes');return;}
  if(!canPlace(tx,ty)){toast('Não dá para construir aqui');return;}
+ if(sel==='torp'&&tpList().length>=2){toast('🔫 Só podes ter 2 Torretas pousadas');return;}
+ let am0=null;if(sel==='torp'){const k=inv.findIndex(x=>x&&x.id==='torreta_p');if(k>=0){am0=inv[k].am;}}
  if(b.item)take(b.item,1);else{wood-=b.c.w||0;stone-=b.c.s||0;scrap-=b.c.m||0;}obj[i]={t:sel,hp:b.hp,max:b.hp};mmSet(i);
+ if(sel==='torp'){obj[i].am=am0==null?TP_AM:am0;TURP.push(i);}
  sfx('build',tx*TS+24,ty*TS+24);burst(tx*TS+TS/2,ty*TS+TS/2,'#a89878',6,60,'smoke');burst(tx*TS+TS/2,ty*TS+TS/2,'#bbb',8,140,'chip');renderBuild();
 }
 // ---------- construção: tocar = 1 peça, arrastar = fila; confirma antes de gastar; o boneco constrói sozinho ----------
@@ -4666,7 +4691,7 @@ function renderBuild(){
  const opts=Object.keys(BLD).filter(k=>(!BLD[k].item||have(BLD[k].item)>0)&&(!BLD[k].sh||ZS===3)).sort((a,b)=>ZS===3?(BLD[b].sh?1:0)-(BLD[a].sh?1:0):0).map(k=>{const b=BLD[k],c=b.c,n=bCan(k),ok=n>0;
   const cost=b.item?'tens '+have(b.item):[c.w?c.w+'🪵':'',c.s?c.s+'🪨':'',c.m?c.m+SCI():''].join(' ')+(ok?` · dá ${n>98?'∞':n}`:'');
   const pv=PVC[k]||((k[0]==='w'?'w':'s')+(b.gate?'g':''));
-  return`<button class="bb${buildSel===k?' on':''}" data-b="${k}" style="opacity:${ok?1:.5}">${b.sh&&ATL.ok?`<div class="pv shpv">${sprSpan(SHSPR[k],30)}</div>`:`<div class="pv ${pv}"></div>`}<b>${b.n}</b><span class="bcst">${cost}</span></button>`;}).join('');
+  return`<button class="bb${buildSel===k?' on':''}" data-b="${k}" style="opacity:${ok?1:.5}">${(b.sh||k==='torp')&&ATL.ok?`<div class="pv shpv">${sprSpan(SHSPR[k],30)}</div>`:`<div class="pv ${pv}"></div>`}<b>${b.n}</b><span class="bcst">${cost}</span></button>`;}).join('');
  const tip=buildSel==='del'?'Toca numa construção tua para a desmontar':bq.length?`🔨 Falta${bq.length>1?'m':''} ${bq.length} na fila`:'Toca para 1 · arrasta o dedo para uma fila';
  const html=`<div class="bhd"><span>🪵 ${wood} · 🪨 ${stone}${ZS===3?' · '+SCI()+' '+scrap:''} — ${tip}</span><button class="${buildSel==='del'?'on':''}" data-b="del">🗑️ Desmontar</button><button data-b="x">✕ Sair</button></div><div class="brow">${opts}</div>`;
  if(html!==renderBuild.last){renderBuild.last=html;el.innerHTML=html;}
@@ -5520,8 +5545,8 @@ function shDrawObj(o,x,y,tx,ty){if(!ATL.ok)return;
   if(SHS&&SHS.ght&&time-SHS.ght<.15){cx.fillStyle='rgba(255,60,40,.18)';cx.beginPath();cx.ellipse(x,y+20,60,30,0,0,7);cx.fill();}
   if(darkness()>.2)lampVis.push([x,y-10,0]);return;}
  if(o.t==='scrapp'){spr('sh_scrap',x+24,y+42,.5,1);return;}
- if(o.t==='torreta'){const a=o.a==null?Math.PI:o.a;spr('sh_tur',x+24,y+47,.5,1,1,Math.cos(a)>0);if(o.fl>0){const gx=x+24+Math.cos(a)*30,gy=y+12+Math.sin(a)*30;cx.fillStyle='rgba(255,220,120,.9)';cx.beginPath();cx.arc(gx,gy,6,0,7);cx.fill();}
-  if(o.hp<o.max)hpBar(x+24,y-14,40,o.hp/o.max);if(o.am!=null&&o.am<SH_AM){cx.fillStyle='rgba(0,0,0,.55)';cx.fillRect(x+6,y+50,36,4);cx.fillStyle=o.am>0?'#ffd25a':'#e04a3a';cx.fillRect(x+6,y+50,36*o.am/SH_AM,4);}return;}
+ if(o.t==='torreta'||o.t==='torp'){const a=o.a==null?Math.PI:o.a;const AMX=o.t==='torp'?TP_AM:SH_AM;spr('sh_tur',x+24,y+47,.5,1,1,Math.cos(a)>0);if(o.fl>0){const gx=x+24+Math.cos(a)*30,gy=y+12+Math.sin(a)*30;cx.fillStyle='rgba(255,220,120,.9)';cx.beginPath();cx.arc(gx,gy,6,0,7);cx.fill();}
+  if(o.hp<o.max)hpBar(x+24,y-14,40,o.hp/o.max);if(o.am!=null&&o.am<AMX){cx.fillStyle='rgba(0,0,0,.55)';cx.fillRect(x+6,y+50,36,4);cx.fillStyle=o.am>0?'#ffd25a':'#e04a3a';cx.fillRect(x+6,y+50,36*o.am/AMX,4);}return;}
  if(o.t==='mgate'){const near=[P].concat(mpPeersHere().map(q=>({x:q.tx,y:q.ty}))).some(p=>Math.hypot(p.x-x-24,p.y-y-24)<70);spr(near?'sh_mgate_o':'sh_mgate',x+24,y+47,.5,1);if(o.hp<o.max)hpBar(x+24,y-22,40,o.hp/o.max);return;}
  if(o.t==='holofote'){spr('sh_flood',x+24,y+47,.5,1);if(darkness()>.15)lampVis.push([x+24,y+10,0]);if(o.hp<o.max)hpBar(x+24,y-30,40,o.hp/o.max);return;}
  const n={mwall:'sh_mwall',espinhos:'sh_spk',tfogo:'sh_ftr'}[o.t];if(n){spr(n,x+24,y+(o.t==='mwall'?47:44),.5,1);
@@ -5638,6 +5663,7 @@ for(const n of npcs)if(Math.hypot(n.x-x,n.y-y)<n.r+26){marker.c='#ffd25a';setTar
  let o=obj[i];if(o&&o.t==='propx'){const mo=obj[o.m];if(mo&&(CONT[mo.t]||FURN[mo.t])){i=o.m;o=mo;tx=i%W;ty=i/W|0;}}
  if(o&&o.t==='bauc'){marker={x:tx*TS+24,y:ty*TS+24,t:.5,c:'#7ee08a'};setTarget({k:'bauc',i,tx,ty});return;}
  if(o&&o.t==='berry'){marker={x:tx*TS+24,y:ty*TS+24,t:.5,c:'#ff6080'};if(!o.hp){toast('Este arbusto já não tem bagas');return;}setTarget({k:'berry',i,tx,ty});return;}
+ if(o&&o.t==='torp'){marker={x:tx*TS+24,y:ty*TS+24,t:.5,c:'#ffd25a'};setTarget({k:'torp',i,tx,ty});return;}
  if(o&&(o.t==='gerador'||o.t==='gerx')&&ZS===3){marker={x:tx*TS+24,y:ty*TS+24,t:.5,c:'#ffd25a'};shGenTap();return;}
  if(o&&o.t==='fogueira'){if(!inv.some(x=>x&&(x.id==='carne_crua'||FISHG[x.id]))&&ammo('bagas')<4){toast('🔥 Precisas de carne crua, peixe ou 4 bagas para cozinhar');return;}marker={x:tx*TS+24,y:ty*TS+24,t:.5,c:'#ff8a2a'};setTarget({k:'cook',i,o,tx,ty});toast('🔥 A cozinhar…');return;}
  {const mi=o&&o.t==='propx'?o.m:i,oo=obj[mi];if(oo&&oo.t==='prop'&&oo.ug!=null&&UGL[oo.ug]&&UGL[oo.ug].oi>=0){const mx=mi%W+((oo.w||1)>>1),my=mi/W|0;marker={x:mx*TS+24,y:my*TS+24,t:.5,c:'#ffd25a'};setTarget({k:'ug',i:mi,tx:mx,ty:my});return;}}
@@ -5854,6 +5880,7 @@ function runTarget(S,spd,dt){
   if(t.near||d<82){P.path=[];P.ang=Math.atan2(oy-P.y,ox-P.x);t.ct=(t.ct||0)+dt;if(Math.random()<dt*3)sfx('rustle',ox,oy);if(t.ct>=2){bdFree(t.i,ox,oy);P.target=null;}}
   else if(!stepPath(spd,dt)){if(++t.tries>3)giveUp();else repath();}
   return;}
+ if(t.k==='torp'){const o=obj[t.i];if(!o||o.t!=='torp'){P.target=null;return;}if(t.near||d<90){P.path=[];P.target=null;tpTap(t.i);}else if(!stepPath(spd,dt)){if(++t.tries>3)giveUp();else repath();}return;}
  if(t.k==='cook'){const o=obj[t.i];if(!o||o.t!=='fogueira'){P.target=null;return;}
   if((t.near||d<82)){P.path=[];P.ang=Math.atan2(oy-P.y,ox-P.x);t.ct=(t.ct||0)+dt;if(Math.random()<.1)sfx('sizzle',ox,oy);
    if(t.ct>=2.2){t.ct=0;const fk=inv.findIndex(x=>x&&FISHG[x.id]);if(fk>=0){const g={id:FISHG[inv[fk].id],q:1};inv[fk].q--;if(!inv[fk].q)inv[fk]=null;if(addItem(g))dropGround(P.x,P.y,g,2);ftext(ox,oy-30,'+1 '+IT[g.id].n,'#ffd25a');burst(ox,oy,'#aaa',4,40,'smoke');sfx('pickup');return;}
@@ -5994,7 +6021,7 @@ function update(dt){
  // aura do Irradiado: 3 de vida por segundo a menos de 72 px (a máscara de gás protege)
  {let rd=0;for(const z of zs)if(z.k==='rad'&&!z.dead&&Math.hypot(P.x-z.x,P.y-z.y)<72)rd=1;for(const q of pois)if(q.k==='crater'&&Math.hypot(P.x-q.x,P.y-q.y)<q.R){rd=1;break;}if(rd&&P.hp>0&&!S.gas&&!(P.buffs&&P.buffs.immune)){P.hp-=3*dt*(1-S.def);P.radT=(P.radT||0)-dt;if(P.radT<=0){P.radT=.9;sfx('beep');ftext(P.x+mr(-10,10),P.y-36,'☢️','#9ef05a');}}}
  for(const c of clouds){c.t-=dt;if(Math.hypot(P.x-c.x,P.y-c.y)<c.r){if(c.sl){P.slowT=.25;continue;}if(!P.buffs.immune&&!S.gas){P.hp-=(c.ac?9:5)*dt*(1-S.def);P.poison=Math.max(P.poison,2);}}}
- petTick(dt);escTick(dt);fishTick(dt);escArrows(dt);holyTick(dt);xmTick(dt);hiTick(dt);sawTick(dt);clouds=clouds.filter(c=>c.t>0);
+ petTick(dt);escTick(dt);fishTick(dt);tpTick(dt);escArrows(dt);holyTick(dt);xmTick(dt);hiTick(dt);sawTick(dt);clouds=clouds.filter(c=>c.t>0);
 
  // apanhar itens
  for(const g of items){g.nop-=dt;if(g.away){if(Math.hypot(g.x-P.x,g.y-P.y)>80)g.away=0;continue;}if(g.nop>0)continue;
