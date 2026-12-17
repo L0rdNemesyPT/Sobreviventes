@@ -6011,7 +6011,8 @@ function startRaid(hd,md){scrFade();hiTold=0;HIK=0;XM=xmasOn();XFL=[];if(XM)setT
  ZS=md===3?3:md===2?2:md?1:0;HARD=hd&&PROF&&((ZS===3?(HERO?heHardOk():shHardOk()):ZS===2?bsHardOk():ZS?zsHardOk():hardOk())||MP.room)?1:0;if(HARD&&hd===2&&(hard2Ok(HERO?4:ZS)||MP.room))HARD=2;if(PROF&&!MP.room){PROF.diff=HARD;PROF.mode=HERO?4:ZS;}
  audioInit();$('hub').classList.add('hide');$('mpP').classList.add('hide');$('diffP').classList.add('hide');
  mpJoin=MP.room?mpRaidSeed():0;newGame(null);hdTagUpd();vanAnnounce();
- P.eq=PROF.eq;inv=PROF.inv;fitInv(invCap());PROF.grow=1;P.qs=qsNorm(PROF.qs);P.qsLast=null;for(let k=0;k<3;k++)qbRefill(k);
+ P.eq=PROF.eq;inv=PROF.inv;fitInv(invCap());P.maxhp=100+stats().hp;P.hp=P.maxhp; // começa sempre com a vida cheia (o equipamento lendário e a skin dão vida extra)
+ PROF.grow=1;P.qs=qsNorm(PROF.qs);P.qsLast=null;for(let k=0;k<3;k++)qbRefill(k);
  PROF.eq=emptyEq();PROF.inv=[];PROF.qs=[null,null,null];
  let sx=-1,sy=-1;
  if(ZS){sx=ZL.start.x;sy=ZL.start.y;P.x=sx*TS+48;P.y=sy*TS+24;}else for(let t=0;t<800;t++){const x=mri(6,W-7),y=mri(6,H-7);if(solidAt(x,y,false)||tiles[y*W+x]===T.FLOOR||tiles[y*W+x]===T.SAND)continue;
