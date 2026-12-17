@@ -3553,6 +3553,9 @@ function zsTick(dt){if(!ZS||!ZSS||!inRaid())return;
   // segurança: se os últimos zombies ficarem presos longe de todos, vêm para perto
   if(ZSS.left<=0&&al>0){const near=zs.some(z=>z.zw&&!z.dead&&alive.some(p=>Math.hypot(p.x-z.x,p.y-z.y)<1100));ZSS.stk=near||(ZS===2&&al>2)?0:(ZSS.stk||0)+dt;
    if(ZSS.stk>(ZS===2?40:20)){ZSS.stk=0;for(const z of zs)if(z.zw&&!z.dead&&!ZT[z.k].zb){const q=zsSpot(k,alive,380);if(q){z.x=q.x;z.y=q.y;z.alert=999;}}}}else ZSS.stk=0;}
+ // o chefe final nunca se perde: continua à tua procura e, se ficar muito tempo longe de todos, volta para perto
+ if(!MPC()&&ZSS.z===3&&ZSS.bz&&!ZSS.bz.dead&&zs.includes(ZSS.bz)){const b=ZSS.bz;b.alert=Math.max(b.alert,30);const nb=alive.some(p=>Math.hypot(p.x-b.x,p.y-b.y)<1300);ZSS.bst=nb?0:(ZSS.bst||0)+dt;
+  if(ZSS.bst>25){ZSS.bst=0;const q=alive.length?zsSpot(zoneOfY(alive[0].y),alive,420):null;if(q){b.x=q.x;b.y=q.y;toast('⚠️ O chefe final voltou para te procurar!');}}}
  ZSS.syT=(ZSS.syT||0)-dt;if(ZSS.syT<=0){ZSS.syT=1;zsSync();}}
 function zsHud(){const e=$('zsHud');if(!e)return;if(document.body&&document.body.classList)document.body.classList.toggle('zsm',!!(ZS&&inRaid()));if(!ZS||!ZSS||!inRaid()){e.classList.add('hide');return;}e.classList.remove('hide');if(ZS===3){if(SHS)shHud(e);return;}
  const rem=MPC()?ZSS.rem:ZSS.left+ZSS.al;let t;
@@ -6436,7 +6439,7 @@ function update(dt){
   const chase=d<det||z.alert>0;let vx,vy,sp=zt.sp*(z.sm||1)*(z.stnT>0?.1:1)*(z.flT>0?1-2.6*z.flT:1)*(BIO==='s'&&tiles[(z.y/TS|0)*W+(z.x/TS|0)]===T.GRASS?.92:1);
   if(z.cr){sp*=z.k==='rapido'?.3:.32;if(Math.random()<dt*1.2)decal(z.x+mr(-4,4),z.y+mr(-3,3),mr(4,7),'blood');}
   if(z.k==='rapido'&&chase&&REALP===P&&!z.cr)zRun(z,d);
-  if((zt.scream||zt.bomb||zt.boss||zt.chain||zt.slam||zt.stl||zt.gift)&&zSpecial(z,zt,d,dx,dy,dt,chase)){if(d>2100&&z.alert<=0&&!zNoDesp(z))z.dead=true;continue;}
+  if((zt.scream||zt.bomb||zt.boss||zt.chain||zt.slam||zt.stl||zt.gift)&&zSpecial(z,zt,d,dx,dy,dt,chase)){if(d>2100&&z.alert<=0&&!z.zw&&(!z.tg||z.tg.done)&&!ugZKeep(z)&&!zNoDesp(z))z.dead=true;continue;}
   if(z.rootT>0){z.rootT-=dt;sp=0;}
   {const wi=(z.y/TS|0)*W+(z.x/TS|0),wo=obj[wi];if(wo&&(wo.t==='espinhos'||wo.t==='tfogo')&&!z.hid){const sp_=wo.t==='espinhos';if(sp_)sp*=.5;z.hp-=(sp_?16:22)*dt*(ZT[z.k].boss?.5:1);wo.hp-=(sp_?3:2)*dt;if(!sp_&&Math.random()<dt*8)addP({x:z.x+mr(-10,10),y:z.y-mr(5,30),vx:mr(-10,10),vy:mr(-50,-20),l:.4,ml:.4,s:mr(4,7),t:'fire'});else if(sp_&&Math.random()<dt*2)blood(z.x,z.y,null,1);if(wo.hp<=0){obj[wi]=null;mmSet(wi);}if(z.hp<=0)dmgZ(z,1,0,0);}
   if(wo&&(wo.t==='mina'||wo.t==='urso'))trapHit(z,wo,wi);
@@ -6457,7 +6460,7 @@ function update(dt){
    }
   }
   if(!zt.bomb&&d<z.r+P.r+(z.cr?-2:6)&&z.cd<=0){z.cd=(zt.cd||1)*(z.cr?1.3:1);z.atk=.25;sfx('bite',z.x,z.y);zVoice(z,'a');P.poisonHit=zt.poison;P.grabHit=z.cr;P.pushA=zt.push&&!z.cr?Math.atan2(P.y-z.y,P.x-z.x):null;if(zt.bleed)P.bleedHit=1;if(z.affM&16)P.slowHit=1;hurtP(zt.dmg*(z.pw||1)*(z.cr?.6:1),S);P.bleedHit=0;P.slowHit=0;if(z.affM&8){z.hp=Math.min(z.max,z.hp+zt.dmg*(z.pw||1)*1.5);ftext(z.x,z.y-z.r*2-14,'🧛','#ff6a6a');}if(z.anf)anfUp(z);P.grabHit=0;P.poisonHit=0;P.pushA=null;if(zt.poison&&!P.buffs.immune&&!S.gas){P.poison=5;burst(P.x,P.y,'#9a5fc4',6,80);}}
-  if(d>2100&&z.alert<=0&&!z.tg&&z.k!=='chefe'&&z.k!=='ret'&&!z.zw&&!ugZKeep(z)&&!zNoDesp(z))z.dead=true;
+  if(d>2100&&z.alert<=0&&(!z.tg||z.tg.done)&&z.k!=='chefe'&&z.k!=='ret'&&!z.zw&&!ugZKeep(z)&&!zNoDesp(z))z.dead=true;
  }finally{P=REALP;}}
  // separação
  if(!MPC()){ZHt=-1;zHash();}
