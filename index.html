@@ -4770,22 +4770,23 @@ let DTY='';const DTC={fx:'#ff9a3c',mel:'#ffc2b4',holy:'#fff3a0',pet:'#9fe8ff'};
 function dmgTxt(z,v,big,typ){texts.push({x:z.x+mr(-8,8),y:z.y-z.r-6,t:String(Math.round(v))+(big?'!':''),c:big?'#ffd84a':DTC[typ]||'#ffffff',l:big?.9:.6,l0:big?.9:.6,sm:!big,big:big?1:0,vy:big?-60:-40});}
 function dmgZ(z,dmg,ang,kb,expl,mel,lg,ap){
  if(z.dead||MP.fx===2||z.hid)return;
+ const HS=!(MPC()&&z.nid&&!MP.fx);let vf=1; // HS: os modificadores do alvo aplicam-se só uma vez (no anfitrião); no cliente só entram no número mostrado
  if(z.bvz&&!z.bvzOff&&DTY!=='bvz'&&DTY!=='pet')bvHostile(true);
- if(SHS&&SHS.hero&&dmg>0&&!MP.fx)dmg*=heMul();
- if(z.k==='punho'&&z.slT!=null&&ang!=null&&angDiff(ang,z.ang+Math.PI)<1.2)dmg*=.5;
+ if(SHS&&SHS.hero&&dmg>0&&!MP.fx&&!MP.hitBy)dmg*=heMul();
+ if(z.k==='punho'&&z.slT!=null&&ang!=null&&angDiff(ang,z.ang+Math.PI)<1.2){if(HS)dmg*=.5;else vf*=.5;}
  if(z.k==='cmd'&&z.cool>0&&!(MPC()&&z.nid&&!MP.fx))dmg*=1.5;
- if(z.k==='tox'&&z.rg)dmg*=.8;
+ if(z.k==='tox'&&z.rg){if(HS)dmg*=.8;else vf*=.8;}
  if(z.k==='tita'&&!z.rg&&dmg>0){const fa=z.fa!=null?z.fa:(z.ang||0),bk=!expl&&ang!=null&&Math.cos(ang)*Math.cos(fa)>0&&Math.abs(Math.cos(ang))>.3,host=!(MPC()&&z.nid&&!MP.fx); // 🛡️ Titã: de frente as placas cortam; nas costas os pontos fracos
   if(bk){if(host){dmg*=1.4;if(z.cores==null)z.cores=3;z.cH=(z.cH==null?z.max*.07:z.cH)-dmg;if(z.cH<=0&&z.cores>0)titaCore(z);}if(Math.random()<.3&&texts.length<(fxLo()?28:60))texts.push({x:z.x,y:z.y-z.r*3,t:'🔥 PONTO FRACO',c:'#ffb040',l:.7,vy:-30});}
   else{const k=[.88,.75,.62,.5][z.cores==null?3:z.cores]||.5;if(host)dmg*=expl?Math.min(1,k+.2):k;if(Math.random()<.2){if(Math.random()<.5)sfx('clank',z.x,z.y);burst(z.x,z.y-z.r*1.6,'#ffe9a0',3,160,'spark');}}}
- if(z.affM&1&&!expl&&!mel&&!MP.fx)dmg*=.5;if(dmg>0)z.lhT=time; // 🛡️ mutado Blindado: balas fazem metade // punhos levantados: de frente leva metade
+ if(z.affM&1&&!expl&&!mel&&!MP.fx){if(HS)dmg*=.5;else vf*=.5;}if(dmg>0)z.lhT=time; // 🛡️ mutado Blindado: balas fazem metade // punhos levantados: de frente leva metade
  if(z.k==='encap'&&!MPC()&&dmg>=Math.max(30,z.max*.3)&&z.hp-dmg>0&&!(z.tpCd>time)){z.tpCd=time+6;z.tpNow=1;}
- if(ZT[z.k]&&(ZT[z.k].shield||(ZT[z.k].carn&&z.shB!==0&&!(z.dz>0)&&!z.rg))&&!expl&&ang!=null&&angDiff(ang+Math.PI,z.ang||0)<1.15){if(!(MPC()&&z.nid&&!MP.fx))dmg*=.12;if(Math.random()<.5)sfx('clank',z.x,z.y);burst(z.x+Math.cos(z.ang||0)*z.r,z.y-16+Math.sin(z.ang||0)*z.r,'#ffe9a0',4,180,'spark');}
- if(ZT[z.k]&&ZT[z.k].seg&&z.shB!==0&&!(z.dzT>0)&&!expl&&ang!=null&&angDiff(ang+Math.PI,z.ang||0)<1.2){z.shH=(z.shH||0)+dmg;if(!(MPC()&&z.nid&&!MP.fx))dmg*=.1;z.blkT=.18;if(Math.random()<.5)sfx('clank',z.x,z.y);burst(z.x+Math.cos(z.ang||0)*z.r,z.y-22+Math.sin(z.ang||0)*z.r*.5,'#cfe8ff',4,180,'spark');
+ if(ZT[z.k]&&(ZT[z.k].shield||(ZT[z.k].carn&&z.shB!==0&&!(z.dz>0)&&!z.rg))&&!expl&&ang!=null&&angDiff(ang+Math.PI,z.ang||0)<1.15){{const _m=.12;if(HS)dmg*=_m;else vf*=_m;}if(Math.random()<.5)sfx('clank',z.x,z.y);burst(z.x+Math.cos(z.ang||0)*z.r,z.y-16+Math.sin(z.ang||0)*z.r,'#ffe9a0',4,180,'spark');}
+ if(ZT[z.k]&&ZT[z.k].seg&&z.shB!==0&&!(z.dzT>0)&&!expl&&ang!=null&&angDiff(ang+Math.PI,z.ang||0)<1.2){z.shH=(z.shH||0)+dmg;{const _m=.1;if(HS)dmg*=_m;else vf*=_m;}z.blkT=.18;if(Math.random()<.5)sfx('clank',z.x,z.y);burst(z.x+Math.cos(z.ang||0)*z.r,z.y-22+Math.sin(z.ang||0)*z.r*.5,'#cfe8ff',4,180,'spark');
   if(z.shH>=(HARD?520:380)&&!MPC()){z.shB=0;sfx('wallbreak',z.x,z.y);shake=Math.min(10,shake+4);burst(z.x+Math.cos(z.ang||0)*z.r,z.y-22,'#cfe8ff',18,260,'chip');toast('🛡️ O escudo do Segurança partiu-se! Agora está furioso');}}
- if(ZT[z.k]&&ZT[z.k].front&&!expl&&ang!=null&&angDiff(ang+Math.PI,z.ang||0)<1.05){if(!(MPC()&&z.nid&&!MP.fx))dmg*=ZT[z.k].front;z.blkT=.18;if(Math.random()<.45)sfx('clank',z.x,z.y);burst(z.x+Math.cos(z.ang||0)*z.r*.8,z.y-26+Math.sin(z.ang||0)*z.r*.5,'#ffe9a0',4,180,'spark');}
- if(ZT[z.k]&&ZT[z.k].arm){if(!z.armB)dmg*=.6;if(z.dz>0)dmg*=1.5;}
- if(MPC()&&z.nid&&!MP.fx){z.hitT=.2;hitMark(z,z.hp-dmg<=0);zFlinch(z,dmg,ang,expl);blood(z.x,z.y,ang,6,expl);sfx('flesh',z.x,z.y);if(z.ar>0)burst(z.x,z.y-z.r,'#ffd27a',4,160,'spark');if(texts.length<(fxLo()?28:60))texts.push({x:z.x+mr(-8,8),y:z.y-z.r-6,t:String(Math.round(z.ar>0?dmg*(ap===2?1:ap?.8:zArmF(expl,mel)):dmg)),c:DTC[DTY||(expl?'fx':mel?'mel':'')]||'#ffffff',l:.6,sm:1,vy:-40});
+ if(ZT[z.k]&&ZT[z.k].front&&!expl&&ang!=null&&angDiff(ang+Math.PI,z.ang||0)<1.05){{const _m=ZT[z.k].front;if(HS)dmg*=_m;else vf*=_m;}z.blkT=.18;if(Math.random()<.45)sfx('clank',z.x,z.y);burst(z.x+Math.cos(z.ang||0)*z.r*.8,z.y-26+Math.sin(z.ang||0)*z.r*.5,'#ffe9a0',4,180,'spark');}
+ if(ZT[z.k]&&ZT[z.k].arm){const _m=(z.armB?1:.6)*(z.dz>0?1.5:1);if(HS)dmg*=_m;else vf*=_m;}
+ if(MPC()&&z.nid&&!MP.fx){z.hitT=.2;hitMark(z,z.hp-dmg*vf<=0);zFlinch(z,dmg,ang,expl);blood(z.x,z.y,ang,6,expl);sfx('flesh',z.x,z.y);if(z.ar>0)burst(z.x,z.y-z.r,'#ffd27a',4,160,'spark');if(texts.length<(fxLo()?28:60))texts.push({x:z.x+mr(-8,8),y:z.y-z.r-6,t:String(Math.round(dmg*vf*(z.ar>0?(ap===2?1:ap?.8:zArmF(expl,mel)):1))),c:DTC[DTY||(expl?'fx':mel?'mel':'')]||'#ffffff',l:.6,sm:1,vy:-40});
   mpSend('hit',{s:seed,n:z.nid,d:Math.round(dmg*10)/10,a:+(ang||0).toFixed(2),kb:kb||0,ex:expl?1:0,ml:mel?1:0,lg:lg||0,ap:ap||0});return;}
  if(!MP.fx){if(zArm(z)>0){z.ar-=ap===2?1e9:dmg;dmg*=ap===2?1:ap?.8:zArmF(expl,mel);burst(z.x,z.y-z.r,'#ffd27a',4,160,'spark');
   if(z.ar<=0){z.ar=0;burst(z.x,z.y-z.r,'#ffd27a',14,240,'spark');burst(z.x,z.y-z.r,'#333',6,120,'chip');sfx('clank',z.x,z.y);ftext(z.x,z.y-z.r-22,'Colete partido!','#ffd27a');}}
@@ -6366,7 +6367,7 @@ function runTarget(S,spd,dt){
 // ---------- update ----------
 function update(dt){
  if(hitStop>0){hitStop-=dt;dt*=.12;}
- time+=dt;if(RS)RS.dur+=dt;bleedTick(dt);updWeather(dt);ambTick(dt);ev2Tick(dt);const S=stats();P.maxhp=100+S.hp;
+ time+=dt;if(RS)RS.dur+=dt;bleedTick(dt);updWeather(dt);ambTick(dt);ev2Tick(dt);const S=stats();P.maxhp=100+S.hp;if(P.hp>P.maxhp)P.hp=P.maxhp;
  let mx=0,my=0;
  if(P.down&&updDown(dt))return;
  const act=state==='play'&&!P.down; // com inventário/mapa/baú abertos o mundo continua, mas o jogador não se mexe nem ataca
