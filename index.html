@@ -2843,7 +2843,7 @@ function vanOpen(i,ox,oy){const o=obj[i];if(!o||!o.hp)return;o.hp=0;o.vp=VANT;mm
  const n=HARD?mri(6,9):mri(3,5);for(let k=0;k<n;k++)dropGround(ox-70+mr(-14,14),oy+8+mr(-10,10),{id:'saco_ouro',q:1});
  ftext(ox,oy-60,'💰 Carrinha aberta!','#ffd25a');toast(`💰 ${n} Sacos de Dinheiro (${n*SACOV} moedas)! Só são teus se conseguires extrair`);}
 function sacoConv(){if(!PROF)return;let v=0;for(const arr of [PROF.inv,PROF.stash])if(arr)for(let k=0;k<arr.length;k++){const x=arr[k];if(x&&x.id==='saco_ouro'){v+=(x.q||1)*SACOV;arr[k]=null;}}
- if(!v)return;let left=v;while(left>0){const q=Math.min(999,left);left-=q;if(addTo(PROF.stash,{id:'moeda',q})&&addTo(PROF.inv,{id:'moeda',q}))break;}
+ if(!v)return;let left=v;while(left>0){const q=Math.min(999,left);left-=q;if(addToSI({id:'moeda',q}))break;}
  setTimeout(()=>{sfx('rare');toast(`💰 Sacos de Dinheiro trocados: +${v} moedas`);},400);saveGame();}
 function ordOpen(){ordSel=null;ordRender();$('ordP').classList.remove('hide');sfx('ui');}
 function ordBuy(id){const o=ORDERS.find(x=>x[0]===id);if(!o)return;const pr=o[1];
@@ -4318,7 +4318,7 @@ function hortaHarvest(){const lv=PROF.base.horta;if(!lv||!PROF.grow)return;PROF.
  setTimeout(()=>{toast('🌱 A horta tem comida para colher');renderHub();},700);}
 function harvCount(){return Array.isArray(PROF.harv)?PROF.harv.reduce((a,x)=>a+x.q,0):0;}
 function harvCollect(){if(!harvCount())return toast('🌱 Ainda não há nada para colher. Volta depois de uma incursão.');
- const got=[],left=[];for(const x of PROF.harv){const it={id:x.id,q:x.q};if(addTo(PROF.stash,it)&&addTo(PROF.inv,it))left.push(it);else got.push(x.q+' '+IT[x.id].n);}
+ const got=[],left=[];for(const x of PROF.harv){const it={id:x.id,q:x.q};if(addToSI(it))left.push(it);else got.push(x.q+' '+IT[x.id].n);}
  PROF.harv=left;sfx('pickup');sfx('rustle');toast(left.length?'📦 Armazém cheio: parte da colheita ficou na horta':'🌱 Colheste: '+got.join(', '));renderRoom();renderHub();if(baseOpen==='horta')renderBase();saveGame();}
 
 // ---------- animais, acampamentos, comerciantes, fogueiras ----------
@@ -5378,6 +5378,8 @@ function payCoins(arrs,q){let loose=0,notes=0;for(const a of arrs)for(const x of
  while(loose<q&&notes>0){let br=0;for(const a of arrs){const i=a.findIndex(x=>x&&x.id==='nota');if(i<0)continue;const x=a[i];x.q--;if(x.q<=0)a[i]=null;const j=a.findIndex(y=>y&&y.id==='moeda');if(j>=0)a[j].q+=NOTA;else if(x.q<=0)a[i]={id:'moeda',q:NOTA};else{const k=a.indexOf(null);if(k>=0)a[k]={id:'moeda',q:NOTA};else{x.q++;continue;}}loose+=NOTA;notes--;br=1;break;}if(!br)break;}
  for(const a of arrs)for(let i=0;i<a.length&&q>0;i++){const x=a[i];if(x&&x.id==='moeda'){const t=Math.min(q,x.q);x.q-=t;q-=t;if(x.q<=0)a[i]=null;}}
  for(const a of arrs)notaCompact(a);}
+// guarda no armazém e o que não couber vai para a mochila (sem duplicar o que já entrou no armazém); devolve o que sobrou
+function addToSI(it){const l=addTo(PROF.stash,it);if(!l)return 0;return addTo(PROF.inv,Object.assign({},it,{q:l}));}
 function addTo(arr,it){const l=addTo0(arr,it);if(it.id==='moeda')notaCompact(arr);return l;}
 function addTo0(arr,it){const d=IT[it.id];let q=it.q;
  if(arr===PROF.stash&&wStk(it)&&(it.q||1)===1){const k=wKey(it);let c=0;for(const x of arr)if(wStk(x)&&wKey(x)===k)c++;if(c%WSTK){arr.push(Object.assign({},it,{q:1}));return 0;}}
@@ -5429,16 +5431,19 @@ function modHTML(it,arrs){
     h+=n>=3?`<button class="fu" data-mf="1" style="border-color:${RAR[r+1]};color:${RAR[r+1]}">⬆ Fundir 3 → ${RARE[r+1]}</button>`:`<span class="fuh" style="margin:0">⬆ ${n}/3 ${IT[cur.id].n} ${RARE[r]} para fundir</span>`;}
    h+='</div>';}}
  return h;}
+// ao tirar ou trocar um mod de carregador/atualização de balas, as balas a mais voltam para a mochila (ou armazém)
+function magFix(it){if(!it||!IT[it.id]||!IT[it.id].w||!(it.mag>0))return;const c=magCap(it);if(it.mag<=c)return;const ex=it.mag-c,a=IT[it.id].w.a;it.mag=c;if(!a||!IT[a])return;
+ const left=addTo(state==='hub'||!inRaid()?PROF.stash:inv,{id:a,q:ex});if(left>0&&inRaid()&&P)dropGround(P.x,P.y,{id:a,q:left});else if(left>0)addTo(PROF.stash,{id:a,q:left});if(ex-left>0)toast(`🔸 ${ex} ${IT[a].n} voltaram para ${state==='hub'||!inRaid()?'o armazém':'a mochila'}`);}
 function modClick(el,it,arrs){
  const ds=el.dataset;
  if(ds.ms){modPick=modPick===ds.ms?null:ds.ms;sfx('ui');return true;}
  if(ds.mp&&modPick){const [ai,xi]=ds.mp.split(':').map(Number),arr=arrs[ai],m=arr[xi];if(!m)return true;
   it.mods=it.mods||{};const old=it.mods[modPick];it.mods[modPick]={id:m.id,r:m.r||0};arr[xi]=old?{id:old.id,q:1,r:old.r}:null;
-  sfx('equip');toast(IT[m.id].n+' instalado');modPick=null;return true;}
+  sfx('equip');toast(IT[m.id].n+' instalado');modPick=null;magFix(it);return true;}
  if(ds.mf&&modPick&&state==='hub'&&it.mods&&it.mods[modPick]){const cur=it.mods[modPick],r=cur.r||0,m=modMates(cur.id,r,null,it,modPick).slice(0,2);if(r>=4||m.length<2)return true;
   for(const e of m)modTake(e);it.mods[modPick]={id:cur.id,r:r+1};sfx('build');sfx('rare');toast(`⬆️ ${IT[cur.id].n} ${RARE[r+1]}!`);saveGame();return true;}
  if(ds.mr&&modPick&&it.mods&&it.mods[modPick]){const old=it.mods[modPick],arr=arrs.find(a=>a.indexOf(null)>=0);
-  if(!arr){toast('Sem espaço para o mod');return true;}arr[arr.indexOf(null)]={id:old.id,q:1,r:old.r};delete it.mods[modPick];modPick=null;sfx('equip');return true;}
+  if(!arr){toast('Sem espaço para o mod');return true;}arr[arr.indexOf(null)]={id:old.id,q:1,r:old.r};delete it.mods[modPick];modPick=null;sfx('equip');magFix(it);return true;}
  return false;}
 function statsHTML(eq,live){
  const S=stats(eq),pc=v=>(v>0?'+':'')+Math.round(v*100)+'%',cl=(v,inv2)=>v===0?'':((inv2?v<0:v>0)?'g':'r');
@@ -5602,7 +5607,7 @@ function baseTabHTML(){const ups=baseUps();
   let pip='';for(let q=0;q<mx;q++)pip+=`<i class="${q<lv?'on':''}"></i>`;
   return`<div class="stC${up?' up':''}${lv>=mx?' mx':''}">${up?'<em class="rd">⬆ Pode melhorar</em>':lv>=mx?'<em class="mx">MÁX</em>':''}<span class="stI">${B.e}</span><b>${B.n}</b><span class="aprp">${pip}</span><small>${B.d[Math.min(lv,B.d.length-1)]}</small>${hv?`<button class="mini go" data-hcol="1">🧺 Colher ${harvCount()}</button>`:`<button class="mini${up?' go':''}" data-hb="${k}">${lv<mx?(up?'⬆ Melhorar':'Ver melhoria'):'Ver'}</button>`}</div>`;}).join('');
  return h+'</div>';}
-function modsBack(it){let lost=0;if(it&&it.mods)for(const k in it.mods){const md=it.mods[k];if(md&&IT[md.id]){const b={id:md.id,q:1,r:md.r||0};if(addTo(PROF.stash,b)&&addTo(PROF.inv,b))lost++;}}return lost;}
+function modsBack(it){let lost=0;if(it&&it.mods)for(const k in it.mods){const md=it.mods[k];if(md&&IT[md.id]){const b={id:md.id,q:1,r:md.r||0};if(addToSI(b))lost++;}}return lost;}
 // mods iguais (mesmo tipo e raridade) soltos ou instalados em qualquer arma do esconderijo; soltos primeiro
 function modMates(id,r,skipIt,skipW,skipK){const o=[];if(IT[id].fixo)return o;
  for(const arr of [PROF.stash,PROF.inv])arr.forEach((x,i)=>{if(x&&x!==skipIt&&x.id===id&&(x.r||0)===r)o.push({a:arr,i});});
@@ -5668,7 +5673,7 @@ function aprDo(id){const p=aprPlan(id);if(!p||p.max||!p.ok){sfx('ui');return;}
  const back=[];for(const m of p.mats){if(m.x.mods)for(const k in m.x.mods){const md=m.x.mods[k];if(md&&IT[md.id])back.push({id:md.id,q:1,r:md.r||0});}if(m.x.mag&&IT[m.x.id].w&&IT[m.x.id].w.a)back.push({id:IT[m.x.id].w.a,q:m.x.mag});m.arr[m.i]=null;}
  hubTake('moeda',p.cost);const t=p.t.x;t.up=(t.up|0)+1;if(IT[t.id].w){t.dur=Math.max(durOf(t),...p.mats.map(m=>durOf(m.x)));t.warned=0;}
  if(aprBag(t.id)||IT[t.id].s==='rig'){const cap=capEq(PROF.eq);while(PROF.inv.length<cap)PROF.inv.push(null);}
- let lost=0;for(const b of back)if(addTo(PROF.stash,b)&&addTo(PROF.inv,b))lost++;
+ let lost=0;for(const b of back)if(addToSI(b))lost++;
  aprFx=Date.now();hubSel=null;sfx('build');sfx('rare');toast(`⚒️ ${IT[t.id].n} +${t.up}!${back.length?' Mods/balas das cópias voltaram ao armazém.':''}${lost?' (alguns ficaram sem espaço)':''}`);renderHub();saveGame();
  setTimeout(()=>{if(hubTab==='apr'&&state==='hub')renderHub();},1450);}
 // ---------- fundir tudo: junta automaticamente 3 iguais (mesmo item e raridade) e sobe em cadeia ----------
@@ -5696,7 +5701,7 @@ function fuseAll(){const pl=fusePlan();let made=0,back=[];const out=[];
   lst.slice(fn).forEach(([arr,i,x])=>{if(x.mag&&IT[x.id].w)back.push({id:IT[x.id].w.a,q:x.mag});arr[i]=null;});}
  for(const k in fin){const [id,r]=k.split('|');const have=(pl.G[k]||[]).length,extra=Math.max(0,fin[k]-have);
   for(let j=0;j<extra;j++){const nw={id,q:1,r:+r};if(IT[id].w)nw.dur=100;out.push(nw);made++;}}
- let lost=0;for(const it of out.concat(back))if(addTo(PROF.stash,it)&&addTo(PROF.inv,it))lost++;
+ let lost=0;for(const it of out.concat(back))if(addToSI(it))lost++;
  hubSel=null;$('fuseP').classList.add('hide');sfx('build');sfx('rare');
  toast(`⬆️ ${made} ${made===1?'item melhorado':'itens melhorados'}!${lost?' (alguns ficaram sem espaço)':''}`);renderHub();saveGame();}
 function hubAction(a){
@@ -5710,7 +5715,7 @@ function hubAction(a){
  if(a==='fuse'){const r=it.r||0,m=fuseMates(it).slice(0,2);if(r>=4||m.length<2||hubSel.w==='e')return;
   const back=[];for(const [arr,i,x] of m){if(x.mods)for(const k in x.mods){const md=x.mods[k];if(md&&IT[md.id])back.push({id:md.id,q:1,r:md.r||0});}if(x.mag&&IT[x.id].w)back.push({id:IT[x.id].w.a,q:x.mag});arr[i]=null;}
   const nw={id:it.id,q:1,r:r+1};if(it.mods)nw.mods=it.mods;if(it.mag)nw.mag=it.mag;if(it.up)nw.up=it.up;if(IT[it.id].w)nw.dur=100;
-  hubArr(hubSel.w)[hubSel.i]=nw;let lost=0;for(const b of back)if(addTo(PROF.stash,b)&&addTo(PROF.inv,b))lost++;
+  hubArr(hubSel.w)[hubSel.i]=nw;let lost=0;for(const b of back)if(addToSI(b))lost++;
   sfx('build');sfx('rare');toast(`⬆️ ${IT[it.id].n} ${RARE[r+1]}!${back.length?' Os mods/balas das outras voltaram ao armazém.':''}${lost?' (alguns ficaram sem espaço)':''}`);return;}
  if(a!=='trash')hubTrash=false;
  if(a==='trash'){if(!hubTrash){hubTrash=true;return;}hubTrash=false;
@@ -5730,7 +5735,7 @@ function hubAction(a){
   const k=a==='e1'?'arma1':a==='e2'?'arma2':IT[it.id].s,old=PROF.eq[k];
   arr[idx]=null;PROF.eq[k]=it;
   if(isBag(k)&&!hubSetBag()){PROF.eq[k]=old;arr[idx]=it;hubSetBag();return;}
-  if(old){if(arr[idx]===null&&idx<arr.length)arr[idx]=old;else if(addTo(PROF.stash,old)&&addTo(PROF.inv,old))toast('Sem espaço para '+IT[old.id].n);}
+  if(old){if(arr[idx]===null&&idx<arr.length)arr[idx]=old;else if(addToSI(old))toast('Sem espaço para '+IT[old.id].n);}
   hubSel={w:'e',k};sfx('equip');}
 }
 const ORD={coin:-1,arma:0,capacete:1,armadura:2,fones:3,mochila:4,rig:4.5,mod:5,use:6,rep:7,place:8,ammo:9};
