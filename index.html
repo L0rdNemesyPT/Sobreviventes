@@ -510,7 +510,7 @@ h1{font:800 clamp(30px,8vw,44px)/1.05 Inter,sans-serif;letter-spacing:-.03em;mar
 <script>
 {
 'use strict';
-const TS=48,W=240,H=240,WS=W/160;
+const TS=48;let W=240,H=240,WS=W/160;
 const T={GRASS:0,WATER:1,ROAD:2,FLOOR:3,WALL:4,DIRT:5,SAND:6,WIN:7,WINB:8,GDOOR:9,CONC:10,POOL:11,PATIO:12,SIDE:13,ROCK:14,CAVE:15,MPLAT:16,RAIL:17};
 const isWallT=t=>t===4||t===7||t===8||t===9;
 const hsh=(i,k)=>{const x=Math.sin(i*12.9898+k*78.233)*43758.5453;return x-Math.floor(x);};
@@ -878,7 +878,10 @@ const BLD={
  tfogo:{n:'Armadilha fogo',e:'🔥',c:{m:7,s:4},hp:300,sh:1},
  holofote:{n:'Holofote',e:'💡',c:{m:5,w:3},hp:160,sh:1}
 };
-const TOWN_N=['Porto Morto','Vale Escuro','Pedra Negra','Serra Rubra','Lisboa Cinza'],VIL_N=['Aldeia do Ermo','Vila Seca','Fonte Fria','Monte Velho','Casal das Cinzas','Ribeira Muda','Quinta do Corvo','Lagoa Turva','Barranco Frio','Souto Velho','Portela dos Mortos','Azenha Calada'];
+const TOWN_N=['Porto Morto','Vale Escuro','Pedra Negra','Serra Rubra','Lisboa Cinza','Cova Funda','Alto da Forca','Ponte Quebrada'],VIL_N=['Aldeia do Ermo','Vila Seca','Fonte Fria','Monte Velho','Casal das Cinzas','Ribeira Muda','Quinta do Corvo','Lagoa Turva','Barranco Frio','Souto Velho','Portela dos Mortos','Azenha Calada','Moinho Partido','Eira Velha','Silveira','Poço Seco','Malhada Fria','Vale da Cruz','Casais do Sal','Outeiro Negro'];
+// 🌲 zonas selvagens (só no mapa grande da Extração): floresta densa e um lago grande, pouco loot, muita caça e pesca
+const WILD_N=['Mata Funda','Bosque dos Uivos','Lagoa Negra','Pinhal Perdido','Brejo Velho'];let WILD=[],WILDM=null,curWild=-1;
+function wildAt(x,y){if(!WILDM)return -1;const tx=x/TS|0,ty=y/TS|0;if(tx<0||ty<0||tx>=W||ty>=H)return -1;return WILDM[ty*W+tx]-1;}
 
 // ---------- estado ----------
 let pvT=null;// variante do passeio (por cidade)
@@ -910,7 +913,7 @@ function applyBiome(){if(!ATF0)ATF0=Object.assign({},ATJ.f);const m=BMAP[BIO]||{
 // ---------- subterrâneo: grutas e metro ----------
 // Fica numa faixa por baixo do mapa (linhas UGY…HT): o jogo trata tudo como sítios do mesmo mundo,
 // por isso zombies, loot, gravar e multijogador funcionam sem nada de especial. Entra-se por bocas de gruta e escadas do metro.
-const UGY=H+26,UGH=46,HT=UGY+UGH+2;
+let UGY=H+26;const UGH=46;let HT=UGY+UGH+2;
 let UGL=[],UGR=[],ugLights=[],mmU=null,ugFade=0;
 const inUGy=y=>y>=UGY*TS,inUG=()=>!!(P&&P.y>=UGY*TS);
 function hasLamp(){return true;} // a lanterna do jogador já ilumina o subterrâneo (o item Lanterna foi retirado)
@@ -928,7 +931,7 @@ function genUG(seed){
  const spots=(rm,wall)=>{const L=[];for(let y=rm.y0;y<=rm.y1;y++)for(let x=rm.x0;x<=rm.x1;x++)if(free(x,y)&&(!wall||byWall(x,y)))L.push([x,y]);return L;};
  const pick=L=>L.length?L.splice(Math.floor(R()*L.length),1)[0]:null;
  // --- grutas (2) ---
- for(const [rx0,rx1] of [[2,57],[62,117]]){const ry0=UGY+1,ry1=UGY+UGH-2,reg={k:'cave',x0:rx0,x1:rx1,y0:ry0,y1:ry1,pop:-1e9,n:0};
+ for(const [rx0,rx1] of W>=300?[[2,57],[62,117],[242,W-3]]:[[2,57],[62,117]]){const ry0=UGY+1,ry1=UGY+UGH-2,reg={k:'cave',x0:rx0,x1:rx1,y0:ry0,y1:ry1,pop:-1e9,n:0};
   const rooms=[{x0:rx0+3,y0:ry0+3,x1:rx0+12,y1:ry0+10}];
   for(let t=0;t<300&&rooms.length<5;t++){const w=ri(8,13),h=ri(7,10),x0=ri(rx0+3,rx1-3-w),y0=ri(ry0+3,ry1-3-h),r={x0,y0,x1:x0+w,y1:y0+h};
    if(rooms.some(o=>r.x0<o.x1+4&&r.x1>o.x0-4&&r.y0<o.y1+4&&r.y1>o.y0-4))continue;rooms.push(r);}
@@ -1058,6 +1061,13 @@ function fixHouses(){const wallT=t=>t===T.WALL||t===T.WIN||t===T.WINB||t===T.GDO
      let near=0;for(const [bx,by] of [[1,0],[-1,0],[0,1],[0,-1]])if(seen.has(j+bx+by*W)){near=1;break;}if(near){rmObjAt(j);ch=1;nc++;break;}}}
    if(!ch)break;}}
  return[nd,nc];}
+// só ficam as extrações a que se chega a pé (nada de pontos fechados por água, colinas ou construções); no mapa grande ficam 8
+function extReach(){const s0=setts.find(s=>s.k===2)||setts[0];if(!s0)return;let st=-1;
+ for(let r=0;r<12&&st<0;r++)for(let y=s0.cy-r;y<=s0.cy+r&&st<0;y++)for(let x=s0.cx-r;x<=s0.cx+r;x++){if(x<1||y<1||x>=W-1||y>=H-1)continue;if(!solidAt(x,y,false)){st=y*W+x;break;}}
+ if(st<0)return;const seen=new Uint8Array(W*H),q=[st];seen[st]=1;
+ while(q.length){const i=q.pop(),x=i%W,y=i/W|0;for(const j of [i+1,i-1,i+W,i-W]){const nx=j%W,ny=j/W|0;if(nx<1||ny<1||nx>=W-1||ny>=H-1||seen[j]||solidAt(nx,ny,false))continue;seen[j]=1;q.push(j);}}
+ const ok=e=>{for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(seen[(e.ty+dy)*W+e.tx+dx])return true;return false;};
+ const good=exts.filter(ok);exts=(good.length>=3?good:exts).slice(0,W>=300?8:5);}
 function gen(seed){
  {const br=mulberry(seed^0xb10e5)();const bw=mulberry(seed^0x3a57e)();BIO=(typeof window!=='undefined'&&window.__BIO)||(br<.6?(bw<.27?'w':'n'):br<.8?'s':'d');
    ZMAP=ZS===1?((typeof window!=='undefined'&&window.__ZMAP)||['cid','doc','aer'][Math.floor(mulberry(seed^0x7a11c3)()*3)]):ZS===2?((typeof window!=='undefined'&&window.__ZMAP)||['cid','pri','fav'][Math.floor(mulberry(seed^0x5e11a7)()*3)]):'cid';if(ZMAP==='aer')BIO='d';else if(ZMAP==='doc'&&BIO==='d')BIO='n';applyBiome();}
@@ -1068,14 +1078,25 @@ function gen(seed){
   forest[i]=nA(x/W*8*WS,y/H*8*WS)*.65+nB(x/W*25*WS,y/H*25*WS)*.35;
   const l=nL(x/W*12*WS,y/H*12*WS);tiles[i]=BIO==='d'?(l>.87?T.WATER:l>.845?T.SAND:T.GRASS):(l>.79?T.WATER:l>.755?T.SAND:T.GRASS);}
  if(ZS){ZL=ZS===3?shLayout(seed):zsLayout(seed);for(let i=0;i<W*H;i++)if(tiles[i]===T.WATER||tiles[i]===T.SAND)tiles[i]=T.GRASS;}
- // assentamentos
- const want=ZS?[]:[[38,2],[38,2],[38,2],[38,2],[38,2],[18,1],[18,1],[18,1],[18,1],[18,1],[18,1],[18,1],[18,1],[18,1],[18,1],[18,1],[18,1]];
+ // 🌲 zonas selvagens (mapa grande): floresta mais densa + um lago grande, longe das bordas
+ WILD=[];WILDM=null;curWild=-1;
+ if(!ZS&&W>=300){WILDM=new Uint8Array(W*H);const WR2=mulberry(seed^0x5a11d),wn=WILD_N.slice();
+  for(let k=0;k<3;k++)for(let t=0;t<200;t++){const r=Math.round(18+WR2()*6),x=Math.round(r+12+WR2()*(W-2*r-24)),y=Math.round(r+12+WR2()*(H-2*r-24));
+   if(WILD.some(w=>Math.hypot(w.x-x,w.y-y)<w.r+r+26))continue;
+   const n=wn.splice(Math.floor(WR2()*wn.length),1)[0];const lx=x+Math.round((WR2()-.5)*r*.6),ly=y+Math.round((WR2()-.5)*r*.6),lr=6+WR2()*3.5;WILD.push({x,y,r,n,lx,ly,lr});
+   for(let yy=y-r;yy<=y+r;yy++)for(let xx=x-r;xx<=x+r;xx++){const i=yy*W+xx,d=Math.hypot(xx-x,yy-y);if(d>r)continue;WILDM[i]=WILD.length;
+    forest[i]=Math.max(forest[i],.6+.2*(1-d/r));
+    const dl=Math.hypot(xx-lx,(yy-ly)*1.2)+nL(xx/W*24,yy/H*24)*6-3;if(dl<lr)tiles[i]=T.WATER;else if(dl<lr+1.4)tiles[i]=T.SAND;else if(tiles[i]===T.WATER&&d>r-3)tiles[i]=T.GRASS;}
+   break;}}
+ // assentamentos (o mapa grande tem mais cidades e aldeias)
+ const want=ZS?[]:W>=300?[...Array(8).fill([38,2]),...Array(19).fill([18,1])]:[[38,2],[38,2],[38,2],[38,2],[38,2],[18,1],[18,1],[18,1],[18,1],[18,1],[18,1],[18,1],[18,1],[18,1],[18,1],[18,1],[18,1]];
  let tn=0,vn=0;
  for(const [sz,k] of want){
-  for(let tries=0;tries<200;tries++){
+  for(let tries=0;tries<300;tries++){
    const x=ri(4,W-sz-4),y=ri(4,H-sz-4);
    if(setts.some(s=>x<s.x+s.w+10&&x+sz+10>s.x&&y<s.y+s.h+10&&y+sz+10>s.y))continue;
-   setts.push({x,y,w:sz,h:sz,k,n:k===2?TOWN_N[tn++]:VIL_N[vn++],cx:x+sz/2|0,cy:y+sz/2|0});break;
+   if(WILD.some(w=>Math.hypot(x+sz/2-w.x,y+sz/2-w.y)<w.r+sz*.7+3))continue;
+   setts.push({x,y,w:sz,h:sz,k,n:k===2?(TOWN_N[tn++]||'Cidade '+tn):(VIL_N[vn++]||'Aldeia '+vn),cx:x+sz/2|0,cy:y+sz/2|0});break;
   }
  }
  if(ZS){for(const q of ZL.setts)setts.push(q);for(const i of ZL.road){tiles[i]=T.ROAD;obj[i]=null;}}
@@ -1091,8 +1112,8 @@ function gen(seed){
   if(s.k===2)city(s);else village(s);
  }
  // zonas de extração
- exts=[];const exn=ZS?[]:['Heliponto','Posto Militar','Estação de Rádio','Cais Velho','Torre de Vigia','Túnel Sul','Ponte Norte','Pista Velha'];
- for(let k=0;k<(ZS?0:7);k++)for(let tries=0;tries<400;tries++){
+ exts=[];const exn=ZS?[]:['Heliponto','Posto Militar','Estação de Rádio','Cais Velho','Torre de Vigia','Túnel Sul','Ponte Norte','Pista Velha','Farol','Barragem','Mina Velha','Quinta Grande','Antena Norte'];
+ for(let k=0;k<(ZS?0:W>=300?12:7);k++)for(let tries=0;tries<400;tries++){
   const x=ri(8,W-9),y=ri(8,H-9);
   if(exts.some(e=>Math.hypot(e.tx-x,e.ty-y)<55))continue;
   if(setts.some(s=>x>=s.x-3&&x<s.x+s.w+3&&y>=s.y-3&&y<s.y+s.h+3))continue;
@@ -1103,6 +1124,7 @@ function gen(seed){
  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;
   if(tiles[i]!==T.GRASS||obj[i]||zone[i])continue;
   const f=forest[i],r=R();
+  if(WILDM&&WILDM[i]){if(r<(BIO==='d'?.2:.47))obj[i]={t:'tree',hp:8};else if(r<.52)obj[i]={t:'rock',hp:10};continue;}
   if(f>.56?r<(BIO==='d'?.12:ZS?.16:.42):r<.025)obj[i]={t:'tree',hp:8};
   else if(r<.04)obj[i]={t:'rock',hp:10};
   else if(r<.0415)obj[i]={t:'crate',hp:30};
@@ -1124,8 +1146,8 @@ function gen(seed){
   for(let i=W;i<W*H-W;i++)if(tiles[i]===T.DIRT&&!zone[i]&&!obj[i]&&FR()<.004)obj[i]={t:'bag',hp:15};
  }
  if(ZS){camps=[];npcs=[];mil=null;milBul=[];pois=[];poles=[];jams=[];BC=null;UGL=[];UGR=[];ugLights=[];if(ZS===3)shBuild();else zsBuild();}
- else{genCamps();exts=exts.slice(0,5);genMil();genPOI();genBC(seed);genSites(seed);}
- genDeco(forest);if(!ZS)genSitesPost();genHills(seed);genPosto(seed);genEsc(seed);if(POSTO)for(const [kk,L] of decoB)decoB.set(kk,L.filter(d=>!postoRect(d.x/TS|0,d.y/TS|0)&&!postoRect(d.x/TS|0,(d.y/TS|0)-2)));if(BC)for(const [kk,L] of decoB)decoB.set(kk,L.filter(d=>!bcIn(d.x,d.y)));if(ZS)for(const [kk,L] of decoB)decoB.set(kk,L.filter(d=>zsInBand(d.x/TS|0,d.y/TS|0)&&!(ZMAP==='doc'&&tiles[((d.y-2)/TS|0)*W+(d.x/TS|0)]===T.CONC)));if(ZS){if(ZS===3)shPost();else zsPost();}if(!ZS)genUG(seed);chunks.clear();roofC.clear();
+ else{genCamps();exts=exts.slice(0,W>=300?12:5);genMil();genPOI();genBC(seed);genSites(seed);}
+ genDeco(forest);if(!ZS)genSitesPost();genHills(seed);genPosto(seed);genEsc(seed);if(!ZS)extReach();if(POSTO)for(const [kk,L] of decoB)decoB.set(kk,L.filter(d=>!postoRect(d.x/TS|0,d.y/TS|0)&&!postoRect(d.x/TS|0,(d.y/TS|0)-2)));if(BC)for(const [kk,L] of decoB)decoB.set(kk,L.filter(d=>!bcIn(d.x,d.y)));if(ZS)for(const [kk,L] of decoB)decoB.set(kk,L.filter(d=>zsInBand(d.x/TS|0,d.y/TS|0)&&!(ZMAP==='doc'&&tiles[((d.y-2)/TS|0)*W+(d.x/TS|0)]===T.CONC)));if(ZS){if(ZS===3)shPost();else zsPost();}if(!ZS)genUG(seed);chunks.clear();roofC.clear();
  fixHouses();xmGen();
  baseT=obj.map(o=>o?o.t:null);
  {const GR=mulberry(seed^0x13579bd);tgrass=new Uint8Array(W*HT);
@@ -1214,7 +1236,7 @@ function drawMini(S){
 function openMap(){if(state!=='play')return;if(inUG()){toast('🗺️ Aqui em baixo não há mapa: usa o mini-mapa');return;}state='map';$('fullmap').classList.remove('hide');
  const c=$('fm').getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(mm,0,0);
  c.fillStyle='#fff';c.fillRect(P.x/TS-2,P.y/TS-2,4,4);c.strokeStyle='#ff4';c.lineWidth=1;c.strokeRect(P.x/TS-4,P.y/TS-4,8,8);
- c.font='5px sans-serif';c.textAlign='center';c.fillStyle='#fff';for(const s of setts)c.fillText(s.n,s.cx,s.y-1);
+ c.font='5px sans-serif';c.textAlign='center';c.fillStyle='#fff';for(const s of setts)c.fillText(s.n,s.cx,s.y-1);c.fillStyle='#bfe8a0';for(const w of WILD)c.fillText('🌲 '+w.n,w.x,w.y-w.r*.55);c.fillStyle='#fff';
  for(const n of npcs){c.fillStyle='#ffd25a';c.fillRect(n.x/TS-1.5,n.y/TS-1.5,3,3);c.fillStyle='#ffe9a0';c.fillText('💬 '+n.n,n.x/TS,n.y/TS-4);}
  if(mil){c.strokeStyle='#b8e07a';c.lineWidth=1;c.beginPath();c.arc(mil.tx,mil.ty,mil.R+1,0,7);c.stroke();c.fillStyle='#d8f0a0';c.fillText('🎖️ Acampamento Militar',mil.tx,mil.ty-mil.R-3);}
  for(const e of exts){c.fillStyle='#4f4';c.beginPath();c.arc(e.tx,e.ty,3,0,7);c.fill();c.fillStyle='#bfb';c.fillText('🚁 '+e.n,e.tx,e.ty-5);}
@@ -1329,7 +1351,7 @@ function dropGround(x,y,it,nop,mine){const g={x:x+mr(-12,12),y:y+mr(-12,12),it,n
 let mpJoin=0;
 function newGame(sv){
  if(sv){ZS=sv.md===3?3:sv.md===2?2:sv.md?1:0;HERO=ZS===3&&sv.zss&&sv.zss.he?1:0;}
- seed=sv?sv.seed:(mpJoin||(Date.now()%1e9)|0);gen(seed);try{MP.rt=Date.now();}catch(e){}
+ setMap(MAPN(ZS));seed=sv?sv.seed:(mpJoin||(Date.now()%1e9)|0);gen(seed);try{MP.rt=Date.now();}catch(e){}
  base0=obj.map(o=>o?o.t+o.hp:'');
  const s=setts.find(s=>s.k===1)||setts[0]||{x:W/2|0,y:H/2|0,w:4,h:4,cx:W/2|0,cy:H/2|0};
  P={me:1,x:s.x*TS+TS*2,y:(s.cy-1)*TS+TS,r:15,hp:100,maxhp:100,fome:100,sede:100,ang:0,act:1,cd:0,swing:0,poison:0,hurt:0,flash:0,
@@ -1421,7 +1443,7 @@ async function deleteSave(){
 function normSave(sv){ // converte gravações antigas (só mundo) para perfil + missão
  if(!sv)return null;
  if(sv.v===2&&sv.prof){try{ammoMig(sv.prof,sv.raid&&sv.raid.inv,sv.raid&&sv.raid.P&&sv.raid.P.eq);}catch(e){}}
- if(sv.v===2){const r=sv.raid;if(r&&((r.mw||160)!==W||(r.mv||1)!==MAPV||(r.md&&(r.zv||1)!==ZSV))){const p=sv.prof;if(r.P&&r.P.eq)p.eq=r.P.eq;if(r.P&&Array.isArray(r.P.qs))p.qs=r.P.qs;p.inv=r.inv||p.inv;
+ if(sv.v===2){const r=sv.raid;if(r&&((r.mw||160)!==MAPN(r.md|0)||(r.mv||1)!==MAPV||(r.md&&(r.zv||1)!==ZSV))){const p=sv.prof;if(r.P&&r.P.eq)p.eq=r.P.eq;if(r.P&&Array.isArray(r.P.qs))p.qs=r.P.qs;p.inv=r.inv||p.inv;
    for(const b of r.baus||[])for(const it of b.items||[])if(it)addTo(p.stash||(p.stash=[]),it);sv.raid=null;sv.mapUp=1;}return sv;}
  const p=newProf();p.stash=new Array(STASH).fill(null);p.eq=emptyEq();return{v:2,at:sv.at,prof:p,raid:sv};}
 function showStart(searching){
@@ -1863,8 +1885,8 @@ function addDeco(s,x,y,ax,ay,fx,fy){const d={s,x,y,ax:ax==null?.5:ax,ay:ay==null
 const HLK={n:'nv',s:'sn',d:'dr',w:'wl'},HLIP={nv:.31,sn:.25,dr:.24,wl:.30};
 let HILLS=[],HOPS=[],ELV=null,HLM=null,hiTold=0;
 function genHills(seed){HILLS=[];HOPS=[];ELV=new Uint8Array(W*HT);HLM=new Uint8Array(W*HT);if(ZS)return;
- const R=mulberry(seed^0x6b1e55),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),want=ri(2,5),hb=HLK[BIO]||'nv';
- const nat=i=>{const t=tiles[i];if(t!==T.GRASS&&t!==T.SAND)return false;if(resv&&resv[i]||ELV[i])return false;const o=obj[i];return!o||o.t==='tree'||o.t==='rock'||o.t==='berry';};
+ const R=mulberry(seed^0x6b1e55),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),want=W>=300?ri(4,8):ri(2,5),hb=HLK[BIO]||'nv';
+ const nat=i=>{const t=tiles[i];if(t!==T.GRASS&&t!==T.SAND)return false;if(WILDM&&WILDM[i])return false;if(resv&&resv[i]||ELV[i])return false;const o=obj[i];return!o||o.t==='tree'||o.t==='rock'||o.t==='berry';};
  const near=(x0,y0,x1,y1,m)=>{for(const h of houses)if(h.x<=x1+m&&h.x+h.w>=x0-m&&h.y<=y1+m&&h.y+h.h>=y0-m)return true;
   for(const q of setts)if(q.x<=x1+m&&q.x+q.w>=x0-m&&q.y<=y1+m&&q.y+q.h>=y0-m)return true;
   for(const q of (typeof SITES!=='undefined'?SITES:[]))if(q.x0<=x1+m&&q.x0+q.w>=x0-m&&q.y0<=y1+m&&q.y0+q.h>=y0-m)return true;
@@ -4038,7 +4060,7 @@ function genPosto(sd){POSTO=null;if(ZS)return;const R=mulberry(sd^0x7051a0);if(R
  const okT=t=>t===T.GRASS||t===T.DIRT||t===T.SAND;
  for(let pass=0;pass<2&&!POSTO;pass++)for(let tries=0;tries<500;tries++){
   const ox=6+Math.floor(R()*(W-PW_-12)),oy=6+Math.floor(R()*(H-PH_-14));let bad=false;
-  for(let y=oy-2;y<oy+PH_+4&&!bad;y++)for(let x=ox-2;x<ox+PW_+2;x++){const i=y*W+x;if(!okT(tiles[i])||zone[i]||(ELV&&ELV[i])){bad=true;break;}}
+  for(let y=oy-2;y<oy+PH_+4&&!bad;y++)for(let x=ox-2;x<ox+PW_+2;x++){const i=y*W+x;if(!okT(tiles[i])||zone[i]||(ELV&&ELV[i])||(WILDM&&WILDM[i])){bad=true;break;}}
   if(bad)continue;const cxT=ox+PW_/2,cyT=oy+PH_/2;
   if(exts.some(e=>Math.hypot(e.tx-cxT,e.ty-cyT)<22)||camps.some(c=>Math.hypot(c.tx-cxT,c.ty-cyT)<16)||setts.some(s=>cxT>=s.x-10&&cxT<s.x+s.w+10&&cyT>=s.y-10&&cyT<s.y+s.h+10))continue;
   if(BC&&bcIn(cxT*TS,cyT*TS))continue;if(inMil(cxT*TS,cyT*TS,12))continue;
@@ -4345,11 +4367,11 @@ const RV={tx0:0,tx1:0,ty0:0,ty1:0,camx:0,camy:0,k:1};
 let animals=[],npcs=[],camps=[],casings=[],fireVis=[],trNpc=null;
 function genCamps(){
  const CR=mulberry(seed^0x2468ace);camps=[];npcs=[];
- for(let k=0;k<14;k++)for(let tries=0;tries<300;tries++){
+ for(let k=0;k<Math.round(14*W*H/57600);k++)for(let tries=0;tries<300;tries++){
   const x=8+Math.floor(CR()*(W-16)),y=8+Math.floor(CR()*(H-16));
   if(setts.some(s=>x>=s.x-5&&x<s.x+s.w+5&&y>=s.y-5&&y<s.y+s.h+5))continue;
   if(exts.some(e=>Math.hypot(e.tx-x,e.ty-y)<18)||camps.some(c=>Math.hypot(c.tx-x,c.ty-y)<30))continue;
-  let bad=false;for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const t=tiles[(y+dy)*W+x+dx];if(t===T.WATER||t===T.ROAD||t===T.FLOOR||isWallT(t))bad=true;}if(bad)continue;
+  let bad=false;for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const t=tiles[(y+dy)*W+x+dx];if(t===T.WATER||t===T.ROAD||t===T.FLOOR||isWallT(t)||(WILDM&&WILDM[(y+dy)*W+x+dx]))bad=true;}if(bad)continue;
   for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){if(dx*dx+dy*dy>12)continue;const i=(y+dy)*W+x+dx;obj[i]=null;if(dx*dx+dy*dy<=5)tiles[i]=T.DIRT;}
   const c={tx:x,ty:y,x:x*TS+24,y:y*TS+24};obj[y*W+x]={t:'fogueira',hp:150,max:150};
   const tents=[[-2,-2],[2,-2],[-2,2]],nt=1+Math.floor(CR()*2);
@@ -4372,7 +4394,7 @@ function genAna(){let best=null,bd=1e9;for(const n of npcs){const tx=n.x/TS|0,ty
  best.offers.unshift({give:[['moeda',45]],get:{id:'cana',q:1},s:2},{give:[['moeda',8]],get:{id:'isco',q:5},s:4},{give:[['carpa',3]],get:{id:'moeda',q:9},s:3});}
 const ATK=['coelho','veado','javali'];
 function spawnA(){
- if(MPC()||animals.length>=9+3*mpPeersHere().length||inUG())return;const C=mpSpawnCenter(),a=Math.random()*6.28,d=mr(650,1100),x=C.x+Math.cos(a)*d,y=C.y+Math.sin(a)*d,tx=x/TS|0,ty=y/TS|0;
+ const inW=P&&wildAt(P.x,P.y)>=0;if(MPC()||animals.length>=(inW?16:9)+3*mpPeersHere().length||inUG())return;const C=mpSpawnCenter(),a=Math.random()*6.28,d=inW?mr(520,900):mr(650,1100),x=C.x+Math.cos(a)*d,y=C.y+Math.sin(a)*d,tx=x/TS|0,ty=y/TS|0;
  if(tx<1||ty<1||tx>=W-1||ty>=H-1)return;const i=ty*W+tx;if(tiles[i]!==T.GRASS||zone[i]||obj[i])return;
  const r=Math.random()*100,k=r<45?'coelho':r<80?'veado':'javali',at=AT[k],n=k==='coelho'?mri(1,2):1;
  for(let j=0;j<n;j++)animals.push({k,x:x+j*20,y,r:at.r,hp:at.hp,max:at.hp,ang:Math.random()*6,wt:0,wx:0,wy:0,flee:0,angry:0,cd:0,hitT:0,isA:1,aid:1+Math.floor(Math.random()*2e9)});}
@@ -6200,7 +6222,10 @@ $('again').onclick=()=>enterHub();$('toHub').onclick=()=>enterHub();
 
 // ---------- caminhos e alvos ----------
 const DX=[1,-1,0,0,1,1,-1,-1],DY=[0,0,1,-1,1,-1,1,-1];
-const PF={g:new Float32Array(W*HT),from:new Int32Array(W*HT),seen:new Uint32Array(W*HT),st:0};
+let PF={g:new Float32Array(W*HT),from:new Int32Array(W*HT),seen:new Uint32Array(W*HT),st:0};
+// 🗺️ tamanho do mapa por modo: a Extração é maior (320×320); os outros modos mantêm 240×240
+const MAPN=m=>m?240:320;
+function setMap(n){if(W===n)return;W=H=n;WS=W/160;UGY=H+26;HT=UGY+UGH+2;PF={g:new Float32Array(W*HT),from:new Int32Array(W*HT),seen:new Uint32Array(W*HT),st:0};}
 function findPath(sx,sy,goal,hx,hy){
  if(goal(sx,sy))return[];
  const st=++PF.st,g=PF.g,from=PF.from,seen=PF.seen,heap=[];
@@ -6543,7 +6568,7 @@ function update(dt){
    obj[r.i]=r.t==='tree'?{t:'tree',hp:8}:r.t==='rock'?{t:'rock',hp:10}:r.t==='barrel'?{t:'barrel',hp:20}:{t:r.t,hp:cd.hp};mmSet(r.i);r.done=1;}
   regrow=regrow.filter(r=>!r.done);
   const tx=P.x/TS|0,ty=P.y/TS|0;let si=-1;setts.forEach((s,i)=>{if(tx>=s.x&&tx<s.x+s.w&&ty>=s.y&&ty<s.y+s.h)si=i;});
-  if(si!==curSett){if(si>=0)toast((setts[si].k===2?'🏙️ ':'🏘️ ')+setts[si].n);curSett=si;}
+  if(si!==curSett){if(si>=0)toast((setts[si].k===2?'🏙️ ':'🏘️ ')+setts[si].n);curSett=si;}{const wi=wildAt(P.x,P.y);if(wi!==curWild){if(wi>=0&&WILD[wi])toast('🌲 '+WILD[wi].n+': pouco para saquear, mas há muita caça e peixe no lago');curWild=wi;}}
  }
  // extração
  {const ex=!P.down&&exts.find(e=>Math.hypot(e.x-P.x,e.y-P.y)<EXR);
@@ -7225,7 +7250,7 @@ function genBC(seed){BC=null;const R=mulberry(seed^0x0badc0de);const force=typeo
   if(setts.some(s=>x>=s.x-S-6&&x<s.x+s.w+S+6&&y>=s.y-S-6&&y<s.y+s.h+S+6))continue;
   if(exts.some(e=>Math.hypot(e.tx-x,e.ty-y)<S+26)||camps.some(c=>Math.hypot(c.tx-x,c.ty-y)<S+16)||(mil&&Math.hypot(mil.tx-x,mil.ty-y)<S+mil.R+20))continue;
   if(pois.some(p=>Math.hypot(p.tx-x,p.ty-y)<S+14))continue;
-  let bad=false;for(let dy=-S-2;dy<=S+2&&!bad;dy++)for(let dx=-S-2;dx<=S+2;dx++){const i=(y+dy)*W+x+dx,t=tiles[i];if(t===T.WATER||t===T.ROAD||t===T.FLOOR||t===T.SIDE||isWallT(t)||zone[i]){bad=true;break;}}if(bad)continue;
+  let bad=false;for(let dy=-S-2;dy<=S+2&&!bad;dy++)for(let dx=-S-2;dx<=S+2;dx++){const i=(y+dy)*W+x+dx,t=tiles[i];if(t===T.WATER||t===T.ROAD||t===T.FLOOR||t===T.SIDE||isWallT(t)||zone[i]||(WILDM&&WILDM[i])){bad=true;break;}}if(bad)continue;
   // limpar, chão de terra
   for(let dy=-S-2;dy<=S+2;dy++)for(let dx=-S-2;dx<=S+2;dx++){const i=(y+dy)*W+x+dx;obj[i]=null;if(Math.abs(dx)<=S&&Math.abs(dy)<=S)tiles[i]=T.DIRT;}
   // paliçada (quadrado) com portão de 2 tiles a sul
@@ -7258,7 +7283,7 @@ function genMil(){
   const x=R+8+Math.floor(MR()*(W-2*R-16)),y=R+8+Math.floor(MR()*(H-2*R-16));
   if(setts.some(s=>x>=s.x-R-4&&x<s.x+s.w+R+4&&y>=s.y-R-4&&y<s.y+s.h+R+4))continue;
   if(exts.some(e=>Math.hypot(e.tx-x,e.ty-y)<R+22)||camps.some(c=>Math.hypot(c.tx-x,c.ty-y)<R+14))continue;
-  let bad=false;for(let dy=-R-1;dy<=R+1&&!bad;dy++)for(let dx=-R-1;dx<=R+1;dx++){const t=tiles[(y+dy)*W+x+dx];if(t===T.WATER||t===T.ROAD||t===T.FLOOR||isWallT(t)){bad=true;break;}}if(bad)continue;
+  let bad=false;for(let dy=-R-1;dy<=R+1&&!bad;dy++)for(let dx=-R-1;dx<=R+1;dx++){const t=tiles[(y+dy)*W+x+dx];if(t===T.WATER||t===T.ROAD||t===T.FLOOR||isWallT(t)||(WILDM&&WILDM[(y+dy)*W+x+dx])){bad=true;break;}}if(bad)continue;
   // limpar e pôr terra batida
   for(let dy=-R-2;dy<=R+2;dy++)for(let dx=-R-2;dx<=R+2;dx++){const d=Math.hypot(dx,dy);if(d>R+1.6)continue;const i=(y+dy)*W+x+dx;obj[i]=null;if(d<=R+.5)tiles[i]=T.DIRT;}
   // muro de sacos com duas entradas (este e oeste)
@@ -7446,7 +7471,7 @@ const POIK={hosp:{n:'Hospital',e:'🏥',w:12,h:9,roof:'#cfcfc6',sign:'s_hosp',z:
 // 🚜 Quinta (campo, fora da neve) e ☢️ Cratera Radioativa (só na wasteland): estruturas antes da decoração, decoração depois
 let SITES=[];
 function genSites(seed){SITES=[];const SR=mulberry(seed^0x2f6a71),ri=(a,b)=>a+Math.floor(SR()*(b-a+1));
- const okArea=(x0,y0,w,h)=>{if(x0<5||y0<5||x0+w+5>=W||y0+h+5>=H)return false;for(let y=y0-1;y<=y0+h;y++)for(let x=x0-1;x<=x0+w;x++){const i=y*W+x,t=tiles[i];if(!(t===T.GRASS||t===T.DIRT||t===T.SAND)||zone[i])return false;const o=obj[i];if(o&&o.t!=='tree'&&o.t!=='rock'&&o.t!=='berry')return false;}
+ const okArea=(x0,y0,w,h)=>{if(x0<5||y0<5||x0+w+5>=W||y0+h+5>=H)return false;for(let y=y0-1;y<=y0+h;y++)for(let x=x0-1;x<=x0+w;x++){const i=y*W+x,t=tiles[i];if(!(t===T.GRASS||t===T.DIRT||t===T.SAND)||zone[i]||(WILDM&&WILDM[i]))return false;const o=obj[i];if(o&&o.t!=='tree'&&o.t!=='rock'&&o.t!=='berry')return false;}
   const cx=x0+w/2,cy=y0+h/2;if(bcIn(cx*TS,cy*TS))return false;if(setts.some(q=>cx>q.x-16&&cx<q.x+q.w+16&&cy>q.y-16&&cy<q.y+q.h+16))return false;
   if(exts.some(e=>Math.hypot(e.tx-cx,e.ty-cy)<20)||camps.some(c=>Math.hypot(c.tx-cx,c.ty-cy)<18)||(mil&&Math.hypot(mil.tx-cx,mil.ty-cy)<mil.R+18)||pois.some(q=>Math.hypot(q.tx-cx,q.ty-cy)<34))return false;return true;};
  const own=new Set(),mark=(x0,y0,w,h)=>{for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){const i=y*W+x;obj[i]=null;}};
@@ -7456,7 +7481,7 @@ function genSites(seed){SITES=[];const SR=mulberry(seed^0x2f6a71),ri=(a,b)=>a+Ma
   const dx=x0+dxr,dy=y0+h-1;tiles[dy*W+dx]=T.FLOOR;const hs={door:[dx,dy],x:x0,y:y0,w,h,c:roof,wins:[],a:1,ch:false};
   for(let x=x0+2;x<x0+w-2;x+=3)for(const y of [y0,y0+h-1]){const i=y*W+x;if(tiles[i]===T.WALL&&Math.abs(x-dx)>1){tiles[i]=T.WIN;hs.wins.push(i);}}houses.push(hs);return hs;};
  // 🚜 Quinta (1, às vezes 2), fora da neve
- const nF=BIO==='s'?0:SR()<.35?2:1;
+ const nF=BIO==='s'?0:(SR()<.35?2:1)+(W>=300?1:0);
  for(let f=0;f<nF;f++){const FW=26,FH=18;for(let t=0;t<1500;t++){const x0=ri(6,W-FW-7),y0=ri(6,H-FH-7);if(!okArea(x0,y0,FW,FH))continue;
    mark(x0,y0,FW,FH);for(let y=y0;y<y0+FH;y++)for(let x=x0;x<x0+FW;x++)tiles[y*W+x]=y>=y0+13&&y<=y0+16&&x>=x0+2&&x<=x0+23?T.DIRT:T.GRASS;
    for(let x=x0;x<x0+FW;x++)for(const y of [y0,y0+FH-1]){if(y===y0+FH-1&&(x===x0+12||x===x0+13))continue;const i=y*W+x;obj[i]={t:'fence',st:'pick'};own.add(i);}
@@ -7489,13 +7514,14 @@ function genPOI(){const PR=mulberry(seed^0x3779b9e);pois=[];const ri=(a,b)=>a+Ma
  // cada local pode ou não aparecer neste mapa
  const kinds=[PR()<.7?'hosp':null,PR()<.65?'pol':null,PR()<.5?'bank':null,PR()<.8?'shop':null,PR()<.85?'gas':null,PR()<.35?'gas':null].filter(Boolean);
  if(!kinds.length)kinds.push(['hosp','pol','shop','gas'][Math.floor(PR()*4)]);
+ if(W>=300)for(const k of ['hosp','pol','bank','shop','gas'])if(PR()<.55)kinds.push(k);
  for(const k of kinds){const K=POIK[k],bw=K.w,bh=K.h,PW=k==='gas'?bw+6:bw,PH=4;let done=false;
   for(let t=0;t<1500&&!done;t++){
    // perto de uma cidade/vila (mais para o fim das tentativas aceita qualquer sítio perto de estrada)
    const s=setts.length&&t<1000?setts[ri(0,setts.length-1)]:null;
    const x0=s?ri(s.x-PW-8,s.x+s.w+8):ri(6,W-PW-8),y0=s?ri(s.y-bh-PH-8,s.y+s.h+8):ri(6,H-bh-PH-8);
    if(x0<4||y0<4||x0+PW+4>=W||y0+bh+PH+4>=H)continue;
-   let bad=false;for(let y=y0-1;y<=y0+bh+PH&&!bad;y++)for(let x=x0-1;x<=x0+PW;x++){const i=y*W+x,tt=tiles[i];if(tt!==T.GRASS&&tt!==T.DIRT||zone[i]&&k!=='gas'){bad=true;break;}const o=obj[i];if(o&&o.t!=='tree'&&o.t!=='rock'&&o.t!=='berry'){bad=true;break;}}
+   let bad=false;for(let y=y0-1;y<=y0+bh+PH&&!bad;y++)for(let x=x0-1;x<=x0+PW;x++){const i=y*W+x,tt=tiles[i];if(tt!==T.GRASS&&tt!==T.DIRT||(zone[i]&&k!=='gas')||(WILDM&&WILDM[i])){bad=true;break;}const o=obj[i];if(o&&o.t!=='tree'&&o.t!=='rock'&&o.t!=='berry'){bad=true;break;}}
    if(bad)continue;
    let road=false;for(let y=y0+bh;y<=y0+bh+PH+6&&!road;y++)for(let x=x0-2;x<=x0+PW+2;x++){const i=y*W+x;if(i>0&&i<W*H&&tiles[i]===T.ROAD){road=true;break;}}if(!road)continue;
    if(exts.some(e=>Math.hypot(e.tx-x0-PW/2,e.ty-y0-bh/2)<18)||camps.some(c=>Math.hypot(c.tx-x0,c.ty-y0)<16)||(mil&&Math.hypot(mil.tx-x0-PW/2,mil.ty-y0-bh/2)<mil.R+14)||pois.some(p=>Math.hypot(p.tx-x0,p.ty-y0)<30))continue;
