@@ -165,7 +165,7 @@ body.zsm .zsoff{display:none}
 .bcard{display:flex;align-items:center;gap:12px;background:var(--cell);border:1px solid var(--ln);border-radius:16px;padding:12px;margin-top:8px}.bcard .be{font-size:30px}.bcard div{flex:1;min-width:0}.bcard b{font-size:14px}.bcard small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
 .bcard .lv{display:flex;gap:3px;margin-top:6px}.bcard .lv i{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.12)}.bcard .lv i.on{background:#7fe07f}
 .acts button.p{background:#e8e8e8;color:#111;border-color:#e8e8e8}
-#grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
+#grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:6px} .dollc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.dollc .sl{font-size:20px}.dollc .sl em{font-size:8.5px}.dollc .sle{font-size:14px} #grid .sl,.bgrid .sl{font-size:22px} .bfoot{position:sticky;bottom:-16px;display:flex;gap:8px;margin:10px -16px -16px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:#1d1e21;box-shadow:0 -10px 24px rgba(0,0,0,.5);border-radius:16px 16px 0 0;z-index:2}.bfoot .bgo{margin-top:0;flex:1.6;font-size:15px;white-space:nowrap}.bfoot .mini{flex:1;min-height:50px;font-size:13px} .bmore{font-size:12px;color:var(--mut);text-align:center;margin:-2px 0 4px}
 .sl.dsrc{opacity:.3}.sl.dropT{outline:2px dashed #fff;outline-offset:-3px;background:rgba(255,255,255,.12)}.sl.dropX{outline:2px dashed #ff7a6a;outline-offset:-3px}
 #dragZ{position:fixed;left:8px;right:8px;top:max(8px,env(safe-area-inset-top));display:flex;gap:8px;z-index:59}#dragZ div{flex:1;min-height:64px;display:flex;align-items:center;justify-content:center;border-radius:16px;border:2px dashed rgba(255,255,255,.55);background:#1d1e21f0;font:700 14px Inter,sans-serif;color:#fff}#dragZ div.dropT{background:#2f6b3a;border-color:#8f8;outline:none}
 #dragG{position:fixed;left:0;top:0;pointer-events:none;z-index:60;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--cell);border:2px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:.95}
@@ -407,16 +407,16 @@ h1{font:800 clamp(30px,8vw,44px)/1.05 Inter,sans-serif;letter-spacing:-.03em;mar
   <div class="ph"><b>🎒 Mochila</b><span style="display:flex;gap:8px;align-items:center"><button class="mini" id="invSort">Arrumar</button><button class="xb" id="invX">✕</button></span></div>
   <div id="cap"></div>
   <div id="eq"></div>
-  <div id="petP"></div>
-  <div id="tot"></div>
-  <div class="qbrow" id="qbI"></div>
   <div class="tabs" id="tabI"></div>
   <div id="grid"></div>
   <div class="hint2" id="invTip">Toca num item para ver o que faz · toque duplo para usar ou equipar · carrega e arrasta para arrumar</div>
+  <div id="tot"></div>
+  <div id="petP"></div>
+  <div class="qbrow" id="qbI"></div>
   <div id="det" class="hide"></div>
 </div></div>
 
-<div id="bauP" class="ov hide"><div class="panel"><div class="ph"><b id="bauN"></b><button class="xb" id="bauX">✕</button></div><div class="bauh">Toca num item da mochila para o meter no baú (máx. 36). Toca num item do baú para o tirar.</div><div id="bauS" class="bgrid"></div><div class="bauh bauhr"><span>Mochila</span><button id="bauAll" class="mini go">⬆️ Pôr tudo no baú</button></div><div id="bauI" class="bgrid"></div><button id="bauGo" class="bgo">🎈 Enviar para o armazém</button></div></div>
+<div id="bauP" class="ov hide"><div class="panel"><div class="ph"><b id="bauN"></b><button class="xb" id="bauX">✕</button></div><div class="bauh" id="bauH">Toca num item da mochila para o meter no baú. Toca num item do baú para o tirar.</div><div id="bauS" class="bgrid"></div><div class="bmore" id="bauM"></div><div class="bauh">🎒 Mochila</div><div class="tabs" id="tabB"></div><div id="bauI" class="bgrid"></div><div class="bfoot"><button id="bauAll" class="mini go">⬆️ Pôr tudo</button><button id="bauGo" class="bgo">🎈 Enviar ao armazém</button></div></div></div>
 <div id="trade" class="ov hide"><div class="panel"><div class="ph"><b id="trN"></b><button class="xb" id="trX">✕</button></div><div id="trL"></div></div></div>
 <div id="fullmap" class="ov hide"><canvas id="fm" width="240" height="240"></canvas><div id="fmHint" style="position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 24px);text-align:center;font:600 13px Inter,sans-serif;color:#ddd;pointer-events:none"></div></div>
 
@@ -2273,7 +2273,7 @@ function drawDebris(t,x,y,i){
 let baus=[],bauCur=null,ebul=[],bandT=25,bandSeen=-999;
 function placeBau(){let x=P.x+Math.cos(P.ang)*40,y=P.y+Math.sin(P.ang)*40;if(solidAt(x/TS|0,y/TS|0,true)){x=P.x;y=P.y+12;}
  const b={x,y,items:new Array(BAUC).fill(null),up:-1};baus.push(b);sfx('build',x,y);burst(x,y,'#9f9',10,90);return b;}
-const BAUC=36;// espaços do baú de extração (era 12)
+const BAUC=60;// espaços do baú de extração (era 12, depois 36)
 function bauFits(its){const tmp=PROF.stash.map(x=>x&&Object.assign({},x));for(const it of its)if(addTo(tmp,Object.assign({},it)))return false;return true;}
 function stashFree(){return PROF.stash.filter(x=>!x).length;}
 function openBauC(i,x,y){openBau({x,y,items:new Array(BAUC).fill(null),up:-1,tile:i});}
@@ -2283,8 +2283,11 @@ function closeBau(){if(bauCur&&bauCur.tile!=null)bauReturn(bauCur); // baú cons
  $('bauP').classList.add('hide');state='play';bauCur=null;}
 function renderBau(){const b=bauCur,n=b.items.filter(Boolean).length;
  const fr=Math.max(0,stashFree()-n);$('bauN').innerHTML=`${ie('bau',24)} Baú de Extração · ${n}/${BAUC}<small style="display:block;font-size:11.5px;font-weight:700;color:${fr?'var(--mut)':'#ff8a7a'}">📦 Armazém: ${fr?'ainda cabem '+fr+' ite'+(fr>1?'ns':'m'):'cheio! Não cabe mais nada'}</small>`;
- $('bauS').innerHTML=b.items.map((it,i)=>slotHTML(it,'',`data-bs="${i}"`)).join('');
- $('bauI').innerHTML=inv.map((it,i)=>slotHTML(it,'',`data-bi="${i}"`,false,i>=BASE_INV)).join('');
+ let last=-1;b.items.forEach((x,i)=>{if(x)last=i;});const vis=Math.min(BAUC,Math.max(12,(Math.floor((last+1)/6)+1)*6)); // só as filas ocupadas e mais uma livre
+ $('bauS').innerHTML=b.items.slice(0,vis).map((it,i)=>slotHTML(it,'',`data-bs="${i}"`)).join('');
+ {const hid=BAUC-vis;$('bauM').textContent=hid>0?`+ ${hid} espaços livres no baú (${BAUC-n} ao todo)`:'';}
+ $('tabB').innerHTML=tabsHTML([inv]);
+ $('bauI').innerHTML=inv.map((it,i)=>slotHTML(it,'',`data-bi="${i}"`,false,i>=BASE_INV)).join('');applyF($('bauI'),inv);tabsShow('tabB');
  $('bauGo').disabled=!n;$('bauAll').disabled=!inv.some(Boolean)||n>=BAUC;}
 function bauAll(){const b=bauCur;if(!b)return;let n=0,why='';
  for(let i=0;i<inv.length;i++){const it=inv[i];if(!it)continue;const k=b.items.indexOf(null);if(k<0){why='o baú ficou cheio';break;}
@@ -5780,7 +5783,8 @@ let statsOpen=false,lastTap={k:null,t:0},hubTab='sala',invQ='',hubStV=[],hubStM=
 function wbHTML(it,k,attr,isSel){const d=it&&IT[it.id];let sub='vazio',bar='';
  if(d){const w=wOf(it),dd=durOf(it);sub=`${w.dmg}${w.pel?'×'+w.pel:''} dano · ${shotsPS(it,w)}/s`;if(d.w)bar=`<u style="width:${Math.max(4,dd*.9)}%;background:${durCol(dd)}"></u>`;}
  return`<div class="sl wb${isSel?' sel':''}" data-${attr}="${k}" style="${d?`border-color:${rc(it)}`:''}"><span class="wi">${d?(wCompIcon(it,44)||wIcon(it.id,40)||d.e):'<span style="opacity:.35">'+(k==='arma1'?'🔫':'🔪')+'</span>'}</span><span class="wt"><b>${d?d.n+(it.up?' <span class="upn">+'+it.up+'</span>':''):SLOTN[k]}</b><small>${d?sub:SLOTN[k]+' · vazio'}</small></span>${bar}${it&&it.mods&&Object.keys(it.mods).length?`<b class="mdn">🔧${Object.keys(it.mods).length}</b>`:''}</div>`;}
-function dollHTML(eq,attr,selK){const g=k=>slotHTML(eq[k],SLOTN[k],`data-${attr}="${k}"`,selK===k);
+function dollHTML(eq,attr,selK,compact){const g=k=>slotHTML(eq[k],SLOTN[k],`data-${attr}="${k}"`,selK===k);
+ if(compact)return`<div class="dollc">${['capacete','armadura','botas','fones','mochila','rig'].map(g).join('')}</div><div class="dw">${wbHTML(eq.arma1,'arma1',attr,selK==='arma1')}${wbHTML(eq.arma2,'arma2',attr,selK==='arma2')}</div>`;
  const kind=mySkin()||'pl0';
  return`<div class="doll"><div class="dcol l">${g('capacete')}${g('armadura')}${g('botas')}</div><div class="dc">${ATL.f['hp_'+kind]?sprSpan('hp_'+kind,160):sprSpan(kind+'_idle_0',160)}</div><div class="dcol">${g('mochila')}${g('rig')}${g('fones')}</div></div><div class="dw">${wbHTML(eq.arma1,'arma1',attr,selK==='arma1')}${wbHTML(eq.arma2,'arma2',attr,selK==='arma2')}</div>`;}
 function chipsHTML(eq,live){const S=stats(eq),pc=v=>(v>0?'+':'')+Math.round(v*100)+'%';
@@ -5843,9 +5847,9 @@ function applyF(el,arr,q){if(!el||!el.children||!el.insertAdjacentHTML)return;co
 if(document.addEventListener)document.addEventListener('click',e=>{const kb=e.target.closest&&e.target.closest('[data-kit]');if(kb&&state==='hub'){const v=kb.dataset.kit,k=+v[1];if(v[0]==='s'){if(kitsList()[k]&&!kb.dataset.ok){kb.dataset.ok=1;kb.textContent='Substituir?';setTimeout(()=>{delete kb.dataset.ok;},2500);return;}kitSave(k);}else kitApply(k);hubSel=null;renderHub();saveGame();}});
 if(document.addEventListener)document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-qbx]');if(x){const k=+x.dataset.qbx;if(qsArr()[k]){if(qsTake(k))sfx('ui');if(state==='hub')saveGame();}else toast('Toca num item de '+QBR[k].n.toLowerCase()+' e escolhe ⚡ Pôr na barra');if(state==='hub')renderHub();else if(state==='inv')renderInv();renderQB(true);return;}});
 if(document.addEventListener)document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cat]');if(!b)return;invF=b.dataset.cat;sfx('ui');
- if(state==='hub')renderHub();else if(state==='inv')renderInv();});
+ if(state==='hub')renderHub();else if(state==='inv')renderInv();else if(state==='bau')renderBau();});
 function renderInv(){
- $('eq').innerHTML=dollHTML(P.eq,'eq',sel&&sel.eq);
+ $('eq').innerHTML=dollHTML(P.eq,'eq',sel&&sel.eq,true);
  $('grid').innerHTML=inv.map((it,i)=>slotHTML(it,'',`data-i="${i}"`,sel&&sel.i===i,i>=BASE_INV)).join('');$('qbI').innerHTML=qbRowHTML([inv]);$('tabI').innerHTML=tabsHTML([inv]);tabsShow('tabI');petPanel();applyF($('grid'),inv);
  const used=inv.filter(Boolean).length;$('cap').innerHTML=capHTML(used,inv.length,P.eq.mochila?'':'sem mochila');
  $('tot').innerHTML=chipsHTML(P.eq,true);
