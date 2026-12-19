@@ -3289,6 +3289,7 @@ const CAIXAS={
   [20,()=>cxPick(d=>d.s==='capacete'||d.s==='armadura',3)],[15,()=>cxW(3)],[8,()=>cxPick(d=>d.s==='mochila',4)],[2,()=>({id:'deagle_rei',q:1,r:4,dur:100})]]},
  cx_inf:{t:[[25,()=>cxCoin(150,300)],[50,()=>cxW(4)],[15,()=>cxM(4)],[8,()=>({id:'mochila_abom',q:1,r:4})],[1,()=>({id:'rig_ret',q:1,r:4})],[2,()=>({id:cxOne(CXSP.map(id=>({id}))).id,q:1,r:4,dur:100})],[1,()=>({id:'dest',q:1,r:4,dur:100})],[1,()=>({id:'fornalha',q:1,r:4,dur:100})],[1,()=>({id:'trit',q:1,r:4,dur:100})],[1,()=>({id:'lanca_r',q:1,r:4,dur:100})],[1,()=>({id:'quim',q:1,r:4,dur:100})]]},
  cx_mut:{t:[[55,()=>cxW(4)],[20,()=>cxCoin(300,500)],[15,()=>({id:'mochila_abom',q:1,r:4})],[4,()=>({id:'rig_ret',q:1,r:4})],[10,()=>({id:cxOne(CXSP.map(id=>({id}))).id,q:1,r:4,dur:100})],[4,()=>({id:'jano',q:1,r:4,dur:100})],[3,()=>({id:'guil',q:1,r:4,dur:100})],[3,()=>({id:'presa',q:1,r:4,dur:100})],[3,()=>({id:'carn_scar',q:1,r:4,dur:100})],[3,()=>({id:'serra',q:1,r:4,dur:100})],[2,()=>({id:'fornalha',q:1,r:4,dur:100})],[2,()=>({id:'trit',q:1,r:4,dur:100})],[2,()=>({id:'lanca_r',q:1,r:4,dur:100})],[2,()=>({id:'quim',q:1,r:4,dur:100})]]}};
+const PETDUP={2:150,3:250}; // moedas por um pet repetido (raridade 2 / 3)
 CAIXAS.cx_pet={t:[[1,()=>({id:'pet_guard',q:1,r:2})],[1,()=>({id:'pet_raiv',q:1,r:3})],[1,()=>({id:'pet_corvo',q:1,r:2})]]};
 function atuPick(r){const L=Object.keys(IT).filter(id=>IT[id].mt==='atu'&&IT[id].r===r);return{id:L[Math.floor(Math.random()*L.length)],q:1,r};}
 CAIXAS.cx_atu={t:[[60,()=>atuPick(1)],[30,()=>atuPick(2)],[10,()=>atuPick(3)]]};
@@ -3302,7 +3303,12 @@ let cxAnim=null;
 function cxOpen(w,i,n){n=n||1;const L=w==='s'?PROF.stash:PROF.inv,box=L[i];if(!box||!CAIXAS[box.id])return;if((box.q||1)<n)n=1;
  if(stashFree()<n)return toast(n>1?`📦 O armazém está cheio: liberta ${n} espaços para abrir ${n} caixas`:'📦 O armazém está cheio: liberta 1 espaço para abrir a caixa');
  // as recompensas são sorteadas e guardadas já (fechar a app a meio não muda nada)
- const bid=box.id,wins=[];for(let k=0;k<n;k++)wins.push(cxRoll(bid));box.q=(box.q||1)-n;if(box.q<=0)L[i]=null;for(const g of wins)addTo(PROF.stash,Object.assign({},g));saveGame();
+ n=Math.min(5,n); // no máximo 5 de cada vez
+ const bid=box.id,wins=[];for(let k=0;k<n;k++)wins.push(cxRoll(bid));
+ // pets repetidos: se já tens esse pet (ativo, na mochila, no armazém ou noutra caixa desta vez), vira moedas
+ {const own=new Set();if(PROF.pet)own.add(PROF.pet.id);for(const x of [...PROF.stash,...PROF.inv])if(x&&IT[x.id]&&IT[x.id].s==='pet')own.add(x.id);const dup=[];
+  for(let k=0;k<wins.length;k++){const g=wins[k];if(!g||!IT[g.id]||IT[g.id].s!=='pet')continue;if(own.has(g.id)){const v=PETDUP[IT[g.id].r]||150;dup.push(IT[g.id].n+' (+'+v+')');wins[k]={id:'moeda',q:v};}else own.add(g.id);}
+  if(dup.length)setTimeout(()=>toast('🐾 Pet repetido trocado por moedas: '+dup.join(', ')),n>1?3600:2600);}box.q=(box.q||1)-n;if(box.q<=0)L[i]=null;for(const g of wins)addTo(PROF.stash,Object.assign({},g));saveGame();
  const sm=n>1,cell=sm?64:84,N=46,WI=39,wr=$('cxWs');
  wr.innerHTML=wins.map(()=>`<div class="cxw${sm?' sm':''}"><div class="cxs"></div><i class="cxm"></i></div>`).join('');
  const strips=[...wr.querySelectorAll('.cxs')];
@@ -6112,7 +6118,7 @@ function mktHTML(){const bx=boxList(),fu=fuseN(),nb=bx.reduce((a,x)=>a+(x[2].q||
  let h=`<div class="aprh"><b>💰 Mercado</b><small>Vende e desmonta o que não precisas, abre caixas e funde itens.</small></div>`;
  h+=`<div class="aprB mkH"><div class="mkI">${ie('moeda',54)}</div><div class="aprN">Mercado Negro</div><div class="aprW">Desmonta ou vende armas, equipamento e mods por moedas e materiais</div><button class="aprGo" data-hgo="scrap">💰 ABRIR MERCADO NEGRO</button></div>`;
  h+=`<div class="sec" style="margin-top:12px"><span>🎁 Caixas por abrir <span style="opacity:.7">${nb}</span></span></div>`;
- h+=bx.length?`<div class="cxG">${bx.map(([w,i,x])=>{const r=IT[x.id].r||0;return`<div class="cxC" style="border-color:${RAR[r]}">${x.q>1?`<em>×${x.q}</em>`:''}<span class="cxI">${iconFit(x.id,62,50)||IT[x.id].e}</span><b>${IT[x.id].n}</b><small style="color:${RAR[r]}">${RARN[r]} · ${w==='s'?'armazém':'mochila'}</small><button class="mini go" data-cxo="${w}:${i}">🎁 Abrir</button>${(x.q||1)>=5?`<button class="mini go" data-cxo="${w}:${i}:5" style="margin-top:4px">🎁 Abrir ×5</button>`:''}</div>`;}).join('')}</div>`
+ h+=bx.length?`<div class="cxG">${bx.map(([w,i,x])=>{const r=IT[x.id].r||0;return`<div class="cxC" style="border-color:${RAR[r]}">${x.q>1?`<em>×${x.q}</em>`:''}<span class="cxI">${iconFit(x.id,62,50)||IT[x.id].e}</span><b>${IT[x.id].n}</b><small style="color:${RAR[r]}">${RARN[r]} · ${w==='s'?'armazém':'mochila'}</small><button class="mini go" data-cxo="${w}:${i}">🎁 Abrir</button>${(x.q||1)>=2?`<button class="mini go" data-cxo="${w}:${i}:${Math.min(5,x.q)}" style="margin-top:4px">🎁 Abrir ×${Math.min(5,x.q)}</button>`:''}</div>`;}).join('')}</div>`
   :'<div class="hcard"><span class="he">📭</span><div><b>Sem caixas</b><small>Alguns inimigos deixam cair caixas: vê quais na Wiki, ou compra-as no Quadro de Encomendas</small></div><button class="mini" data-hgo="wiki">📖 Wiki</button></div>';
  h+=`<div class="sec" style="margin-top:12px"><span>🎯 Munição a granel</span><small style="opacity:.7">mais barata por bala</small></div><div class="amG">${AMPK.map(([id,q,c],k)=>{const ok=hubCount('moeda')>=c;return`<div class="amC"><span class="amI">${ie(id,34)}</span><b>${q}× ${IT[id].n}</b><button class="mini${ok?' go':''}" data-amk="${k}" ${ok?'':'disabled'}>${ie('moeda',16)} ${c}</button></div>`;}).join('')}</div>`;
  h+=`<div class="sec" style="margin-top:12px"><span>🧰 Mais</span></div><div class="stG">`;
