@@ -1798,9 +1798,10 @@ const SLOTS=['capacete','armadura','botas','fones','mochila','rig','arma1','arma
 const GEAR={arma:1,capacete:1,armadura:1,botas:1,fones:1,mochila:1,rig:1,mod:1};
 function isGear(id){return !!GEAR[IT[id].s];}
 function rOf(it){const d=IT[it.id];return GEAR[d.s]?(it.r||0):(d.s==='use'||d.s==='rep'||d.s==='place'||d.s==='caixa'||d.s==='mat')?d.r:-1;}
-function durOf(it){return it.dur==null?100:it.dur;}
+function durOf(it){return (it.up|0)>=UPMAX?100:it.dur==null?100:it.dur;} // ♾️ no nível máximo (+4) já não se gasta
+function noWear(it){return!!it&&(it.up|0)>=UPMAX;}
 function durCol(v){return v>60?'#5fd35f':v>25?'#e0c040':'#e04a3a';}
-function wear(it){if(!it)return;const d=IT[it.id];if(!d.w||!d.w.uses)return;const u=d.w.uses*(1+.25*(it.r||0))*(1+UPU*Math.min(UPMAX,it.up|0));
+function wear(it){if(!it||noWear(it))return;const d=IT[it.id];if(!d.w||!d.w.uses)return;const u=d.w.uses*(1+.25*(it.r||0))*(1+UPU*Math.min(UPMAX,it.up|0));
  it.dur=Math.max(0,durOf(it)-100/u);
  if(it.dur<=0){toast('💥 '+d.n+' partiu-se! Repara-a.');sfx('clank');}
  else if(it.dur<20&&!it.warned){it.warned=1;toast('⚠️ '+d.n+' quase a partir ('+Math.round(it.dur)+'%)');}}
@@ -4561,7 +4562,7 @@ function fishCatch(){const F=FISH,id=F.k[0],d=IT[id];FISH=null;fishUI(false);
  const g={id,q:1};const left=addItem(g);if(left)dropGround(P.x,P.y,Object.assign({},g,{q:left}));
  sfx(d.r>=3||id==='cx_sub'?'rare':'pickup',P.x,P.y);ftext(P.x,P.y-60,`${d.e} ${d.n}!`,RAR[Math.min(4,d.r||0)]);if(d.r>=2||id==='cx_sub')toast(`🎣 Apanhaste: ${d.e} ${d.n}!`);
  for(let k=0;k<12;k++)addP({x:F.bx,y:F.by,vx:mr(-90,90),vy:mr(-160,-50),l:.6,ml:.6,s:3,t:'spark',c:'#cfe8ff'});alertZ(220);
- const rod=F.rod;rod.dur=Math.max(0,durOf(rod)-4);if(rod.dur<=0){const i=inv.indexOf(rod);if(i>=0)inv[i]=null;toast('🎣 A Cana de Pesca partiu-se!');sfx('clank');}
+ const rod=F.rod;if(!noWear(rod))rod.dur=Math.max(0,durOf(rod)-4);if(rod.dur<=0){const i=inv.indexOf(rod);if(i>=0)inv[i]=null;toast('🎣 A Cana de Pesca partiu-se!');sfx('clank');}
  if(state==='play')hud();}
 function fishHold(on){if(!FISH||FISH.st!=='reel')return false;FISH.hold=on?1:0;return true;}
 let fishEl=null;
@@ -5446,7 +5447,7 @@ function pushP(a,pull){if(!P||P.down||!isFinite(a))return;for(let k=0;k<6;k++)mo
 function hurtP(d,S){if(P.petRef){P.petRef.hp-=d;return;}if(P.svRef||P.bdRef){ev2Hurt(P,d);return;}if(P.escRef){escHurt(d);return;}if(P.gen){shGenHurt(d);return;}if(P.tk){tkHurt(d);return;}if(FISH&&d>0)fishStop(FISH.st==='reel'?'🐟 O peixe fugiu… (levaste dano)':'🎣 Levaste dano — paraste de pescar');if(P.down){P.downT-=1.5;return;}if(P.reviveT>0)return;if(P.mp){mpSend('bite',{s:seed,to:P.mp,d:Math.round(d*10)/10,p:P.poisonHit?1:0,g:P.grabHit?1:0,k:P.pushA!=null?+P.pushA.toFixed(2):null,pl:P.pullHit?1:0,y:P.yank?Math.round(P.yank):0,bl:P.bleedHit?1:0,sw:P.slowHit?1:0,t:P.stunHit||0});return;}if(P.slowHit){P.slowT=Math.max(P.slowT||0,2);ftext(P.x,P.y-44,'❄️ Lento','#9ad8ff');}if(P.bleedHit&&!noBleed()){if(!(P.bleed>0))toast('🩸 Estás a sangrar! Usa uma ligadura ou outra cura');P.bleed=5;}if(P.stunHit)stunP(P.stunHit);if(P.yank>0&&P.pushA!=null){P.yk={a:P.pushA,d:Math.min(600,P.yank)};P.grabT=Math.max(P.grabT||0,.9);ftext(P.x,P.y-40,'🧬 Puxado!','#ff8a9a');}else if(P.pushA!=null)pushP(P.pushA,P.pullHit);if(P.grabHit){P.grabT=1;ftext(P.x,P.y-40,'Agarrado!','#ff8a7a');}P.hp-=d*(1-S.def)*(P.heroT>time?.5:1);gearWear(d);P.barT=3;P.hurt=.25;shake=Math.min(8,shake+d*.4);sfx('hurt');blood(P.x,P.y,null,4);hurtFlash();}
 // com a mochila (ou um baú) aberta, o ecrã pisca a vermelho para saberes que te estão a atacar
 // 🛡️ capacete e armadura gastam-se ao levar dano (as peças raras/aprimoradas duram mais)
-function gearWear(d){for(const k of ['armadura','capacete']){const it=P.eq[k];if(!it||durOf(it)<=0)continue;
+function gearWear(d){for(const k of ['armadura','capacete']){const it=P.eq[k];if(!it||durOf(it)<=0||noWear(it))continue;
  it.dur=Math.max(0,durOf(it)-d*(k==='armadura'?.1:.08)/((1+.25*(it.r||0))*(1+UPU*Math.min(UPMAX,it.up|0))));
  const n=IT[it.id].n;if(it.dur<=0){toast('💥 '+n+' partiu-se! Já não protege — repara-a.');sfx('clank');}else if(it.dur<20&&!it.warned){it.warned=1;toast('⚠️ '+n+' quase a partir ('+Math.round(it.dur)+'%)');}}}
 function hurtFlash(){const e=state==='inv'?$('inv'):state==='bau'?$('bauP'):null;if(!e||!e.classList)return;e.classList.remove('hurt');void e.offsetWidth;e.classList.add('hurt');clearTimeout(hurtFlash.t);hurtFlash.t=setTimeout(()=>e.classList.remove('hurt'),500);}
@@ -6108,6 +6109,7 @@ function statsHTML(eq,live){
 let repPick=false;
 function repHTML(it,arrs){
  const d=IT[it.id];if(!d.w&&!GUP[d.s])return'';const dur=durOf(it);
+ if(noWear(it))return`<div style="margin-top:8px;font-size:12px;font-weight:700;color:#7fe07f">Durabilidade ♾️ infinita (nível máximo +${UPMAX})</div>`;
  let h=`<div style="margin-top:8px;font-size:12px;font-weight:700">Durabilidade ${dur<=0?'— PARTIDA':Math.round(dur)+'%'}</div><div class="dbar"><i style="width:${dur}%;background:${durCol(dur)}"></i></div>`;
  if(dur<100){h+=`<div class="mp"><button data-rp="1">${repPick?'Cancelar':'🛠️ Reparar'}</button></div>`;
   if(repPick){const kit=!d.w?'kit_cost':d.w.t==='g'?'kit_arma':'kit_lamina',list=[];
@@ -6304,7 +6306,7 @@ function aprHTML(){const L=aprAll(),ids=[...new Set(L.map(e=>e.x.id))];
    h+=`<div class="aprK">${rows.map(([n,x,y])=>`<div><span>${n}</span><b>${x}</b> ➜ <b class="${x!==y?'g':''}">${y}</b></div>`).join('')}<div><span>Sucesso</span><b class="g">100%</b></div></div>`;}
   else if(isB){const s0=bagSlots(it),s1=bagSlots(Object.assign({},it,{up:nl})),v0=mOf(it).spd||0,v1=mOf(Object.assign({},it,{up:nl})).spd||0,pc=v=>(v>0?'+':'')+(Math.round(v*1000)/10)+'%';
    h+=`<div class="aprK"><div><span>Espaços</span><b>${s0}</b> ➜ <b class="g">${s1}</b></div>${v0<0?`<div><span>Velocidade</span><b>${pc(v0)}</b> ➜ <b class="${v1!==v0?'g':''}">${pc(v1)}</b></div>`:''}<div><span>Sucesso</span><b class="g">100%</b></div></div>`;}
-  else h+=`<div class="aprK"><div><span>Dano</span><b>${w0.dmg}${w0.pel?'×'+w0.pel:''}</b> ➜ <b class="g">${dm}${w0.pel?'×'+w0.pel:''}</b></div><div><span>Durabilidade</span><b>+${Math.round(UPU*100*p.lv)}%</b> ➜ <b class="g">+${Math.round(UPU*100*nl)}%</b></div><div><span>Sucesso</span><b class="g">100%</b></div></div>`;
+  else h+=`<div class="aprK"><div><span>Dano</span><b>${w0.dmg}${w0.pel?'×'+w0.pel:''}</b> ➜ <b class="g">${dm}${w0.pel?'×'+w0.pel:''}</b></div><div><span>Durabilidade</span><b>+${Math.round(UPU*100*p.lv)}%</b> ➜ <b class="g">${nl>=UPMAX?'♾️ infinita':'+'+Math.round(UPU*100*nl)+'%'}</b></div><div><span>Sucesso</span><b class="g">100%</b></div></div>`;
   let cp='';for(let i=0;i<p.need;i++){const m=p.mats[i];cp+=m?`<div class="aprC ok" style="border-color:${rc(m.x)}">${(isB?ie(m.x.id,34):wIcon(m.x.id,38))||d.e}<em>✓</em></div>`:`<div class="aprC no">${(isB?ie(it.id,34):wIcon(it.id,38))||d.e}<em>?</em></div>`;}
   const okC=p.coins>=p.cost,okM=p.have>=p.need;
   h+=`<div class="aprQ"><div class="aprQc"><span>Cópias de ${d.n}</span><div>${cp}</div><small class="${okM?'g':'r'}">${Math.min(p.have,p.need)}/${p.need}</small></div><div class="aprQc"><span>Custo</span><div class="aprCo">${ie('moeda',22)} <b class="${okC?'':'r'}">${p.cost}</b></div><small class="${okC?'':'r'}">tens ${p.coins}</small></div></div>`;
@@ -6712,7 +6714,7 @@ function doDeath(){
  if(!PROF)PROF=newProf();
  state='over';closeOverlays();toggleBuild(false);sfx('death');$('exBox').classList.add('hide');
  const gone=[];let kept=0;for(const k of SLOTS){const it=P.eq[k];if(!it)continue;const d=IT[it.id],has=(d.w&&d.w.uses)||GUP[d.s];if(!has){kept++;continue;}
-  if(durOf(it)<=0){gone.push(it);P.eq[k]=null;continue;}it.dur=Math.max(0,durOf(it)-DEATHW);delete it.warned;kept++;}
+  if(durOf(it)<=0){gone.push(it);P.eq[k]=null;continue;}if(!noWear(it))it.dur=Math.max(0,durOf(it)-DEATHW);delete it.warned;kept++;}
  const lostL=[...inv,...(P.qs||[]),...gone].filter(Boolean),lost=lostL.length,rc_=rsCount(lostL);
  PROF.eq=P.eq;PROF.inv=new Array(capEq(PROF.eq)).fill(null);PROF.qs=[null,null,null];P.qs=[null,null,null];const st=PROF.stats;st.raids++;st.deaths++;st.kills+=kills;
  $('ovT').innerHTML=rsHTML(0,{lost,coins:rc_.coins,boxes:rc_.boxes,rare:rc_.rare})+`<div class="rsX">${kept?`🛡️ Ficaste com o equipamento, mas perdeu <b>${DEATHW}% de durabilidade</b>. `:''}${gone.length?`💥 Perdeste ${gone.length} ${gone.length>1?'peças que já estavam partidas':'peça que já estava partida'}. `:''}🎒 O que levavas na mochila perdeu-se. O armazém está seguro.</div>`+rsNext();
