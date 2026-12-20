@@ -3347,7 +3347,10 @@ const CXDROP={ret:['cx_mut',.1],acor:['cx_cad',.12],band1:['cx_sob',.03],band3:[
 function cxDrop(z){if(z.labB){cxFound(z.x,z.y,'cx_mut');labDone(z.labP);setTimeout(()=>toast('☣️ O laboratório está limpo!'),1600);}if(Math.random()<.01)cxFound(z.x,z.y,'cx_atu');const d=CXDROP[z.k];if(!d||Math.random()>=d[1]*(HARD===2?2.2:HARD?1.5:1))return;cxFound(z.x,z.y,d[0]);}
 function cxFound(x,y,id){dropGround(x,y,{id,q:1});sfx('rare');for(let k=0;k<2;k++)rings.push({x,y,r:6,R:60+k*26,t:.5+k*.15,ml:.5+k*.15});setTimeout(()=>toast('🎁 '+IT[id].n+'! Extrai para a abrir'),400);}
 let cxAnim=null;
-function cxOpen(w,i,n){n=n||1;const L=w==='s'?PROF.stash:PROF.inv,box=L[i];if(!box||!CAIXAS[box.id])return;if((box.q||1)<n)n=1;
+// as caixas não empilham (cada uma ocupa um espaço): contam-se todas as do mesmo tipo no armazém e na mochila
+function cxCount(id){let n=0;for(const L of [PROF.stash,PROF.inv])for(const x of L)if(x&&x.id===id)n+=x.q||1;return n;}
+function cxTake(id,n,L0,i0){const take=(L,i)=>{const x=L[i];if(!x||x.id!==id||n<=0)return;const t=Math.min(n,x.q||1);x.q=(x.q||1)-t;n-=t;if(x.q<=0)L[i]=null;};take(L0,i0);for(const L of [PROF.stash,PROF.inv])for(let i=0;i<L.length&&n>0;i++)take(L,i);}
+function cxOpen(w,i,n){n=n||1;const L=w==='s'?PROF.stash:PROF.inv,box=L[i];if(!box||!CAIXAS[box.id])return;n=Math.max(1,Math.min(n,cxCount(box.id)));
  if(stashFree()<n)return toast(n>1?`📦 O armazém está cheio: liberta ${n} espaços para abrir ${n} caixas`:'📦 O armazém está cheio: liberta 1 espaço para abrir a caixa');
  // as recompensas são sorteadas e guardadas já (fechar a app a meio não muda nada)
  n=Math.min(5,n); // no máximo 5 de cada vez
@@ -3355,7 +3358,7 @@ function cxOpen(w,i,n){n=n||1;const L=w==='s'?PROF.stash:PROF.inv,box=L[i];if(!b
  // pets repetidos: se já tens esse pet (ativo, na mochila, no armazém ou noutra caixa desta vez), vira moedas
  {const own=new Set();if(PROF.pet)own.add(PROF.pet.id);for(const x of [...PROF.stash,...PROF.inv])if(x&&IT[x.id]&&IT[x.id].s==='pet')own.add(x.id);const dup=[];
   for(let k=0;k<wins.length;k++){const g=wins[k];if(!g||!IT[g.id]||IT[g.id].s!=='pet')continue;if(own.has(g.id)){const v=PETDUP[IT[g.id].r]||150;dup.push(IT[g.id].n+' (+'+v+')');wins[k]={id:'moeda',q:v};}else own.add(g.id);}
-  if(dup.length)setTimeout(()=>toast('🐾 Pet repetido trocado por moedas: '+dup.join(', ')),n>1?3600:2600);}box.q=(box.q||1)-n;if(box.q<=0)L[i]=null;for(const g of wins)addTo(PROF.stash,Object.assign({},g));saveGame();
+  if(dup.length)setTimeout(()=>toast('🐾 Pet repetido trocado por moedas: '+dup.join(', ')),n>1?3600:2600);}cxTake(bid,n,L,i);for(const g of wins)addTo(PROF.stash,Object.assign({},g));saveGame();
  const sm=n>1,cell=sm?64:84,N=46,WI=39,wr=$('cxWs');
  wr.innerHTML=wins.map(()=>`<div class="cxw${sm?' sm':''}"><div class="cxs"></div><i class="cxm"></i></div>`).join('');
  const strips=[...wr.querySelectorAll('.cxs')];
@@ -6172,7 +6175,7 @@ function amBuy(k){const A=AMPK[k];if(!A)return;const [id,q,c]=A;if(hubCount('moe
  if(left){toast('📦 Sem espaço no armazém');sfx('ui');return;}
  hubTake('moeda',c);const l2=addTo(PROF.stash,{id,q});if(l2)addTo(PROF.inv,{id,q:l2});
  sfx('pickup');toast(`🎯 +${q} ${IT[id].n}`);renderHub();saveGame();}
-function mktHTML(){const bx=boxList(),fu=fuseN(),nb=bx.reduce((a,x)=>a+(x[2].q||1),0);
+function mktHTML(){const bx=(()=>{const g=new Map();for(const e of boxList()){const id=e[2].id;if(!g.has(id))g.set(id,[e[0],e[1],{id,q:0}]);g.get(id)[2].q+=e[2].q||1;}return[...g.values()];})(),fu=fuseN(),nb=bx.reduce((a,x)=>a+(x[2].q||1),0);
  let h=`<div class="aprh"><b>💰 Mercado</b><small>Vende e desmonta o que não precisas, abre caixas e funde itens.</small></div>`;
  h+=`<div class="aprB mkH"><div class="mkI">${ie('moeda',54)}</div><div class="aprN">Mercado Negro</div><div class="aprW">Desmonta ou vende armas, equipamento e mods por moedas e materiais</div><button class="aprGo" data-hgo="scrap">💰 ABRIR MERCADO NEGRO</button></div>`;
  h+=`<div class="sec" style="margin-top:12px"><span>🎁 Caixas por abrir <span style="opacity:.7">${nb}</span></span></div>`;
