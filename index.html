@@ -3297,7 +3297,7 @@ function scrRender(){const L=scrList(),com=L.filter(([,,x])=>(x.r||0)===0&&!IT[x
 function scrapOpen(){mnMulti=0;mnReset();scrSel=null;scrConf=0;scrAll=0;slSel=null;slQ=0;slConf=0;slAll=0;scrRender();$('scrP').classList.remove('hide');}
 function scrClose(){$('scrP').classList.add('hide');if(state==='hub')renderHub();}
 // venda de comida, bebida e cura no Mercado Negro (só moedas; nunca rende mais do que os ingredientes)
-const SELLV=[1,2,4,7,12];let mnTab='scrap',slSel=null,slQ=0,slConf=0,slAll=0;
+const SELLV=[1,3,5,9,15];let mnTab='scrap',slSel=null,slQ=0,slConf=0,slAll=0;
 function sellable(id){const d=IT[id];return!!(d&&d.s==='use'&&d.u&&id!=='bau'&&!d.u.nade);}
 function sellCap(){if(sellCap.m)return sellCap.m;const m={carne_assada:1};const pv=id=>id==='*comida'?1:SELLV[clamp(IT[id].r||0,0,4)];
  for(const [out,c] of COOK){const tot=c.reduce((n,[id,q])=>n+pv(id)*q,0);m[out.id]=Math.min(m[out.id]||1e9,Math.max(1,Math.floor(tot/(out.q||1))));}
@@ -7060,7 +7060,7 @@ function update(dt){
 
  // sobrevivência
  if(ZS){P.fome=100;P.sede=100;}
- P.fome=Math.max(0,P.fome-dt*.22*(1+S.fome)*(P.buffs.warm?(BIO==='s'?1:.8):(BIO==='s'?1.35:1)));P.sede=Math.max(0,P.sede-dt*.3*(1+S.sede)*(P.buffs.fresh?(BIO==='d'||BIO==='w'?1:.8):(BIO==='d'?2:BIO==='w'?1.5:1)));P.reviveT=(P.reviveT||0)-dt;
+ P.fome=Math.max(0,P.fome-dt*.19*(1+S.fome)*(P.buffs.warm?(BIO==='s'?1:.8):(BIO==='s'?1.35:1)));P.sede=Math.max(0,P.sede-dt*.26*(1+S.sede)*(P.buffs.fresh?(BIO==='d'||BIO==='w'?1:.8):(BIO==='d'?2:BIO==='w'?1.5:1)));P.reviveT=(P.reviveT||0)-dt;
  if(!P.down){if(!P.fome)P.hp-=1.2*dt;if(!P.sede)P.hp-=1.6*dt;}
  if(P.poison>0&&!P.down){P.poison-=dt;P.hp-=3*dt;if(Math.random()<.1)burst(P.x,P.y,'#9a5fc4',1,40);}
  if(P.hp>0&&P.fome>60&&P.sede>60&&P.poison<=0&&P.hp<P.maxhp)P.hp=Math.min(P.maxhp,P.hp+.6*dt);
