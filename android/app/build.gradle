@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' }
+// App Android do Sobreviventes.io: abre o jogo publicado no GitHub Pages em ecrã inteiro (Trusted Web Activity)
+def ks = System.getenv('SV_KEYSTORE_FILE')
+android {
+    namespace 'io.github.l0rdnemesypt.sobreviventes'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'io.github.l0rdnemesypt.sobreviventes'
+        minSdk 21
+        targetSdk 34
+        versionCode((System.getenv('SV_VERSION_CODE') ?: '1') as int)
+        versionName "1.0." + (System.getenv('SV_VERSION_CODE') ?: '1')
+    }
+    signingConfigs {
+        sv {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('SV_KEYPASS')
+                keyAlias 'sv'
+                keyPassword System.getenv('SV_KEYPASS')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ks) signingConfig signingConfigs.sv else signingConfig signingConfigs.debug
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0' }

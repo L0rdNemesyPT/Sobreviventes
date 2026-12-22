@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sobreviventes</string>
+    <string name="launch_url">https://l0rdnemesypt.github.io/Sobreviventes/index.html</string>
+    <string name="provider_authority">io.github.l0rdnemesypt.sobreviventes.fileprovider</string>
+    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://l0rdnemesypt.github.io\"}}]</string>
+</resources>
