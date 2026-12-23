@@ -371,6 +371,29 @@ h1{font:800 clamp(30px,8vw,44px)/1.05 Inter,sans-serif;letter-spacing:-.03em;mar
 #hub,.panel,#wkC,#det,#hDet,.mpsv{overflow-x:hidden!important;overscroll-behavior:contain;touch-action:pan-y}
 .tabs,.wkt,.wkc,#build .brow{touch-action:pan-x;overscroll-behavior-x:contain}
 html,body{overscroll-behavior:none;max-width:100vw}
+
+/* Mercado Negro novo */
+.mnhint{margin:0 2px 8px!important}
+.mnq{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;margin-bottom:4px;touch-action:pan-x}.mnq::-webkit-scrollbar{display:none}
+.mnq button{flex:none;border:1px solid var(--ln);background:var(--cell);color:var(--tx);border-radius:999px;padding:7px 11px;font:700 12px Inter,sans-serif;white-space:nowrap}
+.mnq button i{font-style:normal;opacity:.65;margin-left:2px}.mnq button.on{background:#ffd25a;color:#1a1200;border-color:#ffd25a}.mnq button.clr{background:transparent;border-style:dashed}
+.mng{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:7px;padding:4px 0 12px;flex:none}#scrC>*{flex:none}
+.mnc{position:relative;border:2px solid var(--ln);background:var(--cell);border-radius:12px;padding:6px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:96px;cursor:pointer;user-select:none}
+.mnc.on{background:#3a3110;box-shadow:0 0 0 2px #ffd25a inset,0 0 12px #ffd25a44}
+.mnc .ic{height:38px;display:flex;align-items:center;justify-content:center}
+.mnc .nm{font-size:10.5px;line-height:1.15;text-align:center;opacity:.9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+.mnc .vl{font-size:11px;font-weight:800;color:#ffd25a;white-space:nowrap}
+.mnc .ck{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;background:#ffd25a;color:#1a1200;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px #0008}
+.mnc .bg,.mnc .es{position:absolute;top:2px;left:3px;font-style:normal;font-size:11px}.mnc .es{left:auto;right:4px}
+.mnc .st{display:flex;align-items:center;gap:3px;margin-top:2px}.mnc .st button{width:24px;height:24px;border:0;border-radius:7px;background:#ffd25a;color:#1a1200;font:900 15px Inter,sans-serif;line-height:1;padding:0}.mnc .st em{font-style:normal;font-size:11px;font-weight:800;min-width:34px;text-align:center}
+.mnbar2{position:sticky;bottom:0;margin-top:auto!important;margin:0 -2px;padding:10px 2px 4px;background:linear-gradient(transparent,var(--gl2,#1b1a17) 30%);display:flex;flex-direction:column;gap:4px}
+.mnbar2 button{border:0;border-radius:14px;padding:14px 10px;font:800 15px Inter,sans-serif;background:linear-gradient(#ffe48a,#e8a520);color:#1a1200;box-shadow:0 3px 0 #8a5a10}
+.mnbar2 button:disabled{background:var(--cell);color:var(--tx);opacity:.6;box-shadow:none;font-weight:600}
+.mnbar2 small{font-size:11.5px;text-align:center;opacity:.85}
+.mnmod{position:fixed;inset:0;background:#000a;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px}
+.mnbox{width:min(380px,100%);max-height:80vh;overflow:auto;background:#1e1c18;border:2px solid #ffd25a;border-radius:18px;padding:14px;font-size:13px}
+.mnbox .tt{display:block;font-size:16px;margin-bottom:8px}.mnbox ul{list-style:none;margin:0 0 8px;padding:0}.mnbox li{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #ffffff12}.mnbox li b{margin-left:auto;color:#ffd25a}.mnbox li.mm{opacity:.7}
+.mnbox .tot{margin:6px 0 8px;line-height:1.4}.mnbox .wr{background:#5a2a10;border-radius:10px;padding:8px;margin-bottom:10px;color:#ffc89a}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -465,7 +488,7 @@ html,body{overscroll-behavior:none;max-width:100vw}
 <div id="cxP" class="ov hide" style="z-index:46"><div class="panel" style="width:min(460px,100%)"><div class="ph"><b>🎁 <span id="cxT"></span></b></div><div id="cxWs"></div><button id="cxSk" class="cxsk hide">⏩ Acelerar</button><div id="cxR"></div><button id="cxOk" class="cxok hide">OK</button></div></div>
 <div id="vitP" class="ov hide" style="z-index:44"><div class="panel" style="width:min(460px,100%)"><div class="ph"><b>🏆 Vitrine da Coleção</b><button class="xb" id="vitX">✕</button></div><div id="vitC"></div></div></div>
 <div id="ordP" class="ov hide" style="z-index:44"><div class="panel" style="width:min(440px,100%)"><div class="ph"><b>📌 Quadro de Encomendas</b><button class="xb" id="ordX">✕</button></div><div id="ordC"></div></div></div>
-<div id="scrP" class="ov hide" style="z-index:44"><div class="panel wkp"><div class="ph"><b>💰 Mercado Negro</b><button class="xb" id="scrX">✕</button></div><div id="scrC" style="flex:1;overflow:auto"></div></div></div>
+<div id="scrP" class="ov hide" style="z-index:44"><div class="panel wkp"><div class="ph"><b>💰 Mercado Negro</b><button class="xb" id="scrX">✕</button></div><div id="scrC" style="flex:1;overflow:auto;display:flex;flex-direction:column"></div></div></div>
 <div id="wikiP" class="ov hide" style="z-index:44"><div class="panel wkp"><div class="ph"><b>📖 Wiki dos Sobreviventes</b><button class="xb" id="wikiX">✕</button></div><div id="wkTabs" class="wkt"></div><div id="wkC"></div></div></div>
 <div id="diffP" class="ov hide" style="z-index:44"><div class="panel" style="width:min(420px,100%)"><div class="ph"><b>🎮 Jogar</b><button class="xb" id="diffX">✕</button></div><div id="diffL"></div></div></div>
 <div id="scrF"></div>
@@ -789,6 +812,8 @@ atu_recarga_3:{n:'Atualização: Recarga (Épico)',e:'🟢',s:'mod',mt:'atu',atk
  bengala:{n:'Bengala de Doce',e:'🍬',s:'util',r:2,st:999,ic:'xmas_candy',d:'🎄 Moeda do evento de Natal. Cai dos Duendes Zombie e do Pai Natal. Troca-as na Árvore de Natal do esconderijo.'},
  gorro:{n:'Gorro de Natal',e:'🎅',s:'capacete',r:3,ic:'gorro',m:{def:.03,spd:.03},d:'🎄 Do evento de Natal (troca na Árvore do esconderijo). Fica-te bem e ainda dá um pouco de defesa e velocidade.'}
 };
+// 📦 comida, bebida e médicos levam o dobro por espaço
+for(const k in IT){const c=catOf(k);if((c==='com'||c==='med')&&IT[k].s==='use')IT[k].st=(IT[k].st||1)*2;}
 const WSLOT={tormenta:[],fornalha:[],trit:[],lanca_r:[],quim:[],dest:[],kriss:[],aurora:['mira','cano','punho','carregador'],uivo:['mira','cano','punho','carregador'],plasma:['mira','punho'],carn_scar:['cano','punho','carregador'],ceif:['cano','carregador'],garand:['mira','cano','punho'],rev_brasa:['mira','cano'],tesla:['mira','cano','punho'],guil:['mira','cano'],presa:['cano','punho'],jano:['cano','punho','carregador'],mp5_inf:['cano','punho','carregador'],mosin:['mira','cano'],mini14:['mira','cano','punho','carregador'],sks:['mira','cano','punho'],kar98:['cano'],svd:['cano','punho','carregador'],vss:['punho','carregador'],awm:['cano','carregador'],serrada:['mira','cano'],revolver:['mira','cano'],alavanca:['mira','cano'],pist_sil:['mira','punho','carregador'],barrett:['mira','cano','carregador'],m79:['mira','punho']};
 const MTN={atu:'Atualização',atu1:'Atualização',atu2:'Atualização',mira:'Mira',cano:'Cano',punho:'Punho',carregador:'Carregador',lamina:'Lâmina',pega:'Pega'},GSLOT=['mira','cano','punho','carregador'],MSLOT=['lamina','pega'];
 const EFN={mag:'Capacidade do carregador',dmg:'Dano',fire:'Cadência',acc:'Precisão',rng:'Alcance',noise:'Ruído do tiro',rl:'Tempo de recarga',kb:'Empurrão'},BADNEG=k=>k==='noise'||k==='rl',SMW=['uivo','plasma','ceif','rev_brasa','tesla','pistola','deagle','deagle_rei','smg','vector','revolver','uzi','serrada','sniper','m249','pist_sil','glock','p90','barrett','m79'],BLADE=['faca','catana','katana','motoss'];
@@ -3288,25 +3313,36 @@ function scrDo(list){let coins=0;const mats={};for(const [w,i,x] of list){const 
  toast(`♻️ Desmontado: +${coins} 🪙`+Object.entries(mats).map(([id,q])=>` · +${q} ${IT[id].n}`).join(''));
  saveGame();return true;}
 // escolher vários itens de uma vez (nas duas abas)
-let mnMulti=0,mnPick=new Set(),mnConf=0;
+let mnMulti=0,mnPick=new Map(),mnConf=0;
 function mnReset(){mnPick.clear();mnConf=0;}
 function mnPicked(L){return L.filter(([w,i])=>mnPick.has(w+':'+i));}
-function mnTools(n){return`<div class="mnb"><button data-mnm="1" class="${mnMulti?'on':''}">${mnMulti?'✕ Sair da escolha':'☑️ Escolher vários'}</button>${mnMulti?`<button data-mna="1">Marcar tudo</button><button data-mnc="1"${n?'':' disabled'}>Limpar</button>`:''}</div>`;}
-function mnBar(){if(!mnMulti)return'';if(mnTab==='sell'){const P=mnPicked(sellList()),u=P.reduce((n,[,,x])=>n+(x.q||1),0),c=P.reduce((n,[,,x])=>n+sellVal(x.id)*(x.q||1),0);
-  return`<div class="mnbar"><button data-mngo="1" class="${mnConf?'warn':''}"${P.length?'':' disabled'}>${!P.length?'Toca nos itens para os marcar':mnConf?`⚠️ Vender ${u} unidades por +${c} 🪙? Toca outra vez`:`💰 Vender ${P.length} ${P.length===1?'item':'itens'} (${u} un.) · +${c} 🪙`}</button></div>`;}
- const P=mnPicked(scrList()),c=P.reduce((n,[,,x])=>n+scrVal(x).c,0),sure=P.filter(([,,x])=>scrVal(x).ch>=1).length,esp=P.some(([,,x])=>IT[x.id].esp);
- return`<div class="mnbar"><button data-mngo="1" class="${mnConf?'warn':''}"${P.length?'':' disabled'}>${!P.length?'Toca nos itens para os marcar':mnConf?(esp&&mnConf<2?'⚠️ Há um item especial marcado! Toca outra vez':`⚠️ Desmontar ${P.length} ${P.length===1?'item':'itens'} por +${c} 🪙? Toca outra vez`):`♻️ Desmontar ${P.length} ${P.length===1?'item':'itens'} · +${c} 🪙 · ${sure?sure+(sure>1?' materiais certos':' material certo')+' e ':''}às vezes mais`}</button></div>`;}
-function scrRender(){const L=scrList(),com=L.filter(([,,x])=>(x.r||0)===0&&!IT[x.id].esp),cc=com.reduce((n,[,,x])=>n+scrVal(x).c,0);let h='';
- const sel=!mnMulti&&scrSel&&L.find(([w,i])=>w+':'+i===scrSel);
- if(sel){const x=sel[2],d=IT[x.id],v=scrVal(x);
-  h+=`<div class="scd" style="border-color:${RAR[x.r||0]}"><div class="wkh"><span class="wki" style="width:56px">${iconFit(x.id,52,40)||d.e}</span><span class="wkn"><b>${d.n}</b><small style="color:${RAR[x.r||0]}">${d.esp?'🌟 Especial · ':''}${RARN[x.r||0]} · ${SCRT[v.t]}${(v.t==='g'||v.t==='m')&&x.dur!=null?' · '+Math.round(durOf(x))+'%':''}</small></span></div>
-   <p>Recebes <b>+${v.c} 🪙</b>${(v.mts||[]).map(([m2,q2])=>`, <b>${ie(m2,16)} ${q2} ${IT[m2].n}</b>`).join('')}${v.ch>=1?' e ':' e '+Math.round(v.ch*100)+'% de chance de '}<b>${scrMatTxt(v)}</b>.${x.mods&&Object.keys(x.mods).length?' Os mods instalados voltam para o armazém.':''}</p>
-   <div class="scb"><button class="scgo${scrConf?' warn':''}" data-scgo="1">${scrConf?(d.esp?'⚠️ É um item especial! Toca outra vez para desmontar':'Toca outra vez para confirmar'):'♻️ Desmontar'}</button><button data-scx="1">Cancelar</button></div></div>`;}
- if(!mnMulti)h+=`<button class="scall${scrAll?' warn':''}" data-scall="1"${com.length?'':' disabled'}>${com.length?(scrAll?`⚠️ Desmontar ${com.length} itens Comuns por +${cc} 🪙? Toca outra vez`:`♻️ Desmontar todo o Comum · ${com.length} itens · +${cc} 🪙`):'Sem itens Comuns para desmontar'}</button>`;
- h+=L.length?`<div class="scg">${L.map(([w,i,x])=>{const v=scrVal(x),k=w+':'+i;return`<button class="scc${mnMulti?(mnPick.has(k)?' pk':''):scrSel===k?' on':''}" data-sc="${k}" style="border-color:${RAR[x.r||0]}">${iconFit(x.id,40,30)||IT[x.id].e}<small>+${v.c}🪙</small>${w==='i'?'<i>🎒</i>':''}</button>`;}).join('')}</div>`:'<p class="wkm">Não tens nada para desmontar. Armas, equipamento e mods que não estejam equipados aparecem aqui.</p>';
- h+=mnBar();
- $('scrC').innerHTML=`<div class="wkt"><button data-mnt="scrap" class="${mnTab==='scrap'?'on':''}">🔧 Desmontar</button><button data-mnt="sell" class="${mnTab==='sell'?'on':''}">💰 Vender</button></div><p class="wkm" style="margin:0 2px 8px">${mnTab==='scrap'?'Armas, equipamento e mods: dão moedas e às vezes materiais. Os itens equipados não aparecem aqui.':'Comida, bebida e medicamentos: só por moedas. Os da mochila têm 🎒; os da barra rápida ficam guardados.'}</p>`+mnTools(mnPick.size)+(mnTab==='sell'?sellRender():h);}
-function scrapOpen(){mnMulti=0;mnReset();scrSel=null;scrConf=0;scrAll=0;slSel=null;slQ=0;slConf=0;slAll=0;scrRender();$('scrP').classList.remove('hide');}
+// ===== Mercado Negro: um só modo — tocar marca/desmarca; marcação rápida; barra fixa; confirmação com resumo =====
+// mnPick: chave 'w:i' -> quantidade (na venda pode ser parte da pilha)
+function mnKind(id){const d=IT[id],c=catOf(id);if(c==='val')return'val';if(c==='med')return'med';if(c==='com')return(d.u.sede||0)>=(d.u.fome||0)?'beb':'com';return'out';}
+function mnRows(){return mnTab==='sell'?sellList():scrList();}
+function mnSafe(x){return mnTab==='sell'||((x.r||0)<=1&&!IT[x.id].esp);} // na desmontagem, o "Tudo" nunca apanha Raros+ nem especiais
+function mnPrune(L){const ks=new Map(L.map(e=>[e[0]+':'+e[1],e[2]]));for(const [k,q] of [...mnPick]){const x=ks.get(k);if(!x)mnPick.delete(k);else if(mnTab==='sell')mnPick.set(k,clamp(q,1,x.q||1));}}
+function mnSel(L){return L.filter(([w,i])=>mnPick.has(w+':'+i)).map(([w,i,x])=>[w,i,x,mnTab==='sell'?mnPick.get(w+':'+i):1]);}
+function mnQuick(){const sell=mnTab==='sell';return sell?[['r0','⚪ Comuns'],['r1','🟢 Incomuns'],['r2','🔵 Raros+'],['com','🍗 Comida'],['beb','💧 Bebida'],['med','💊 Médicos'],['val','💍 Valores'],['all','✅ Tudo']]
+ :[['r0','⚪ Comuns'],['r1','🟢 Incomuns'],['all','✅ Tudo (até Incomum)']];}
+function mnMatch(f,x){const r=mnTab==='sell'?(IT[x.id].r||0):(x.r||0);if(f==='r0')return r===0&&mnSafe(x);if(f==='r1')return r===1&&mnSafe(x);if(f==='r2')return r>=2;if(f==='all')return mnSafe(x);return mnKind(x.id)===f;}
+function mnSum(S){const sell=mnTab==='sell';let c=0,u=0;const mats={},ch={};let risky=0;
+ for(const [,,x,q] of S){u+=q;if(sell){c+=sellVal(x.id)*q;if((IT[x.id].r||0)>=2)risky=1;}else{const v=scrVal(x);c+=v.c;for(const [m,n] of v.mts||[])mats[m]=(mats[m]||0)+n;if(v.ch>=1){const m=v.mat||'sacos';mats[m]=(mats[m]||0)+1;}else ch[v.mat||'sacos/arame']=1;if((x.r||0)>=2||IT[x.id].esp)risky=1;}}
+ return{c,u,mats,ch,risky};}
+function mnMatTxt(m){return Object.entries(m).map(([id,n])=>`${ie(id,15)} ${n} ${IT[id].n}`).join(', ');}
+function scrRender(){const sell=mnTab==='sell',L=mnRows();mnPrune(L);const S=mnSel(L),sm=mnSum(S);
+ let h=`<div class="wkt"><button data-mnt="scrap" class="${!sell?'on':''}">♻️ Desmontar</button><button data-mnt="sell" class="${sell?'on':''}">💰 Vender</button></div>`;
+ h+=`<p class="wkm mnhint">${sell?'Comida, bebida, médicos e objetos de valor. Toca para marcar; nas pilhas usa <b>−/+</b> para escolher quantos.':'Armas, equipamento e mods que não estão equipados. Dão moedas e materiais. Toca para marcar.'}</p>`;
+ if(L.length)h+=`<div class="mnq">${mnQuick().map(([f,t])=>{const M=L.filter(([,,x])=>mnMatch(f,x));if(!M.length)return'';const all=M.every(([w,i])=>mnPick.has(w+':'+i));return`<button data-mnf="${f}" class="${all?'on':''}">${t} <i>${M.length}</i></button>`;}).join('')}${mnPick.size?'<button data-mnc="1" class="clr">✕ Limpar</button>':''}</div>`;
+ h+=L.length?`<div class="mng">${L.map(([w,i,x])=>{const k=w+':'+i,d=IT[x.id],r=sell?(d.r||0):(x.r||0),on=mnPick.has(k),n=x.q||1,q=on?mnPick.get(k):n;
+   const val=sell?`${n>1?'×'+n+' · ':''}${sellVal(x.id)*n} 🪙`:`+${scrVal(x).c} 🪙`;
+   return`<div class="mnc${on?' on':''}" data-mk="${k}" style="border-color:${RAR[r]}">${on?'<b class="ck">✔</b>':''}${w==='i'?'<i class="bg">🎒</i>':''}${d.esp?'<i class="es">🌟</i>':''}<span class="ic">${iconFit(x.id,38,32)||d.e}</span><span class="nm">${d.n}</span><span class="vl">${val}</span>${on&&sell&&n>1?`<span class="st"><button data-mq="${k}:-1">−</button><em>${q}/${n}</em><button data-mq="${k}:1">+</button></span>`:''}</div>`;}).join('')}</div>`
+  :`<p class="wkm">${sell?'Não tens comida, bebida, médicos nem objetos de valor para vender.':'Não tens nada para desmontar. Armas, equipamento e mods que não estejam equipados aparecem aqui.'}</p>`;
+ h+=`<div class="mnbar2"><button data-mngo="1"${S.length?'':' disabled'}>${!S.length?'Toca nos itens para os marcar':sell?`💰 Vender ${sm.u} · +${sm.c} 🪙`:`♻️ Desmontar ${S.length} · +${sm.c} 🪙`}</button>${!sell&&S.length?`<small>${mnMatTxt(sm.mats)}${Object.keys(sm.ch).length?' · às vezes mais':''}</small>`:''}</div>`;
+ if(mnConf&&S.length){const lines=S.slice(0,8).map(([,,x,q])=>`<li>${ie(x.id,18)} ${q>1?q+'× ':''}${IT[x.id].n}${IT[x.id].esp?' 🌟':''}<b>+${sell?sellVal(x.id)*q:scrVal(x).c} 🪙</b></li>`).join('')+(S.length>8?`<li class="mm">… e mais ${S.length-8}</li>`:'');
+  h+=`<div class="mnmod"><div class="mnbox"><b class="tt">${sell?'💰 Confirmar venda':'♻️ Confirmar desmontagem'}</b><ul>${lines}</ul><div class="tot">Recebes <b>+${sm.c} 🪙</b>${!sell&&Object.keys(sm.mats).length?' e '+mnMatTxt(sm.mats):''}${!sell&&Object.keys(sm.ch).length?', com hipótese de mais materiais':''}.</div>${sm.risky?`<div class="wr">⚠️ Há itens ${sell?'Raros ou melhores':'Raros, Épicos, Lendários ou especiais'} marcados.</div>`:''}<div class="scb"><button class="scgo" data-mnok="1">${sell?'💰 Vender':'♻️ Desmontar'}</button><button data-mnno="1">Cancelar</button></div></div></div>`;}
+ $('scrC').innerHTML=h;}
+function scrapOpen(){mnMulti=0;mnReset();$('scrC').scrollTop=0;scrSel=null;scrConf=0;scrAll=0;slSel=null;slQ=0;slConf=0;slAll=0;scrRender();$('scrP').classList.remove('hide');}
 function scrClose(){$('scrP').classList.add('hide');if(state==='hub')renderHub();}
 // venda de comida, bebida e cura no Mercado Negro (só moedas; nunca rende mais do que os ingredientes)
 const SELLV=[1,3,5,9,15];let mnTab='scrap',slSel=null,slQ=0,slConf=0,slAll=0;
@@ -3323,16 +3359,6 @@ function sellDo(parts){let coins=0;for(const [w,i,x,q] of parts)coins+=sellVal(x
  for(const [w,i,x,q] of parts){const arr=w==='s'?PROF.stash:PROF.inv;if(arr[i]!==x)continue;x.q=(x.q||1)-q;if(x.q<=0)arr[i]=null;}
  const left=addTo(PROF.stash,{id:'moeda',q:coins});if(left)addTo(PROF.inv,{id:'moeda',q:left});
  sfx('coin');toast(`💰 Vendido: +${coins} 🪙`);saveGame();return true;}
-function sellRender(){const L=sellList(),com=L.filter(([w,,x])=>w==='s'&&(IT[x.id].r||0)===0),cu=com.reduce((n,[,,x])=>n+(x.q||1),0),cc=com.reduce((n,[,,x])=>n+sellVal(x.id)*(x.q||1),0);let h='';
- const sel=!mnMulti&&slSel&&L.find(([w,i])=>w+':'+i===slSel);
- if(sel){const x=sel[2],d=IT[x.id],n=x.q||1,v=sellVal(x.id),q=clamp(slQ||n,1,n);
-  h+=`<div class="scd" style="border-color:${RAR[d.r||0]}"><div class="wkh"><span class="wki" style="width:56px">${iconFit(x.id,46,40)||d.e}</span><span class="wkn"><b>${d.n}</b><small style="color:${RAR[d.r||0]}">${RARN[d.r||0]} · ${v} 🪙 cada · tens ${n}${sel[0]==='i'?' (na mochila)':''}</small></span></div>
-   ${n>1?`<div class="scb" style="margin-top:8px">${[[1,'1'],[Math.max(1,n>>1),'Metade'],[n,'Todas']].map(([k,t])=>`<button data-slq="${k}" class="${q===k?'on':''}">${t}${k>1?' ('+k+')':''}</button>`).join('')}</div>`:''}
-   <p>Vendes <b>${q}</b> e recebes <b>+${v*q} 🪙</b>.</p>
-   <div class="scb"><button class="scgo${slConf?' warn':''}" data-slgo="1">${slConf?'Toca outra vez para confirmar':'💰 Vender'}</button><button data-slx="1">Cancelar</button></div></div>`;}
- if(!mnMulti)h+=`<button class="scall${slAll?' warn':''}" data-slall="1"${com.length?'':' disabled'}>${com.length?(slAll?`⚠️ Vender ${cu} unidades Comuns por +${cc} 🪙? Toca outra vez`:`💰 Vender a comida Comum do armazém · ${cu} un. · +${cc} 🪙`):'Sem comida Comum no armazém'}</button>`;
- h+=L.length?`<div class="scg">${L.map(([w,i,x])=>{const k=w+':'+i;return`<button class="scc${mnMulti?(mnPick.has(k)?' pk':''):slSel===k?' on':''}" data-sl="${k}" style="border-color:${RAR[IT[x.id].r||0]}">${iconFit(x.id,34,30)||IT[x.id].e}<small>${(x.q||1)>1?'×'+x.q+' · ':''}${sellVal(x.id)}🪙</small>${w==='i'?'<i>🎒</i>':''}</button>`;}).join('')}</div>`:'<p class="wkm">Não tens comida, bebida nem medicamentos para vender.</p>';
- return h+mnBar();}
 // ---------- Caixas (tipo CS:GO, sem chaves): abrem-se no esconderijo ----------
 // Cada caixa tem prémios com peso (= percentagem). A maioria é útil (moedas, munição, curas, materiais) e o raro é mesmo raro.
 const CXSP=['plasma','ak_col','m4_tox','mp5_inf','ceif','deagle_rei','kat_car','glaive','rev_brasa','tesla'];
@@ -6843,23 +6869,18 @@ $('optP').onclick=e=>{if(e.target.id==='optP'){$('optP').classList.add('hide');r
  else if(b.dataset.opt==='fps'){GFX.fps=!GFX.fps;GFX.fa=0;GFX.fn=0;GFX.fmx=0;try{localStorage.setItem('sobrev_fps',GFX.fps?'1':'0');}catch(e){}renderOpt();}
  else if(b.dataset.opt==='gfx'){GFX.mode=GFX.mode==='auto'?'alta':GFX.mode==='alta'?'baixa':'auto';GFX.q=1;try{localStorage.setItem('sobrev_gfx',GFX.mode);}catch(e){}resize();renderOpt();}
  else if(b.dataset.opt==='cloud'){if(!CLOUD.cfg){if(!PROF||!PROF.name){toast('Primeiro escolhe um nome');return;}cloudOpen('on');}else{saveGame();cloudPush(true);toast('☁️ A copiar…');}}
- else if(b.dataset.opt==='joy'){joy.en=!joy.en;try{localStorage.setItem('sobrev_joy',joy.en?'1':'0');}catch(e){}joy.x=joy.y=0;joy.id=null;renderOpt();}};$('bNade').onclick=throwNade;$('bUv').onclick=uvFera;$('fuseX').onclick=()=>$('fuseP').classList.add('hide');$('diffX').onclick=()=>$('diffP').classList.add('hide');$('cxOk').onclick=cxClose;$('cxSk').onclick=cxSkip;$('vitX').onclick=()=>{$('vitP').classList.add('hide');renderHub();};$('vitC').onclick=e=>{const b=e.target.closest('[data-vsk]');if(b)vitUse(b.dataset.vsk||null);};$('ordX').onclick=()=>{$('ordP').classList.add('hide');renderHub();};$('ordC').onclick=e=>{const b=e.target.closest('[data-ob]');if(b)ordBuy(b.dataset.ob);};$('scrX').onclick=scrClose;$('scrP').onclick=e=>{if(e.target.id==='scrP'){scrClose();return;}const L=scrList(),b=e.target.closest('button');if(!b)return;
- if(b.dataset.mnm){mnMulti=mnMulti?0:1;mnReset();scrSel=null;slSel=null;scrConf=scrAll=slConf=slAll=0;sfx('ui');scrRender();return;}
- if(b.dataset.mna){mnConf=0;for(const [w,i,x] of (mnTab==='sell'?sellList():L))if(mnTab==='sell'||!IT[x.id].esp)mnPick.add(w+':'+i);sfx('ui');scrRender();return;}
- if(b.dataset.mnc){mnReset();sfx('ui');scrRender();return;}
- if(b.dataset.mngo){if(mnTab==='sell'){const P=mnPicked(sellList());if(!P.length)return;if(!mnConf){mnConf=1;scrRender();return;}if(sellDo(P.map(([w,i,x])=>[w,i,x,x.q||1])))mnReset();mnConf=0;scrRender();return;}
-  const P=mnPicked(L);if(!P.length)return;const need=P.some(([,,x])=>IT[x.id].esp)?2:1;if(mnConf<need){mnConf++;scrRender();return;}if(scrDo(P))mnReset();mnConf=0;scrRender();return;}
- if((b.dataset.sl||b.dataset.sc)&&mnMulti){const k=b.dataset.sl||b.dataset.sc;if(mnPick.has(k))mnPick.delete(k);else mnPick.add(k);mnConf=0;sfx('ui');const y=$('scrC').scrollTop;scrRender();$('scrC').scrollTop=y;return;}
- if(b.dataset.mnt){mnReset();mnTab=b.dataset.mnt;scrSel=null;scrConf=0;scrAll=0;slSel=null;slQ=0;slConf=0;slAll=0;sfx('ui');scrRender();return;}
- if(b.dataset.sl){slSel=slSel===b.dataset.sl?null:b.dataset.sl;slQ=0;slConf=0;slAll=0;sfx('ui');scrRender();return;}
- if(b.dataset.slq){slQ=+b.dataset.slq;slConf=0;scrRender();return;}
- if(b.dataset.slx){slSel=null;slConf=0;scrRender();return;}
- if(b.dataset.slgo){const S=sellList(),it=S.find(([w,i])=>w+':'+i===slSel);if(!it){slSel=null;scrRender();return;}if(!slConf){slConf=1;scrRender();return;}const n=it[2].q||1,q=clamp(slQ||n,1,n);if(sellDo([[it[0],it[1],it[2],q]])){slSel=null;slQ=0;}slConf=0;scrRender();return;}
- if(b.dataset.slall){const com=sellList().filter(([w,,x])=>w==='s'&&(IT[x.id].r||0)===0);if(!com.length)return;if(!slAll){slAll=1;scrRender();return;}sellDo(com.map(([w,i,x])=>[w,i,x,x.q||1]));slAll=0;slSel=null;scrRender();return;}
- if(b.dataset.sc){scrSel=scrSel===b.dataset.sc?null:b.dataset.sc;scrConf=0;scrAll=0;sfx('ui');scrRender();return;}
- if(b.dataset.scx){scrSel=null;scrConf=0;scrRender();return;}
- if(b.dataset.scgo){const it=L.find(([w,i])=>w+':'+i===scrSel);if(!it){scrSel=null;scrRender();return;}const need=IT[it[2].id].esp?2:1;if(scrConf<need){scrConf++;scrRender();return;}if(scrDo([it])){scrSel=null;}scrConf=0;scrRender();return;}
- if(b.dataset.scall){const com=L.filter(([,,x])=>(x.r||0)===0&&!IT[x.id].esp);if(!com.length)return;if(!scrAll){scrAll=1;scrRender();return;}scrDo(com);scrAll=0;scrSel=null;scrRender();return;}};
+ else if(b.dataset.opt==='joy'){joy.en=!joy.en;try{localStorage.setItem('sobrev_joy',joy.en?'1':'0');}catch(e){}joy.x=joy.y=0;joy.id=null;renderOpt();}};$('bNade').onclick=throwNade;$('bUv').onclick=uvFera;$('fuseX').onclick=()=>$('fuseP').classList.add('hide');$('diffX').onclick=()=>$('diffP').classList.add('hide');$('cxOk').onclick=cxClose;$('cxSk').onclick=cxSkip;$('vitX').onclick=()=>{$('vitP').classList.add('hide');renderHub();};$('vitC').onclick=e=>{const b=e.target.closest('[data-vsk]');if(b)vitUse(b.dataset.vsk||null);};$('ordX').onclick=()=>{$('ordP').classList.add('hide');renderHub();};$('ordC').onclick=e=>{const b=e.target.closest('[data-ob]');if(b)ordBuy(b.dataset.ob);};$('scrX').onclick=scrClose;$('scrP').onclick=e=>{if(e.target.id==='scrP'){scrClose();return;}
+ const keep=f=>{const y=$('scrC').scrollTop;f();scrRender();$('scrC').scrollTop=y;};
+ const b=e.target.closest('button'),c=e.target.closest('[data-mk]');
+ if(b&&b.dataset.mnt){mnReset();mnTab=b.dataset.mnt;sfx('ui');scrRender();$('scrC').scrollTop=0;return;}
+ if(b&&b.dataset.mnc){sfx('ui');keep(mnReset);return;}
+ if(b&&b.dataset.mnf){const L=mnRows(),M=L.filter(([,,x])=>mnMatch(b.dataset.mnf,x)),all=M.every(([w,i])=>mnPick.has(w+':'+i));
+  for(const [w,i,x] of M){const k=w+':'+i;if(all)mnPick.delete(k);else if(!mnPick.has(k))mnPick.set(k,x.q||1);}mnConf=0;sfx('ui');keep(()=>{});return;}
+ if(b&&b.dataset.mq){const [w,i,dq]=b.dataset.mq.split(':'),k=w+':'+i,x=(w==='s'?PROF.stash:PROF.inv)[+i];if(!x||!mnPick.has(k))return;const n=x.q||1;let q=mnPick.get(k)+(+dq);if(q<1)q=1;if(q>n)q=n;mnPick.set(k,q);sfx('ui');keep(()=>{});return;}
+ if(b&&b.dataset.mngo){const S=mnSel(mnRows());if(!S.length)return;mnConf=1;sfx('ui');keep(()=>{});return;}
+ if(b&&b.dataset.mnno){mnConf=0;keep(()=>{});return;}
+ if(b&&b.dataset.mnok){const S=mnSel(mnRows());mnConf=0;if(!S.length){scrRender();return;}const ok=mnTab==='sell'?sellDo(S):scrDo(S);if(ok)mnPick.clear();keep(()=>{});return;}
+ if(c&&!b){const k=c.dataset.mk,[w,i]=k.split(':'),x=(w==='s'?PROF.stash:PROF.inv)[+i];if(!x)return;if(mnPick.has(k))mnPick.delete(k);else mnPick.set(k,x.q||1);mnConf=0;sfx('ui');keep(()=>{});return;}};
 $('wikiX').onclick=()=>$('wikiP').classList.add('hide');$('wikiP').onclick=e=>{if(e.target.id==='wikiP'){$('wikiP').classList.add('hide');return;}const t=e.target.closest('[data-wt]');if(t){WK.tab=t.dataset.wt;WK.open=null;wikiRender();$('wkC').scrollTop=0;return;}const c=e.target.closest('[data-wc]');if(c){WK.cat=c.dataset.wc;WK.open=null;wikiRender();$('wkC').scrollTop=0;return;}const w=e.target.closest('[data-wk]');if(w){WK.open=WK.open===w.dataset.wk?null:w.dataset.wk;const y=$('wkC').scrollTop;wikiRender();$('wkC').scrollTop=y;}};$('diffL').onclick=e=>{if(e.target.closest('#mpB')){sfx('ui');mpOpen();return;}const k=e.target.closest('[data-bk]');if(k){PROF.zsBoss=zsBk1(k.dataset.bk);sfx('ui');saveGame();diffOpen();return;}const kb=e.target.closest('[data-bb]');if(kb){PROF.bsBoss=['vibora','carn','cmd','tox'].includes(kb.dataset.bb)?kb.dataset.bb:'rei';sfx('ui');saveGame();diffOpen();return;}const si=e.target.closest('[data-si]');if(si){if(si.disabled)return;PROF.shInf=si.dataset.si==='1'?1:0;sfx('ui');saveGame();diffOpen();return;}const jm=e.target.closest('[data-jm]');if(jm){PROF.mode=+jm.dataset.jm;sfx('ui');diffOpen();return;}const jd=e.target.closest('[data-jd]');if(jd){if(jd.disabled)return;PROF.diff=+jd.dataset.jd;sfx('ui');diffOpen();return;}const b=e.target.closest('#jGo');if(!b)return;startRaid(+b.dataset.d,+b.dataset.m);};$('fuseP').onclick=e=>{if(e.target.id==='fuseP'||e.target.id==='fuseNo')$('fuseP').classList.add('hide');else if(e.target.id==='fuseGo')fuseAll();};$('cloudX').onclick=()=>$('cloudP').classList.add('hide');$('cloudOk').onclick=cloudConfirm;$('cloudR').onclick=()=>{audioInit();cloudOpen('rec');};
 ['cloudPin','cloudPin2'].forEach(k=>$(k).addEventListener('keydown',e=>{if(e.key==='Enter')cloudConfirm();}));
 if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden&&CLOUD.cfg&&bestSave)cloudPush(true,true);});
