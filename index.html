@@ -267,7 +267,7 @@ h1{font:800 clamp(30px,8vw,44px)/1.05 Inter,sans-serif;letter-spacing:-.03em;mar
 .gr .sl{font-size:22px}
 .mini{min-height:32px;font-size:12px}
 #hBar{position:fixed;left:0;right:0;bottom:0;border-width:1px 0 0;padding:10px max(12px,calc(50vw - 270px)) max(12px,env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--gl2)}
-#hDet{max-height:40vh;overflow:auto;margin-bottom:8px;position:relative}
+#hDet{max-height:40vh;overflow:auto;overflow-x:hidden;margin-bottom:8px;position:relative}
 #hDet.hide{display:none}
 .hdx{position:sticky;float:right;top:0;width:34px;height:34px;margin:-2px -2px 4px 8px;border-radius:10px;border:1px solid var(--ln);background:var(--cell2);font-size:15px}
 .sl.tr{outline:2px solid #ff6b6b;outline-offset:1px}.sl.tr::after{content:'🗑️';position:absolute;inset:0;background:rgba(255,80,70,.38);border-radius:12px;font-size:13px;display:flex;align-items:flex-end;padding:3px 5px}
@@ -366,6 +366,11 @@ h1{font:800 clamp(30px,8vw,44px)/1.05 Inter,sans-serif;letter-spacing:-.03em;mar
 .scc small i.uic{position:static;font-size:inherit}
 
 .jb3{flex-wrap:wrap}.jb3 button{flex:1 1 28%}
+
+/* os menus só deslizam na vertical; as barras de separadores deslizam na horizontal */
+#hub,.panel,#wkC,#det,#hDet,.mpsv{overflow-x:hidden!important;overscroll-behavior:contain;touch-action:pan-y}
+.tabs,.wkt,.wkc,#build .brow{touch-action:pan-x;overscroll-behavior-x:contain}
+html,body{overscroll-behavior:none;max-width:100vw}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -5262,7 +5267,7 @@ function renderOpt(){const el=$('optL');if(!el)return;try{joy;}catch(e){return;}
   `<div style="display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.08)"><span style="font-size:26px">🖼️</span><div style="flex:1"><b>Gráficos</b><div style="font-size:12px;opacity:.7">${GFX.mode==='auto'?'Ajusta a resolução sozinho para o jogo fluir.':GFX.mode==='alta'?'Máxima nitidez (pode pesar em telemóveis fracos).':'Poupa bateria e evita quebras.'}</div></div><button data-opt="gfx" style="min-width:96px;min-height:40px;border:0;border-radius:12px;color:#fff;font:700 14px Inter,sans-serif;background:#3a5a7a">${GFX.mode==='auto'?'Automático':GFX.mode==='alta'?'Alta':'Poupança'}</button></div>`+
   `<div style="display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.08)"><span style="font-size:26px">📊</span><div style="flex:1"><b>Contador de FPS</b><div style="font-size:12px;opacity:.7">Mostra no canto do ecrã os FPS, o pior frame e a resolução, para veres se o jogo está a fluir.</div></div><button data-opt="fps" style="min-width:96px;min-height:40px;border:0;border-radius:12px;color:#fff;font:700 14px Inter,sans-serif;background:${GFX.fps?'#2f7a45':'#3a5a7a'}">${GFX.fps?'Ligado':'Desligado'}</button></div>`+
   `<div style="display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.08)"><span style="font-size:26px">📱</span><div style="flex:1"><b>Rotação do ecrã</b><div style="font-size:12px;opacity:.7">${ROT==='a'?'Segue o telemóvel: vira-o e o jogo vira.':ROT==='h'?'Jogo sempre deitado (horizontal).':'Jogo sempre de pé (vertical).'}${rotOk()?'':' No iPhone usa o bloqueio de rotação do próprio telemóvel.'}</div></div><button data-opt="rot" style="min-width:96px;min-height:40px;border:0;border-radius:12px;color:#fff;font:700 14px Inter,sans-serif;background:#3a5a7a">${ROT==='a'?'Automática':ROT==='h'?'Horizontal':'Vertical'}</button></div>`+
-  row('joy','🕹️','Joystick','Se o desligares, tocas no ecrã para andar até lá.'+(joy.ok?'':' (só em ecrãs tácteis)'),joy.en)+
+  `<div style="display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.08)"><span style="font-size:26px">🎮</span><div style="flex:1"><b>Controlos</b><div style="font-size:12px;opacity:.7">${joy.en?'Andas com o analógico. Tocar no chão não mexe a personagem; tocar num baú, item, porta ou zombie só funciona se estiveres perto.':'Tocas no ecrã para andar até lá. Sem analógico.'}${joy.ok?'':' (só em ecrãs tácteis)'}</div></div><button data-opt="joy" style="min-width:96px;min-height:40px;border:0;border-radius:12px;color:#fff;font:700 14px Inter,sans-serif;background:#3a5a7a">${joy.en?'🕹️ Analógico':'👆 Toque'}</button></div>`+
   `<div style="display:flex;align-items:center;gap:12px;padding:12px 4px"><span style="font-size:26px">☁️</span><div style="flex:1"><b>Cópia na nuvem</b><div style="font-size:12px;opacity:.7">${CLOUD.cfg?(CLOUD.st==='net'?'Sem internet: tenta de novo mais tarde.':'Ligada · última cópia '+cloudAgo(CLOUD.cfg.at)):'Desligada: se desinstalares o jogo perdes o save.'}</div></div><button data-opt="cloud" style="min-width:96px;min-height:40px;border:0;border-radius:12px;color:#fff;font:700 14px Inter,sans-serif;background:${CLOUD.cfg?'#3a5a7a':'#2f8f4a'}">${CLOUD.cfg?'Copiar já':'Ativar'}</button></div>`;}
 
 // ---------- efeitos ----------
@@ -6762,8 +6767,20 @@ function joyVis(){const on=!!(joy.ok&&joy.en&&P&&state==='play'),el=$('joy');if(
  const bt=on&&buildSel?($('build').offsetHeight+12)+'px':'';if(bt!==joy.bt){joy.bt=bt;el.style.bottom=bt;}}
 var CAMO={x:0,y:0};
 function worldAt(sx,sy){return{x:P.x+CAMO.x+(sx-VW/2)/ZOOM,y:P.y+CAMO.y+(sy-VH/2)/ZOOM};}
-function setTarget(t){P.target=t;t.rp=0;t.tries=0;P.stuck=0;repath();}
-function tapAt(sx,sy){
+function anaOn(){return!!(joy.ok&&joy.en);}
+let TAPC=0,anaTT=0;
+function tgtPos(t){if(t.k==='move')return{x:t.x,y:t.y};if(t.k==='item')return t.g;if(t.k==='z')return t.z;if(t.k==='npc')return t.n;if(t.k==='bau')return t.b;if(t.k==='esc')return ESC;if(t.tx!=null)return{x:t.tx*TS+TS/2,y:t.ty*TS+TS/2};return null;}
+function setTarget(t){
+ if(TAPC&&anaOn()){ // 🕹️ só analógico: o toque nunca faz a personagem andar
+  if(t.k==='move'){marker=null;return;}
+  const q=tgtPos(t);let far=!q;
+  if(q){const d=Math.hypot(q.x-P.x,q.y-P.y);
+   if(t.k==='z'){const w=curWeapon();far=w.t==='g'?!(d<360&&los(P.x,P.y,q.x,q.y)):d>w.rng+q.r+40;}
+   else far=d>(t.k==='build'?2.6:2.2)*TS;}
+  if(far){marker=null;if(time-anaTT>1.5){anaTT=time;toast(t.k==='z'?'🎯 Está longe demais: chega-te mais perto com o analógico':'🕹️ Chega-te mais perto com o analógico');}return;}}
+ P.target=t;t.rp=0;t.tries=0;P.stuck=0;repath();}
+function tapAt(sx,sy){TAPC=1;try{tapAt0(sx,sy);}finally{TAPC=0;}}
+function tapAt0(sx,sy){
  if(state!=='play')return;
  const {x,y}=worldAt(sx,sy);let tx=clamp(x/TS|0,0,W-1),ty=clamp(y/TS|0,0,HT-1),i=ty*W+tx;
  marker={x,y,t:.5,c:'#ffffff'};
@@ -6969,13 +6986,23 @@ function runTarget(S,spd,dt){
    // o seguinte tem de estar mesmo perto e à vista: o jogador não sai a correr atrás de zombies longe
    const w0=curWeapon(),rg=w0.t==='g'?280:w0.rng+60;let nz=null,nd=rg;
    for(const z2 of zs){if(z2.dead||z2.hid)continue;const d2=Math.hypot(z2.x-P.x,z2.y-P.y);if(d2<nd&&los(P.x,P.y,z2.x,z2.y)){nd=d2;nz=z2;}}
+   if(t.back&&!t.back.z.dead&&!t.back.z.hid){P.target=t.back;t.back.rp=0;return;} // volta ao alvo que escolheste
    if(nz){P.target={k:'z',z:nz,auto:1,rp:0,tries:0};marker={x:nz.x,y:nz.y,t:.4,c:'#ff4040'};}else{P.target=null;P.path=[];}return;}
+  // 🎯 de 0,2 em 0,2 s vê se há outro inimigo bem mais perto
+  t.rt=(t.rt||0)-dt;if(t.rt<=0){t.rt=.2;
+   const w1=curWeapon(),rg1=w1.t==='g'?280:w1.rng+60,dc=Math.hypot(z.x-P.x,z.y-P.y);let nz=null,nd=rg1;
+   for(const z2 of zs){if(z2===z||z2.dead||z2.hid)continue;const d2=Math.hypot(z2.x-P.x,z2.y-P.y);if(d2<nd&&los(P.x,P.y,z2.x,z2.y)){nd=d2;nz=z2;}}
+   for(const a of animals)if(a!==z&&a.angry>0&&!a.dead){const d2=Math.hypot(a.x-P.x,a.y-P.y);if(d2<nd){nd=d2;nz=a;}}
+   if(nz){
+    if(t.auto){if(nd<dc*.75||dc-nd>40){P.target={k:'z',z:nz,auto:1,rp:0,tries:0,back:t.back};return;}}
+    else if(nd<70&&dc>nd+20){P.target={k:'z',z:nz,auto:1,rp:0,tries:0,back:t};return;}}} // escolhido à mão: só troca se um inimigo estiver colado a ti
   const w=curWeapon(),d=Math.hypot(z.x-P.x,z.y-P.y);
   const inR=w.t==='g'?d<360&&los(P.x,P.y,z.x,z.y):d<w.rng+z.r;
   if(inR){P.path=[];P.ang=Math.atan2(z.y-P.y,z.x-P.x);if(P.cd<=0)attack(S);}
   else if(t.auto){ // defesa automática: no máximo dá um passo curto para chegar ao golpe; nunca persegue
    if(w.t!=='g'&&d<w.rng+z.r+55&&los(P.x,P.y,z.x,z.y)){const s2=Math.min(d,spd*dt);move(P,(z.x-P.x)/d*s2,(z.y-P.y)/d*s2,false);P.ang=Math.atan2(z.y-P.y,z.x-P.x);}
-   else{P.target=null;P.path=[];}}
+   else{P.target=t.back&&!t.back.z.dead&&!t.back.z.hid?t.back:null;P.path=[];}}
+  else if(anaOn()){P.target=t.back||null;P.path=[];}
   else{t.rp-=dt;if(t.rp<=0){t.rp=.35;repath();}stepPath(spd,dt);}
   return;}
  if(t.k==='bau'){const d=Math.hypot(t.b.x-P.x,t.b.y-P.y);if(t.b.up>=0){P.target=null;return;}if(d<70){P.path=[];P.target=null;openBau(t.b);}else if(!stepPath(spd,dt)){if(++t.tries>3)giveUp();else repath();}return;}
