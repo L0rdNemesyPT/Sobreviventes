@@ -944,7 +944,7 @@ let tiles,obj,zone,tcol,houses,setts,P,inv,zs,bullets,items,parts,texts,clouds,r
 let wood,stone,scrap=0,kills,time,state='start',buildSel=null,curSett=-1,spawnT=0,secT=0,hudT=0,shake=0,saveT=30;
 let tgrass=new Uint8Array(W*240*2),baseT=[],WR=Math.random,seed=0,base0=null,marker=null,press=null,exts=[];
 const DAY=300,THR_T=150;
-function threat(){if(!P||!inRaid())return 1;if(ZS===3&&SHS)return shThreat();if(ZS&&ZSS)return (ZS===2?BSW:ZSW)[Math.max(0,Math.min(3,ZSS.z<0?ZSS.c:ZSS.z))].ty;return Math.min(10,1+Math.floor(Math.max(0,time-DAY*.08)/THR_T));}
+function threat(){if(!P||!inRaid())return 1;if(ZS===3&&SHS)return shThreat();if(ZS&&ZSS)return (ZS===2?BSW:ZSW)[Math.max(0,Math.min(3,ZSS.z<0?ZSS.c:ZSS.z))].ty;return Math.min(10,1+Math.floor(Math.max(0,time-DAY*.08)/THR_T)+(ZS?0:ZONE-1));}
 const THRC=['#7ddc7d','#a8dc6a','#d4d860','#f0c850','#f5a548','#f58a40','#f26a3a','#ee4a3a','#e0303a','#c81f4a'];
 let lastThr=0;
 let mm,mmc;
@@ -1352,6 +1352,53 @@ function extReach(){const s0=setts.find(s=>s.k===2)||setts[0];if(!s0)return;let 
  while(q.length){const i=q.pop(),x=i%W,y=i/W|0;for(const j of [i+1,i-1,i+W,i-W]){const nx=j%W,ny=j/W|0;if(nx<1||ny<1||nx>=W-1||ny>=H-1||seen[j]||solidAt(nx,ny,false))continue;seen[j]=1;q.push(j);}}
  const ok=e=>{for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(seen[(e.ty+dy)*W+e.tx+dx])return true;return false;};
  const good=exts.filter(ok);exts=(good.length>=3?good:exts).slice(0,W>=300?8:5);}
+// ===== 🛣️ Estradas de Viagem (só Extração, a solo): 2 placas na borda do mapa levam a um mapa novo =====
+// Cada viagem é uma Zona acima (+1 Ameaça = mais perigo e loot melhor; bónus de extração +25% por zona).
+// O destino de cada placa é uma semente fixa (o bioma sai dela), por isso gravar/recarregar volta ao mesmo mapa.
+let TRV=[],ZONE=1,TRVN=0,SEEDF=0,trvT=0,TRVC=null;const TRVT=5,TRVR=70;
+const TRVBN={n:'🌳 Vale Verde',s:'❄️ Serra Gelada',d:'🏜️ Deserto Seco',w:'☢️ Terra Queimada'};
+const TRVSD={N:['⬆','NORTE'],S:['⬇','SUL'],E:['➡','ESTE'],O:['⬅','OESTE']};
+const VIA={};if(typeof Image!=='undefined')for(const k of ['barreira','placa','mapa']){VIA[k]=new Image();VIA[k].src='img/via_'+k+'.png';}
+function bioOf(sd){const br=mulberry(sd^0xb10e5)(),bw=mulberry(sd^0x3a57e)();return br<.6?(bw<.27?'w':'n'):br<.8?'s':'d';}
+function trvGen(){TRV=[];if(ZS||(typeof MP!=='undefined'&&MP.room))return;const Rr=mulberry(seed^0x7a5e11),rri=(a,b)=>a+Math.floor(Rr()*(b-a+1));
+ const sides=['N','S','E','O'];for(let i=3;i>0;i--){const j=Math.floor(Rr()*(i+1));[sides[i],sides[j]]=[sides[j],sides[i]];}
+ for(const sd of sides){if(TRV.length>=2)break;
+  for(let t=0;t<600;t++){const hz=sd==='N'||sd==='S',a=rri(24,(hz?W:H)-25),d=rri(4,6);
+   const x=hz?a:sd==='O'?d:W-1-d,y=sd==='N'?d:sd==='S'?H-1-d:a;let bad=false;
+   for(let dy=-5;dy<=5&&!bad;dy++)for(let dx=-5;dx<=5;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const i=Y*W+X,tt=tiles[i],o=obj[i];
+    if(tt===T.WATER||tt===T.FLOOR||isWallT(tt)||zone[i]||(o&&(o.t==='prop'||o.t==='propx'||CONT[o.t]))){bad=true;break;}}
+   if(bad||exts.some(e=>Math.hypot(e.tx-x,e.ty-y)<35))continue;
+   for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){if(dx*dx+dy*dy>10)continue;const X=x+dx,Y=y+dy;if(X<1||Y<1||X>=W-1||Y>=H-1)continue;const i=Y*W+X;if(tiles[i]!==T.ROAD)tiles[i]=T.DIRT;obj[i]=null;}
+   if(!openReach(x,y,1500))continue;
+   let s2=Math.abs((seed*31+sd.charCodeAt(0)*104729+ZONE*7919+TRV.length*613)%999999937)|0;
+   for(let k=0;k<40&&TRV.length&&bioOf(s2)===TRV[0].bio;k++)s2=Math.abs((s2*48271+11)%999999937)|0;
+   TRV.push({tx:x,ty:y,x:x*TS+TS/2,y:y*TS+TS/2,sd,seed:s2||7,bio:bioOf(s2||7)});break;}}}
+function trvGo(tv){if(!P||ZS||!tv)return;
+ const keep={hp:P.hp,maxhp:P.maxhp,fome:P.fome,sede:P.sede,poison:P.poison,buffs:P.buffs,eq:P.eq,qs:P.qs,qsLast:P.qsLast,act:P.act,fist:P.fist};
+ const inv0=inv,t0=time,k0=kills,w0=wood,s0=stone,sc0=scrap,RS0=RS,hd=HARD;
+ try{scrFade();}catch(e){}closeOverlays();
+ ZONE=Math.min(10,ZONE+1);TRVN++;SEEDF=tv.seed;newGame(null);SEEDF=0;
+ Object.assign(P,keep);inv=inv0;time=t0;kills=k0;wood=w0;stone=s0;scrap=sc0;RS=RS0;HARD=hd;hdTagUpd();
+ // entra pelo lado oposto do mapa novo
+ const sd={N:'S',S:'N',E:'O',O:'E'}[tv.sd];let ok=false;
+ for(let t=0;t<900&&!ok;t++){const hz=sd==='N'||sd==='S',a=mri(Math.floor((hz?W:H)*.2),Math.floor((hz?W:H)*.8)),d=mri(5,10+(t>>6));
+  const x=hz?a:sd==='O'?d:W-1-d,y=sd==='N'?d:sd==='S'?H-1-d:a;if(x<2||y<2||x>W-3||y>H-3)continue;const tt=tiles[y*W+x];
+  if(solidAt(x,y,false)||tt===T.WATER||tt===T.FLOOR||zone[y*W+x])continue;if(t<800&&!openReach(x,y,1500))continue;P.x=x*TS+TS/2;P.y=y*TS+TS/2;ok=true;}
+ if(!ok)setTimeout(unstuckP,200);
+ zs=zs.filter(z=>Math.hypot(z.x-P.x,z.y-P.y)>650);
+ sfx('extract');toast(`🗺️ Zona ${ZONE} · ${TRVBN[BIO]||''}`);if(BION[BIO])setTimeout(()=>toast(BION[BIO]),2300);
+ setTimeout(()=>toast(TRV.length?'🛣️ Há mais estradas na borda do mapa (amarelo no mapa) · '+exts.length+' zonas de extração':'🚁 Encontra uma zona de extração (verde no mapa)'),4600);
+ saveGame();}
+function trvDraw(vx0,vx1,vy0,vy1){if(!TRV.length)return;
+ for(const e of TRV){if(e.x<vx0-200||e.x>vx1+200||e.y<vy0-220||e.y>vy1+200)continue;const pu=.5+.5*Math.sin(time*3),on=TRVC===e;
+  cx.fillStyle=`rgba(255,210,90,${.05+.07*pu+(on?.08:0)})`;cx.beginPath();cx.arc(e.x,e.y,TRVR,0,7);cx.fill();
+  cx.strokeStyle='rgba(255,210,90,.9)';cx.lineWidth=4;cx.setLineDash([14,10]);cx.lineDashOffset=-time*25;cx.beginPath();cx.arc(e.x,e.y,TRVR,0,7);cx.stroke();cx.setLineDash([]);
+  if(on){cx.strokeStyle='#ffd25a';cx.lineWidth=7;cx.beginPath();cx.arc(e.x,e.y,TRVR-8,-1.5708,-1.5708+6.2832*Math.min(1,trvT/TRVT));cx.stroke();}
+  const B=VIA.barreira,Pl=VIA.placa,bx=e.sd==='E'?e.x+62:e.sd==='O'?e.x-62:e.x,by=e.sd==='N'?e.y-58:e.sd==='S'?e.y+70:e.y+8;
+  if(B&&B.complete&&B.naturalWidth)cx.drawImage(B,bx-75,by-50);
+  if(Pl&&Pl.complete&&Pl.naturalWidth){const px=e.x+(e.sd==='E'?-40:e.sd==='O'?40:e.sd==='N'?78:0)-52,py=e.y-(e.sd==='N'?120:150);cx.drawImage(Pl,px,py);
+   cx.save();cx.translate(px+52,py+40);cx.transform(1,.24,0,1,0,0);cx.textAlign='center';cx.fillStyle='#fff';cx.font='900 13px Inter,sans-serif';
+   cx.fillText(TRVSD[e.sd][0]+' '+TRVSD[e.sd][1],0,-4);cx.font='800 11px Inter,sans-serif';cx.fillText(TRVBN[e.bio],0,12);cx.fillStyle='#ffd25a';cx.font='800 10px Inter,sans-serif';cx.fillText('ZONA '+Math.min(10,ZONE+1),0,26);cx.restore();}}}
 function gen(seed){
  {const br=mulberry(seed^0xb10e5)();const bw=mulberry(seed^0x3a57e)();BIO=(typeof window!=='undefined'&&window.__BIO)||(br<.6?(bw<.27?'w':'n'):br<.8?'s':'d');
    ZMAP=ZS===1?((typeof window!=='undefined'&&window.__ZMAP)||['cid','doc','aer'][Math.floor(mulberry(seed^0x7a11c3)()*3)]):ZS===2?((typeof window!=='undefined'&&window.__ZMAP)||['cid','pri','fav'][Math.floor(mulberry(seed^0x5e11a7)()*3)]):'cid';if(ZMAP==='aer')BIO='d';else if(ZMAP==='doc'&&BIO==='d')BIO='n';applyBiome();}
@@ -1794,7 +1841,7 @@ function drawMini(S){
  if(S.radar>0){mctx.fillStyle='#ff3b3b';const ox=FLC?FLC.dx:0,oy=FLC?FLC.dy:0;for(const z of zs){const d=Math.hypot(z.x-P.x,z.y-P.y);if(d<S.radar)mctx.fillRect((z.x/TS-ox-sx)*k-1.5,(z.y/TS-oy-sy)*k-1.5,3,3);}}
  if(TERRV&&!UGm){mctx.fillStyle='rgba(255,215,70,'+(.6+.4*Math.sin(time*5))+')';for(const [x,y] of TERRV.L){const o=obj[y*W+x];if(!o||!CONT[o.t])continue;const ex=(x+.5-sx)*k,ey=(y+.5-sy)*k;if(ex>0&&ey>0&&ex<110&&ey<110)mctx.fillRect(ex-1.5,ey-1.5,3,3);}}
  if(!UGm){mctx.fillStyle='#ffd25a';for(const n of npcs){const ex=(n.x/TS-sx)*k,ey=(n.y/TS-sy)*k;if(ex>0&&ey>0&&ex<110&&ey<110)mctx.fillRect(ex-2,ey-2,4,4);}
- mctx.fillStyle='#4f4';for(const e of exts){const ex=clamp((e.tx-sx)*k,4,106),ey=clamp((e.ty-sy)*k,4,106);mctx.fillRect(ex-3,ey-3,6,6);}
+ mctx.fillStyle='#4f4';for(const e of exts){const ex=clamp((e.tx-sx)*k,4,106),ey=clamp((e.ty-sy)*k,4,106);mctx.fillRect(ex-3,ey-3,6,6);}mctx.fillStyle='#ffd25a';for(const e of TRV){const ex=clamp((e.tx-sx)*k,4,106),ey=clamp((e.ty-sy)*k,4,106);mctx.fillRect(ex-3,ey-3,6,6);}
  evMini(mctx,k,sx,sy,false);poiMini(mctx,k,sx,sy,false);escMini(mctx,k,sx,sy,false);postoMini(mctx,k,sx,sy,false);}mpMini(mctx,k,sx,sy,false);pingsMini(mctx,k,sx,sy,false);
  mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(55,55,3,0,7);mctx.fill();
 }
@@ -1804,7 +1851,7 @@ function openMap(){if(state!=='play')return;if(inUG()){toast('🗺️ Aqui em ba
  c.font='5px sans-serif';c.textAlign='center';c.fillStyle='#fff';for(const s of setts)c.fillText(s.n,s.cx,s.y-1);c.fillStyle='#bfe8a0';for(const w of WILD)c.fillText('🌲 '+w.n,w.x,w.y-w.r*.55);c.fillStyle='#fff';
  for(const n of npcs){c.fillStyle='#ffd25a';c.fillRect(n.x/TS-1.5,n.y/TS-1.5,3,3);c.fillStyle='#ffe9a0';c.fillText('💬 '+n.n,n.x/TS,n.y/TS-4);}
  if(mil){c.strokeStyle='#b8e07a';c.lineWidth=1;c.beginPath();c.arc(mil.tx,mil.ty,mil.R+1,0,7);c.stroke();c.fillStyle='#d8f0a0';c.fillText('🎖️ Acampamento Militar',mil.tx,mil.ty-mil.R-3);}
- for(const e of exts){c.fillStyle='#4f4';c.beginPath();c.arc(e.tx,e.ty,3,0,7);c.fill();c.fillStyle='#bfb';c.fillText('🚁 '+e.n,e.tx,e.ty-5);}
+ for(const e of exts){c.fillStyle='#4f4';c.beginPath();c.arc(e.tx,e.ty,3,0,7);c.fill();c.fillStyle='#bfb';c.fillText('🚁 '+e.n,e.tx,e.ty-5);}for(const e of TRV){c.fillStyle='#ffd25a';c.beginPath();c.arc(e.tx,e.ty,3.5,0,7);c.fill();c.fillText('🛣️ '+TRVBN[e.bio],clamp(e.tx,30,W-30),clamp(e.ty+(e.sd==='N'?12:-6),10,H-4));}
  evMini(c,1,0,0,true);poiMini(c,1,0,0,true);escMini(c,1,0,0,true);postoMini(c,1,0,0,true);phMap(c);mpMini(c,1,0,0,true);pingsMini(c,1,0,0,true);
  $('fmHint').textContent=MP.ok&&mpPeersHere().length?'Toca no mapa para marcar um sítio · toca fora para fechar':'Toca para fechar';}
 mini.onclick=openMap;$('shGo').onclick=e=>{e.stopPropagation();shGo();};$('fullmap').onclick=e=>{if(e.target.id==='fm'&&MP.ok&&mpPeersHere().length){const r=e.target.getBoundingClientRect(),tx=(e.clientX-r.left)/r.width*W|0,ty=(e.clientY-r.top)/r.height*H|0;if(tx>=0&&ty>=0&&tx<W&&ty<H){mpPing(tx,ty);$('fullmap').classList.add('hide');state='play';return;}}
@@ -1917,7 +1964,7 @@ function dropGround(x,y,it,nop,mine){const g={x:x+mr(-12,12),y:y+mr(-12,12),it,n
 let mpJoin=0;
 function newGame(sv){
  if(sv){ZS=sv.md===3?3:sv.md===2?2:sv.md?1:0;HERO=ZS===3&&sv.zss&&sv.zss.he?1:0;}
- setMap(MAPN(ZS));seed=sv?sv.seed:(mpJoin||(Date.now()%1e9)|0);gen(seed);try{MP.rt=Date.now();}catch(e){}
+ setMap(MAPN(ZS));if(sv){ZONE=Math.max(1,Math.min(10,sv.zn|0||1));TRVN=sv.tn|0;}seed=sv?sv.seed:(SEEDF||mpJoin||(Date.now()%1e9)|0);gen(seed);trvGen();if(TRV.length&&typeof buildMini==='function')buildMini();trvT=0;TRVC=null;try{MP.rt=Date.now();}catch(e){}
  base0={t:obj.map(o=>o?o.t:null),h:obj.map(o=>o?o.hp:0)}; // tipo e vida de cada objeto no início (para guardar só o que mudou, sem criar milhares de textos)
  const s=setts.find(s=>s.k===1)||setts[0]||{x:W/2|0,y:H/2|0,w:4,h:4,cx:W/2|0,cy:H/2|0};
  P={me:1,x:s.x*TS+TS*2,y:(s.cy-1)*TS+TS,r:15,hp:100,maxhp:100,fome:100,sede:100,ang:0,act:1,cd:0,swing:0,poison:0,hurt:0,flash:0,
@@ -1952,7 +1999,7 @@ const KEY='sobreviventes_save_v1';let DB=null,UID=null,saving=false,bestSave=nul
 function snapshot(){
  const diff=[];for(let i=0;i<W*HT;i++){const o=obj[i];if(o?o.t!==base0.t[i]||o.hp!==base0.h[i]:base0.t[i]!==null)diff.push(o?(o.max?[i,o.t,o.hp,o.max]:[i,o.t,o.hp]):[i]);}
  const win=[];for(const h of houses)for(const i of h.wins)if(tiles[i]===T.WINB)win.push(i);
- return{v:1,mw:W,mv:MAPV,zv:ZS?ZSV:undefined,hd:HARD,md:ZS|0,zss:ZS===3?shSave():ZS&&ZSS?{c:ZSS.c,z:ZSS.z,l:ZSS.left,bd:ZSS.bd,mb:ZSS.mb,bk:ZSS.bk}:undefined,seed,time,wood,stone,sc:scrap,kills,win,ns:npcs.map(n=>n.offers.map(o=>o.s)),at:Date.now(),
+ return{v:1,mw:W,mv:MAPV,zv:ZS?ZSV:undefined,hd:HARD,md:ZS|0,zn:ZONE>1?ZONE:undefined,tn:TRVN||undefined,zss:ZS===3?shSave():ZS&&ZSS?{c:ZSS.c,z:ZSS.z,l:ZSS.left,bd:ZSS.bd,mb:ZSS.mb,bk:ZSS.bk}:undefined,seed,time,wood,stone,sc:scrap,kills,win,ns:npcs.map(n=>n.offers.map(o=>o.s)),at:Date.now(),
   P:{x:P.x,y:P.y,hp:P.hp,fome:P.fome,sede:P.sede,act:P.act,poison:P.poison,buffs:P.buffs||{},eq:P.eq,qs:P.qs,qsLast:P.qsLast},inv,diff,regrow,
   items:items.map(g=>({x:g.x|0,y:g.y|0,it:g.it})).concat(bauCur&&bauCur.tile!=null?bauCur.items.filter(Boolean).map(it=>({x:P.x|0,y:P.y|0,it})):[]),baus:baus.filter(b=>b.up<0).map(b=>({x:b.x|0,y:b.y|0,items:b.items})),bc:BC?{g:BC.g.map(q=>q.dead?1:0),f:BC.found}:null,bl:GANG?{g:GANG.g.map(q=>q.dead?1:0),f:GANG.found}:null,lh:LATAS.map(l=>l.hz?1:0),zs:zs.filter(z=>!z.bcg&&!z.gg).map(z=>({k:z.k,n:z.nid,x:z.x|0,y:z.y|0,hp:Math.ceil(z.hp),max:z.max,pw:z.pw,sm:z.sm,ar:z.ar!=null?Math.ceil(z.ar):undefined,cr:z.cr?1:undefined,hx:z.hx!=null?z.hx|0:undefined,hy:z.hy!=null?z.hy|0:undefined,po:z.post?1:undefined,mu:z.mut||undefined,am:z.affM||undefined}))};}
 function inRaid(){return P&&(state==='play'||state==='inv'||state==='map'||state==='trade'||state==='bau');}
@@ -3511,6 +3558,7 @@ function wkWeapon(id){const d=IT[id],w=d.w,it={id,q:1},gun=w.t==='g',pel=w.pel||
  return h+'</div>';}
 function wkGuide(){const S=(t,b)=>`<div class="wkg"><b>${t}</b><p>${b}</p></div>`;
  return S('🎮 Como se joga','Toca no chão para andar (ou usa o joystick). Toca num zombie para atacar, numa caixa para a abrir e num item para o apanhar. Árvores e rochas dão madeira e pedra. Se um zombie chegar perto, defendes-te sozinho.')+
+ S('🛣️ Estradas de Viagem','Na Extração (a solo) há 2 placas amarelas na borda do mapa, cada uma com o destino escrito. Fica 5 segundos junto a uma para viajares para um mapa novo, sempre diferente: levas a mochila, o equipamento, a vida, a fome e a sede. Cada viagem é uma Zona acima: mais Ameaça, mais zombies e loot melhor, e o bónus de extração sobe 25% por zona. Todos os mapas têm zonas de extração.')+
  S('🚁 Extração','Entra no mundo aberto com o teu equipamento, junta loot e sai por uma zona de extração (verde no mapa) para o guardar no armazém. Se morreres ficas com o equipamento, que perde muita durabilidade (menos o que está no +4), mas perdes o que levavas na mochila. O armazém fica sempre seguro. Quanto mais tempo ficas, mais sobe a Ameaça: mais zombies, mas loot melhor. Sair vivo dá um bónus de moedas: +30 no Normal, +80 no Difícil e +150 no Difícil II.')+
  S('🏪 Posto do Velho Tobias','Em algumas partidas da Extração há uma base muralhada de comércio (🏪 no mapa), sempre aberta. É zona segura: os zombies não entram, lá dentro não se dispara e a vida recupera devagar. Duas sentinelas nas torres disparam contra os zombies que se aproximam. O Velho Tobias tem uma loja maior que a dos outros comerciantes (armas, mods, consumíveis e materiais, que mudam em cada partida) e compra peixe e sucata. Há também uma máquina de venda e uma fogueira.')+
  S('🔧 Bancada de Trabalho','No esconderijo. Fabrica com materiais (🔩 Sucata, ⚙️ Peças Mecânicas, 🧨 Pólvora, 🧵 Tecido, 🔌 Componentes Eletrónicos, 🧪 Químicos) e poucas moedas. Os materiais aparecem em caixotes, carros, armários e cozinhas, e também saem ao desmontar armas e equipamento no Mercado Negro. Separadores: Munição, Explosivos (Molotov, Bomba de Pregos, Granada, Mina), Armas (Lança, Machete, Torreta Portátil), Equipamento (Mochila Costurada, Armadura de Sucata), Médico, Armadilhas (Alarme de Latas, Armadilha de Urso, arame, sacos), Mods/Kits e Cozinhar. Melhora a bancada para abrir mais receitas.')+
@@ -6701,7 +6749,7 @@ function shDrawObj(o,x,y,tx,ty){if(!ATL.ok)return;
   if(o.t==='tfogo'&&SHS&&SHS.ph==='night'&&Math.random()<.5)addP({x:x+24+mr(-14,14),y:y+30+mr(-6,6),vx:mr(-6,6),vy:mr(-60,-30),l:.5,ml:.5,s:mr(4,7),t:'fire'});
   if(o.hp<o.max)hpBar(x+24,y-6,40,o.hp/o.max);}}
 
-function startRaid(hd,md){scrFade();hiTold=0;HIK=0;XM=xmasOn();XFL=[];if(XM)setTimeout(()=>toast('🎄 Evento de Natal! Duendes e o Pai Natal Zombie andam por aí: apanha Presentes e Bengalas de Doce.'),2600);
+function startRaid(hd,md){ZONE=1;TRVN=0;SEEDF=0;scrFade();hiTold=0;HIK=0;XM=xmasOn();XFL=[];if(XM)setTimeout(()=>toast('🎄 Evento de Natal! Duendes e o Pai Natal Zombie andam por aí: apanha Presentes e Bengalas de Doce.'),2600);
  HERO=md===4?1:0;if(HERO)md=3;
  ZS=md===3?3:md===2?2:md?1:0;HARD=hd&&PROF&&((ZS===3?(HERO?heHardOk():shHardOk()):ZS===2?bsHardOk():ZS?zsHardOk():hardOk())||MP.room)?1:0;if(HARD&&hd===2&&(hard2Ok(HERO?4:ZS)||MP.room))HARD=2;if(PROF&&!MP.room){PROF.diff=HARD;PROF.mode=HERO?4:ZS;}
  audioInit();$('hub').classList.add('hide');$('mpP').classList.add('hide');$('diffP').classList.add('hide');
@@ -6743,10 +6791,10 @@ function doExtract(ex){
  PROF.eq=P.eq;PROF.inv=inv;PROF.qs=qsNorm(P.qs);const st=PROF.stats;st.raids++;st.extr++;st.kills+=kills;if(ZS===3&&SHS&&SHS.hero){st.hrx=(st.hrx||0)+1;if(ex.win){st.hrw=(st.hrw||0)+1;if(HARD)st.hrw2=(st.hrw2||0)+1;}st.hrb=Math.max(st.hrb||0,SHS.w);}else if(ZS===3){st.shx=(st.shx||0)+1;if(ex.win){st.shw=(st.shw||0)+1;if(HARD)st.shw2=(st.shw2||0)+1;}st.shb=Math.max(st.shb||0,SHS?SHS.w:0);}else if(ZS===2){st.bsx=(st.bsx||0)+1;if(ex.win){st.bsw=(st.bsw||0)+1;if(HARD)st.bsw2=(st.bsw2||0)+1;}}else if(ZS){st.zsx=(st.zsx||0)+1;if(ex.win){st.zsw=(st.zsw||0)+1;if(HARD)st.zsw2=(st.zsw2||0)+1;}}
  let bonus=null;if(HARD){st.hextr=(st.hextr||0)+1;for(let t=0;t<40;t++){bonus=roll(LOOT.mcrate,'mcrate');if(isGear(bonus.id))break;}
   if(isGear(bonus.id))bonus.r=Math.max(HARD===2?3:2,bonus.r||0);if(IT[bonus.id].w)bonus.dur=100;if(addTo(PROF.inv,Object.assign({},bonus))&&addTo(PROF.stash,bonus)){}}
- const exB=ex&&!ex.lose&&!ex.tk?[30,80,150][HARD|0]:0;if(exB){const left=addTo(PROF.stash,{id:'moeda',q:exB});if(left)addTo(PROF.inv,{id:'moeda',q:left});}
+ const exB=ex&&!ex.lose&&!ex.tk?Math.round([30,80,150][HARD|0]*(ZS?1:1+.25*(ZONE-1))):0;if(exB){const left=addTo(PROF.stash,{id:'moeda',q:exB});if(left)addTo(PROF.inv,{id:'moeda',q:left});}
  const best=carried.filter(x=>isGear(x.id)).sort((a,b)=>(b.r||0)-(a.r||0)).slice(0,6);
  const rc_=rsCount([...carried,...(P.qs||[])]);
- $('exT').innerHTML=rsHTML(1,{items:carried.length,coins:rc_.coins,boxes:rc_.boxes,rare:rc_.rare})+(ZS&&ex.win?`<div style="color:#ffd25a;font-weight:800;margin-bottom:6px">🏆 ${ZS===3?(SHS&&SHS.hero?'Vitória do Herói':'Abrigo defendido'):ZS===2?'Cidade Sem Lei libertada':'Cenário Zombie concluído'}!</div>`:'')+`<div class="rsX">${ex.sh?`Aguentaste <b>${SHS?SHS.w:0}</b> vaga${SHS&&SHS.w===1?'':'s'}.${ex.lose?' O abrigo caiu, mas ficas com tudo o que tinhas.':''}`:`Saíste por <b>${ex.n}</b>.`}${ZS===2&&P.bref?' '+P.bref+(P.bref>1?' reféns libertados.':' refém libertado.'):''}</div>`+(exB?`<div style="margin-top:8px;color:#ffd25a;font-weight:800">💰 Bónus de extração: +${exB} 🪙 <small style="opacity:.7;font-weight:600">(no armazém)</small></div>`:'')+(bonus?`<div style="margin-top:10px;color:#ff9a8a">💀 Caixa de bónus do difícil: <b style="color:${RAR[bonus.r||0]}">${ie(bonus.id)} ${IT[bonus.id].n}${bonus.q>1?' ×'+bonus.q:''}</b></div>`:'')+
+ $('exT').innerHTML=rsHTML(1,{items:carried.length,coins:rc_.coins,boxes:rc_.boxes,rare:rc_.rare})+(ZS&&ex.win?`<div style="color:#ffd25a;font-weight:800;margin-bottom:6px">🏆 ${ZS===3?(SHS&&SHS.hero?'Vitória do Herói':'Abrigo defendido'):ZS===2?'Cidade Sem Lei libertada':'Cenário Zombie concluído'}!</div>`:'')+`<div class="rsX">${ex.sh?`Aguentaste <b>${SHS?SHS.w:0}</b> vaga${SHS&&SHS.w===1?'':'s'}.${ex.lose?' O abrigo caiu, mas ficas com tudo o que tinhas.':''}`:`Saíste por <b>${ex.n}</b>.`}${ZS===2&&P.bref?' '+P.bref+(P.bref>1?' reféns libertados.':' refém libertado.'):''}</div>`+(exB?`<div style="margin-top:8px;color:#ffd25a;font-weight:800">💰 Bónus de extração: +${exB} 🪙${!ZS&&ZONE>1?' (Zona '+ZONE+')':''} <small style="opacity:.7;font-weight:600">(no armazém)</small></div>`:'')+(!ZS&&TRVN?`<div style="margin-top:4px;color:#ffd25a;font-weight:700">🗺️ Mapas visitados: ${TRVN+1} · chegaste à Zona ${ZONE}</div>`:'')+(bonus?`<div style="margin-top:10px;color:#ff9a8a">💀 Caixa de bónus do difícil: <b style="color:${RAR[bonus.r||0]}">${ie(bonus.id)} ${IT[bonus.id].n}${bonus.q>1?' ×'+bonus.q:''}</b></div>`:'')+
   (best.length?`<div style="margin-top:10px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${best.map(x=>`<span style="border:2px solid ${RAR[x.r||0]};border-radius:8px;padding:4px 6px">${ie(x.id)} ${RARE[x.r||0]}</span>`).join('')}</div>`:'');
  if(escRw)$('exT').innerHTML+=escRw;
  $('exT').innerHTML+=rsNext();$('extr').classList.remove('hide');saveGame();}
@@ -7265,6 +7313,9 @@ function update(dt){
   const tx=(inFL()?flSP().x:P.x)/TS|0,ty=(inFL()?flSP().y:P.y)/TS|0;let si=-1;setts.forEach((s,i)=>{if(tx>=s.x&&tx<s.x+s.w&&ty>=s.y&&ty<s.y+s.h)si=i;});
   if(si!==curSett){if(si>=0)toast(({2:'🏙️ ',3:'🌾 ',4:'🏚️ '}[setts[si].k]||'🏘️ ')+setts[si].n);curSett=si;}{const wi=wildAt(P.x,P.y);if(wi!==curWild){if(wi>=0&&WILD[wi])toast('🌲 '+WILD[wi].n+': pouco para saquear, mas há muita caça e peixe no lago');curWild=wi;}}
  }
+ // 🛣️ viagem
+ {const tv=!P.down&&!ZS&&TRV.find(e=>Math.hypot(e.x-P.x,e.y-P.y)<TRVR);
+  if(tv){const b=Math.ceil(TRVT-trvT);trvT+=dt;TRVC=tv;if(Math.ceil(TRVT-trvT)!==b)sfx('beep');if(trvT>=TRVT){trvT=0;TRVC=null;trvGo(tv);return;}}else{trvT=0;TRVC=null;}}
  // extração
  {const ex=!P.down&&exts.find(e=>Math.hypot(e.x-P.x,e.y-P.y)<EXR);
   if(ex){const b=Math.ceil(EXT-P.extT);P.extT=(P.extT||0)+dt;if(Math.ceil(EXT-P.extT)!==b)sfx('beep');P.ext=ex;heliOn(true);if(P.extT>=EXT){doExtract(ex);return;}
@@ -7337,7 +7388,7 @@ for(const r of regrow){if(r.t!=='tree'&&r.t!=='rock')continue;const x=(r.i%W)*TS
   cx.restore();}
  cx.globalAlpha=1;
  // zonas de extração
- zsDrawGround();
+ zsDrawGround();trvDraw(vx0,vx1,vy0,vy1);
  for(const e of exts){if(e.x<vx0-EXR||e.x>vx1+EXR||e.y<vy0-EXR||e.y>vy1+EXR)continue;const pu=.5+.5*Math.sin(time*3);
   if(ATL.ok&&e.zs!==2){cx.save();cx.beginPath();cx.arc(e.x,e.y,EXR*1.08,0,7);cx.clip();spr('heli',e.x,e.y,.5,.5);cx.restore();}
   cx.fillStyle=`rgba(70,255,120,${.06+.08*pu})`;cx.beginPath();cx.arc(e.x,e.y,EXR,0,7);cx.fill();
@@ -7532,7 +7583,7 @@ for(const r of regrow){if(r.t!=='tree'&&r.t!=='rock')continue;const x=(r.i%W)*TS
     g=lx.createRadialGradient(zx,zy,0,zx,zy,rr);g.addColorStop(0,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.beginPath();lx.moveTo(zx,zy);lx.arc(zx,zy,rr,(z.ang||0)-.4,(z.ang||0)+.4);lx.closePath();lx.fill();
     g=lx.createRadialGradient(zx,zy,0,zx,zy,60*ZOOM);g.addColorStop(0,'rgba(0,0,0,.9)');g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(zx-60*ZOOM,zy-60*ZOOM,120*ZOOM,120*ZOOM);}}
   for(const [fx,fy] of fireVis){const lx2=(fx-camx)*ZOOM+VW/2,ly2=(fy-camy)*ZOOM+VH/2,rr=(210+Math.sin(time*9)*8)*ZOOM;g=lx.createRadialGradient(lx2,ly2,0,lx2,ly2,rr);g.addColorStop(0,'rgba(0,0,0,.95)');g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(lx2-rr,ly2-rr,rr*2,rr*2);}
-  for(const e of exts){const lx2=(e.x-camx)*ZOOM+VW/2,ly2=(e.y-camy)*ZOOM+VH/2,rr=170*ZOOM;if(lx2<-rr||ly2<-rr||lx2>VW+rr||ly2>VH+rr)continue;g=lx.createRadialGradient(lx2,ly2,0,lx2,ly2,rr);g.addColorStop(0,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(lx2-rr,ly2-rr,rr*2,rr*2);}
+  for(const e of exts.concat(TRV)){const lx2=(e.x-camx)*ZOOM+VW/2,ly2=(e.y-camy)*ZOOM+VH/2,rr=170*ZOOM;if(lx2<-rr||ly2<-rr||lx2>VW+rr||ly2>VH+rr)continue;g=lx.createRadialGradient(lx2,ly2,0,lx2,ly2,rr);g.addColorStop(0,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(lx2-rr,ly2-rr,rr*2,rr*2);}
   for(const [ax,ay,fl] of lampVis){if(fl&&Math.sin(time*23+ax)<=.2)continue;const lx2=(ax-camx)*ZOOM+VW/2,ly2=(ay-camy)*ZOOM+VH/2,rr=170*ZOOM;g=lx.createRadialGradient(lx2,ly2,0,lx2,ly2,rr);g.addColorStop(0,'rgba(0,0,0,.9)');g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(lx2-rr,ly2-rr,rr*2,rr*2);}
   for(const l of lights){const lx2=(l.x-camx)*ZOOM+VW/2,ly2=(l.y-camy)*ZOOM+VH/2,rr=l.r*ZOOM;g=lx.createRadialGradient(lx2,ly2,0,lx2,ly2,rr);g.addColorStop(0,`rgba(0,0,0,${l.t/l.ml})`);g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(lx2-rr,ly2-rr,rr*2,rr*2);}
   for(const p of parts)if(p.t==='fire'){const lx2=(p.x-camx)*ZOOM+VW/2,ly2=(p.y-camy)*ZOOM+VH/2;lx.globalAlpha=.25*p.l/p.ml;lx.fillStyle='#000';lx.beginPath();lx.arc(lx2,ly2,40*ZOOM,0,7);lx.fill();}
@@ -7667,7 +7718,7 @@ function hud(){
  {let ne=null,nd=1e9;if(inUG()){for(const L of UGL){if(L.oi<0)continue;const d=Math.hypot(L.ux-P.x,L.uy-P.y);if(d<nd){nd=d;ne={x:L.ux,y:L.uy,n:L.k==='cave'?'Saída da gruta':'Saída do metro',ug:1};}}}
   else{const Q=flSP();for(const e of exts){const d=Math.hypot(e.x-Q.x,e.y-Q.y);if(d<nd){nd=d;ne=e;}}}
   if(ne){const Q=inUG()?P:flSP(),a=Math.atan2(ne.y-Q.y,ne.x-Q.x);setH($('exN'),`${FLC?(FLC.terr?'🏙️ ':'🏢 ')+flName(FLC)+' · ':''}${ne.ug?'🚪':'🚁'} ${ne.n} · ${Math.round(nd/TS*2)} m <span style="display:inline-block;transform:rotate(${a}rad)">➜</span>`);}
-  const bx=$('exBox');if(P.ext&&state==='play'){bx.classList.remove('hide');setH(bx,`A EXTRAIR · ${Math.ceil(EXT-P.extT)}s<i style="width:${P.extT/EXT*100}%"></i>`);}else bx.classList.add('hide');}
+  const bx=$('exBox');if(P.ext&&state==='play'){bx.classList.remove('hide');setH(bx,`A EXTRAIR · ${Math.ceil(EXT-P.extT)}s<i style="width:${P.extT/EXT*100}%"></i>`);}else if(TRVC&&state==='play'){bx.classList.remove('hide');setH(bx,`🛣️ A VIAJAR para ${TRVBN[TRVC.bio]} · ${Math.ceil(TRVT-trvT)}s<i style="width:${trvT/TRVT*100}%"></i>`);}else bx.classList.add('hide');}
  {const b=P.buffs||{};setT($('buffs'),[b.regen?`💚 ${Math.ceil(b.regen.t)}s`:'',b.spd?`⚡ ${Math.ceil(b.spd.t)}s`:'',b.immune?`🧪 ${Math.ceil(b.immune.t)}s`:'',b.warm?`🔥 ${Math.ceil(b.warm.t)}s`:'',b.fresh?`❄️ ${Math.ceil(b.fresh.t)}s`:''].filter(Boolean).join('  '));}
  drawMini(S);
 }
