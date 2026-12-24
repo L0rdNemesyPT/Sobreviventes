@@ -7951,9 +7951,11 @@ function amMul(){if(!P||!inRaid())return 1;return(1+Math.min(1,.15*(threat()-1))
 const AMW={cel:.5,b50:.25,b762:.6,b357:.6,cart:.7};
 function zAmmo(z){const zt=ZT[z.k];if(zt.hum&&zt.dog)return;const big=zt.boss||zt.zb||z.k==='acor'||z.k==='ret'||z.k==='chefe'||z.k==='seg'||z.k==='punho';
  const aOf=it=>{const w=it&&IT[it.id]&&IT[it.id].w,a=w&&w.a;return a&&IT[a]&&IT[a].s==='ammo'?a:null;};
- const a=aOf(curWeaponItem()),a2=aOf(P.eq[P.act===1?'arma2':'arma1']);
- if(big){for(const [x,n] of [[a||a2,mri(60,90)],[a2&&a2!==a?a2:null,40]])if(x)dropGround(z.x,z.y,{id:x,q:Math.max(2,Math.round(n*amMul()*(AMW[x]||1)))});return;}
- if(a&&Math.random()<(HARD?.1:.08))dropGround(z.x,z.y,{id:a,q:Math.max(2,Math.round(mri(5,12)*amMul()*(AMW[a]||1)))});}
+ // 🔫 balas das armas de fogo que tens na mão principal ou secundária — mesmo que mates com corpo a corpo ou com os punhos
+ const a=aOf(curWeaponItem()),L=[...new Set([a,aOf(P.eq.arma1),aOf(P.eq.arma2)].filter(Boolean))];if(!L.length)return;
+ const pick=()=>a&&(L.length<2||Math.random()<.7)?a:L[mri(0,L.length-1)];
+ if(big){for(const [x,n] of [[a||L[0],mri(60,90)],[L.find(t=>t!==(a||L[0]))||null,40]])if(x)dropGround(z.x,z.y,{id:x,q:Math.max(2,Math.round(n*amMul()*(AMW[x]||1)))});return;}
+ if(Math.random()<(HARD?.1:.08)){const x=pick();dropGround(z.x,z.y,{id:x,q:Math.max(2,Math.round(mri(5,12)*amMul()*(AMW[x]||1)))});}}
 function zLoot(z){if(z.k==='larva')return;if(z.k==='tita'&&Math.random()<(HARD===2?.45:HARD?.35:.25)){const lx=z.x,ly=z.y;setTimeout(()=>{dropGround(lx+20,ly,{id:'tormenta',q:1,r:4,dur:100});sfx('rare');toast('🌟 ARMA ESPECIAL! Tormenta');for(let k=0;k<3;k++)rings.push({x:lx,y:ly,r:8,R:90+k*30,t:.6+k*.2,ml:.6+k*.2});},700);}if(XM)xmLoot(z);cxDrop(z);if(z.k==='punho'&&Math.random()<.06)cxFound(z.x,z.y,'cx_atu');zAmmo(z);if(Math.random()<.03)dropGround(z.x,z.y,{id:'racao_pet',q:1});if(ZT[z.k].boss&&Math.random()<(z.k==='colosso'||z.k==='enx'?.15:z.k==='rei'?.10:.20))cxFound(z.x,z.y,'cx_pet');const hum=ZT[z.k].hum;
  if(z.k==='chefe'){bossDrop(z);return;}
  if(z.k==='seg'){dropGround(z.x,z.y,{id:'moeda',q:mri(40,80)*(HARD?2:1)});for(let k=0;k<2;k++){let it=null;for(let t=0;t<30;t++){it=roll(LOOT.dbox,'dbox');if(isGear(it.id))break;}if(isGear(it.id)){it.r=Math.max(2,it.r||0)+(Math.random()<.35?1:0);it.r=Math.min(4,it.r);dropGround(z.x,z.y,it);}}
